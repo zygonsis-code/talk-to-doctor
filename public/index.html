@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Talk to the Doctor</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--p:#4A90E2;--pd:#357ABD;--pl:#E3F2FD;--s:#50C878;--sl:#E8F5E9;--d:#E74C3C;--dl:#FDEDEC;--w:#F39C12;--wl:#FFF3E0;--e:#C0392B;--i:#17A2B8;--il:#E8F6F3;--pu:#8E44AD;--pul:#F4ECF7;--bg:#F5F7FA;--cb:#FFF;--hb:#FFF;--t1:#2C3E50;--t2:#7F8C8D;--bc:#E0E6ED;--ib:#FFF;--sh:0 2px 8px rgba(0,0,0,.08);--shl:0 4px 16px rgba(0,0,0,.12);--fr:0 0 0 3px rgba(74,144,226,.3);--r:12px;--rl:16px;--fs:1}
+[data-theme="dark"]{--bg:#1a1d23;--cb:#242830;--hb:#242830;--t1:#E8EAED;--t2:#9AA0A6;--bc:#3C4043;--ib:#2D3139;--pl:#1a3a5f;--sl:#1e4d3a;--dl:#4d1e1e;--wl:#4d3a1e;--il:#1e4d4d;--pul:#3a1e4d}
+[data-text="large"]{--fs:1.2}
+[data-text="xlarge"]{--fs:1.4}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:linear-gradient(135deg,#667eea,#764ba2);min-height:100vh;color:var(--t1);line-height:1.6;font-size:calc(16px * var(--fs))}
+.app{max-width:500px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative}
+.header{background:var(--hb);padding:14px 16px;box-shadow:var(--sh);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;border-bottom:2px solid var(--p)}
+.header h1{font-size:calc(1.1rem * var(--fs));color:var(--p);font-weight:700}
+.header-icons{display:flex;gap:4px;align-items:center}
+.icon-btn{background:none;border:none;font-size:calc(1.2rem * var(--fs));cursor:pointer;color:var(--t1);padding:8px;border-radius:8px}
+.icon-btn:hover{background:var(--pl)}
+.theme-toggle{width:38px;height:38px;border-radius:50%;background:var(--pl);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:calc(1.1rem * var(--fs))}
+.main{padding:16px;padding-bottom:120px}
+.welcome{background:linear-gradient(135deg,var(--p),var(--pd));padding:24px;border-radius:var(--rl);margin-bottom:16px;color:#fff;box-shadow:var(--shl)}
+.welcome h2{font-size:calc(1.4rem * var(--fs));margin-bottom:6px}
+.user-greet{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px;background:rgba(255,255,255,.15);border-radius:10px}
+.user-avatar{width:40px;height:40px;border-radius:50%;background:#fff;color:var(--p);display:flex;align-items:center;justify-content:center;font-weight:700}
+.sos{position:fixed;bottom:20px;right:20px;width:64px;height:64px;border-radius:50%;background:var(--e);color:#fff;border:none;cursor:pointer;font-size:1.8rem;box-shadow:0 4px 20px rgba(192,57,43,.5);z-index:500;display:flex;align-items:center;justify-content:center;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 4px 20px rgba(192,57,43,.5)}50%{box-shadow:0 4px 30px rgba(192,57,43,.8)}}
+.consent-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:3000;display:none;align-items:center;justify-content:center;padding:20px}
+.consent-overlay.active{display:flex}
+.consent-card{background:var(--cb);border-radius:20px;padding:28px 24px;max-width:460px;width:100%;max-height:90vh;overflow-y:auto}
+.consent-sec{background:var(--bg);padding:12px;border-radius:10px;margin-bottom:10px;border-left:3px solid var(--p)}
+.consent-sec h4{font-size:calc(.85rem * var(--fs));margin-bottom:6px;color:var(--p)}
+.consent-sec p{font-size:calc(.8rem * var(--fs));color:var(--t2)}
+.emerg-banner{background:var(--e);color:#fff;padding:14px;text-align:center;font-weight:600;display:none;position:sticky;top:70px;z-index:99}
+.emerg-banner.active{display:block}
+.emerg-banner button{background:#fff;color:var(--e);border:none;padding:6px 14px;border-radius:20px;margin:6px 4px 0;font-weight:600;cursor:pointer}
+.danger-screen{position:fixed;inset:0;background:var(--e);color:#fff;z-index:2500;display:none;align-items:center;justify-content:center;padding:20px;flex-direction:column;text-align:center}
+.danger-screen.active{display:flex}
+.danger-screen h2{font-size:calc(1.8rem * var(--fs));margin-bottom:12px}
+.crisis-box{background:rgba(255,255,255,.15);padding:16px;border-radius:12px;margin:16px 0;max-width:400px;width:100%}
+.crisis-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.2)}
+.danger-screen button{background:#fff;color:var(--e);border:none;padding:12px 24px;border-radius:24px;margin:6px;font-weight:700;cursor:pointer}
+.sec-title{font-size:calc(.75rem * var(--fs));font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:1px;margin:18px 4px 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.card{background:var(--cb);padding:16px;border-radius:var(--r);box-shadow:var(--sh);cursor:pointer;transition:all .3s;display:flex;flex-direction:column;gap:8px;border:2px solid transparent;position:relative;overflow:hidden}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shl);border-color:var(--p)}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--p)}
+.card.emerg::before{background:var(--e)}
+.card-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:calc(1.4rem * var(--fs))}
+.card-icon.blue{background:var(--pl);color:var(--p)}
+.card-icon.green{background:var(--sl);color:var(--s)}
+.card-icon.orange{background:var(--wl);color:var(--w)}
+.card-icon.red{background:var(--dl);color:var(--d)}
+.card-icon.purple{background:var(--pul);color:var(--pu)}
+.card-icon.teal{background:var(--il);color:var(--i)}
+.card-icon.emerg{background:var(--e);color:#fff}
+.card-title{font-weight:700;font-size:calc(.95rem * var(--fs))}
+.card-desc{font-size:calc(.8rem * var(--fs));color:var(--t2)}
+.ai-label{position:absolute;top:8px;right:8px;background:var(--pul);color:var(--pu);font-size:calc(.65rem * var(--fs));padding:2px 8px;border-radius:10px;font-weight:700}
+.full-card{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px}
+.full-card .card-content{flex:1}
+.summary{background:var(--cb);padding:16px;border-radius:var(--r);box-shadow:var(--sh);margin-bottom:16px}
+.summary h3{font-size:calc(1rem * var(--fs));margin-bottom:12px;color:var(--p)}
+.summary-grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px}
+.summary-item{text-align:center;padding:10px;background:var(--bg);border-radius:10px}
+.summary-value{font-size:calc(1.3rem * var(--fs));font-weight:700;color:var(--p)}
+.summary-label{font-size:calc(.65rem * var(--fs));color:var(--t2);text-transform:uppercase}
+.disclaimer{background:var(--wl);border-left:4px solid var(--w);padding:12px;border-radius:8px;font-size:calc(.8rem * var(--fs));color:var(--t2);margin-top:16px}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1000;align-items:center;justify-content:center;padding:16px}
+.modal.active{display:flex}
+.modal-content{background:var(--cb);border-radius:var(--rl);max-width:500px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:var(--shl)}
+.modal-header{padding:18px 20px;border-bottom:1px solid var(--bc);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--hb);z-index:10}
+.modal-header h3{color:var(--p);font-size:calc(1.1rem * var(--fs))}
+.close-btn{background:none;border:none;font-size:calc(1.5rem * var(--fs));cursor:pointer;color:var(--t2);padding:4px 8px;border-radius:6px}
+.modal-body{padding:20px}
+.form-group{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.form-group label{font-weight:600;font-size:calc(.9rem * var(--fs))}
+.form-group input,.form-group select,.form-group textarea{padding:11px 14px;border:2px solid var(--bc);border-radius:10px;outline:none;font-size:calc(.95rem * var(--fs));background:var(--ib);color:var(--t1);font-family:inherit}
+.form-group input:focus,.form-group select:focus{border-color:var(--p)}
+.btn{padding:11px 20px;border:none;border-radius:24px;cursor:pointer;font-weight:600;font-size:calc(.9rem * var(--fs));display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn-primary{background:var(--p);color:#fff}
+.btn-secondary{background:var(--bc);color:var(--t1)}
+.btn-danger{background:var(--d);color:#fff}
+.btn-success{background:var(--s);color:#fff}
+.btn-warning{background:var(--w);color:#fff}
+.btn-emerg{background:var(--e);color:#fff}
+.btn-full{width:100%}
+.btn-sm{padding:7px 14px;font-size:calc(.8rem * var(--fs))}
+.btn-lg{padding:14px 24px;font-size:calc(1rem * var(--fs))}
+.list{display:flex;flex-direction:column;gap:8px}
+.list-item{padding:14px;background:var(--cb);border-radius:var(--r);display:flex;justify-content:space-between;align-items:center;border:1px solid var(--bc);cursor:pointer}
+.list-item:hover{background:var(--pl);border-color:var(--p)}
+.list-info{flex:1}
+.list-title{font-weight:600;margin-bottom:2px;font-size:calc(.9rem * var(--fs))}
+.list-sub{font-size:calc(.8rem * var(--fs));color:var(--t2)}
+.alert{padding:12px 14px;border-radius:10px;margin-bottom:12px;font-size:calc(.85rem * var(--fs))}
+.alert-success{background:#D4EDDA;color:#155724}
+.alert-warning{background:var(--wl);color:var(--w)}
+.alert-danger{background:var(--dl);color:var(--d)}
+.alert-info{background:var(--pl);color:var(--p)}
+.consent-item{display:flex;gap:10px;padding:12px;background:var(--cb);border-radius:10px;margin-bottom:8px;align-items:flex-start;border:1px solid var(--bc)}
+.consent-item input{width:20px;height:20px;accent-color:var(--p);cursor:pointer}
+.consent-label{flex:1;font-size:calc(.85rem * var(--fs));cursor:pointer}
+.consent-label a{color:var(--p);text-decoration:underline}
+.rating-group{display:flex;gap:8px;justify-content:center;margin:10px 0}
+.rating-btn{width:50px;height:50px;border-radius:50%;border:2px solid var(--bc);background:var(--cb);cursor:pointer;font-size:calc(1.5rem * var(--fs))}
+.rating-btn.selected{background:var(--p);border-color:var(--p)}
+.tabs{display:flex;gap:4px;margin-bottom:14px;overflow-x:auto;border-bottom:1px solid var(--bc)}
+.tab{padding:8px 14px;border:none;background:transparent;cursor:pointer;font-size:calc(.85rem * var(--fs));color:var(--t2);font-weight:500;border-bottom:2px solid transparent}
+.tab.active{color:var(--p);border-bottom-color:var(--p);background:var(--pl)}
+.tab-content{display:none}
+.tab-content.active{display:block}
+.empty{text-align:center;padding:30px 20px;color:var(--t2)}
+.empty-icon{font-size:3rem;margin-bottom:10px;opacity:.5}
+.divider{font-size:calc(.95rem * var(--fs));font-weight:700;margin:14px 0 10px;color:var(--t1)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat{background:var(--cb);padding:14px;border-radius:var(--r);box-shadow:var(--sh);text-align:center}
+.stat-value{font-size:calc(1.5rem * var(--fs));font-weight:700;color:var(--p)}
+.stat-label{font-size:calc(.75rem * var(--fs));color:var(--t2);text-transform:uppercase}
+.med-card{background:var(--cb);padding:14px;border-radius:var(--r);margin-bottom:10px;border:1px solid var(--bc);border-left:4px solid var(--p)}
+.med-name{font-weight:700;font-size:calc(.95rem * var(--fs));margin-bottom:4px}
+.med-details{font-size:calc(.8rem * var(--fs));color:var(--t2);display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.med-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.adh-bar{height:8px;background:var(--bc);border-radius:4px;overflow:hidden;margin-top:6px}
+.adh-fill{height:100%;background:linear-gradient(90deg,var(--s),var(--p));transition:width .3s}
+.adh-text{font-size:calc(.75rem * var(--fs));color:var(--t2);margin-top:4px;display:flex;justify-content:space-between}
+.vital-card{background:var(--cb);padding:14px;border-radius:var(--r);margin-bottom:10px;display:flex;align-items:center;gap:12px;border:1px solid var(--bc)}
+.vital-icon{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:calc(1.3rem * var(--fs))}
+.vital-info{flex:1}
+.vital-name{font-size:calc(.8rem * var(--fs));color:var(--t2)}
+.vital-value{font-size:calc(1.2rem * var(--fs));font-weight:700}
+.goal-item{background:var(--cb);padding:14px;border-radius:var(--r);margin-bottom:10px;border:1px solid var(--bc)}
+.goal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.goal-name{font-weight:700;font-size:calc(.9rem * var(--fs))}
+.goal-streak{background:var(--wl);color:var(--w);padding:3px 10px;border-radius:12px;font-size:calc(.75rem * var(--fs));font-weight:700}
+.goal-progress{height:8px;background:var(--bc);border-radius:4px;overflow:hidden;margin-bottom:6px}
+.goal-bar{height:100%;background:linear-gradient(90deg,var(--s),var(--p));transition:width .3s}
+.goal-meta{display:flex;justify-content:space-between;font-size:calc(.75rem * var(--fs));color:var(--t2)}
+.breathe-circle{width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,var(--p),var(--pd));display:flex;align-items:center;justify-content:center;margin:20px auto;color:#fff;font-size:calc(1.3rem * var(--fs));font-weight:700;transition:transform 4s ease-in-out;box-shadow:0 0 50px rgba(74,144,226,.4)}
+.firstaid-card{background:var(--cb);padding:14px;border-radius:var(--r);margin-bottom:10px;border-left:4px solid var(--e);cursor:pointer}
+.firstaid-card:hover{background:var(--pl);transform:translateX(4px)}
+.firstaid-title{font-weight:700;margin-bottom:4px;font-size:calc(.9rem * var(--fs))}
+.firstaid-desc{font-size:calc(.8rem * var(--fs));color:var(--t2)}
+.step{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--bc)}
+.step:last-child{border-bottom:none}
+.step-num{width:28px;height:28px;border-radius:50%;background:var(--e);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;font-size:calc(.85rem * var(--fs))}
+.step-text{flex:1;font-size:calc(.9rem * var(--fs));line-height:1.5}
+.qr-box{text-align:center;padding:20px;background:#fff;border-radius:var(--r);margin:14px 0;border:2px dashed var(--bc)}
+.report-sec{background:var(--cb);padding:14px;border-radius:var(--r);margin-bottom:12px;border:1px solid var(--bc)}
+.report-title{font-weight:700;color:var(--p);margin-bottom:8px;font-size:calc(.95rem * var(--fs))}
+.report-row{display:flex;justify-content:space-between;padding:6px 0;font-size:calc(.85rem * var(--fs));border-bottom:1px solid var(--bc)}
+.report-row:last-child{border-bottom:none}
+.report-label{color:var(--t2)}
+.report-value{font-weight:600}
+.legal{font-size:calc(.9rem * var(--fs));line-height:1.7}
+.legal h4{color:var(--p);margin:16px 0 8px;font-size:calc(1rem * var(--fs))}
+.legal p{margin-bottom:12px}
+.legal ul{margin:8px 0 12px 20px}
+.legal a{color:var(--p)}
+.toast{position:fixed;top:80px;right:16px;background:var(--cb);padding:14px 18px;border-radius:var(--r);box-shadow:var(--shl);z-index:2000;max-width:320px;animation:slideIn .3s;border-left:4px solid var(--p)}
+.toast.success{border-left-color:var(--s)}
+.toast.error{border-left-color:var(--d)}
+.toast.warning{border-left-color:var(--w)}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+.chat-container{display:flex;flex-direction:column;height:calc(90vh - 140px)}
+.chat-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:85%;padding:10px 14px;border-radius:16px;font-size:calc(.9rem * var(--fs));word-wrap:break-word}
+.msg.user{background:var(--p);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.msg.doc{background:var(--cb);color:var(--t1);align-self:flex-start;border-bottom-left-radius:4px;box-shadow:var(--sh);border:1px solid var(--bc)}
+.msg.sys{background:var(--wl);color:var(--t2);align-self:center;font-size:calc(.8rem * var(--fs));text-align:center;max-width:90%;border-radius:10px}
+.chat-input{padding:12px;border-top:1px solid var(--bc);display:flex;gap:8px;align-items:center;background:var(--cb)}
+.chat-input input{flex:1;padding:10px 14px;border:2px solid var(--bc);border-radius:24px;outline:none;background:var(--ib);color:var(--t1);font-size:calc(.9rem * var(--fs))}
+.voice-btn{width:42px;height:42px;border-radius:50%;background:var(--s);color:#fff;border:none;cursor:pointer;font-size:calc(1.1rem * var(--fs))}
+.voice-btn.recording{background:var(--d);animation:pulse2 1s infinite}
+@keyframes pulse2{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:calc(.7rem * var(--fs));font-weight:700}
+.badge-success{background:var(--sl);color:var(--s)}
+.badge-warning{background:var(--wl);color:var(--w)}
+.badge-danger{background:var(--dl);color:var(--d)}
+.badge-info{background:var(--pl);color:var(--p)}
+.severity-badge{display:inline-block;padding:4px 10px;border-radius:12px;font-size:calc(.75rem * var(--fs));font-weight:700;margin-top:4px}
+.severity-mild{background:var(--sl);color:var(--s)}
+.severity-moderate{background:var(--wl);color:var(--w)}
+.severity-severe{background:var(--dl);color:var(--d)}
+.severity-emergency{background:var(--e);color:#fff}
+.cookie-banner{position:fixed;bottom:0;left:0;right:0;background:var(--cb);padding:16px;box-shadow:0 -4px 12px rgba(0,0,0,.15);z-index:999;display:none;border-top:3px solid var(--p)}
+.cookie-banner.active{display:block}
+.cookie-btns{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.flagged-item{background:var(--cb);padding:12px;border-radius:var(--r);margin-bottom:8px;border-left:4px solid var(--d)}
+.flagged-meta{font-size:calc(.7rem * var(--fs));color:var(--t2);margin-top:4px}
+.prompt-edit{background:var(--bg);padding:12px;border-radius:var(--r);margin-bottom:10px;border:1px solid var(--bc)}
+.prompt-edit label{font-weight:600;font-size:calc(.85rem * var(--fs));display:block;margin-bottom:6px}
+.prompt-edit textarea{width:100%;min-height:100px;padding:10px;border:2px solid var(--bc);border-radius:8px;font-family:monospace;font-size:calc(.8rem * var(--fs));background:var(--ib);color:var(--t1);resize:vertical}
+.draft-ind{position:absolute;top:8px;right:8px;font-size:calc(.7rem * var(--fs));color:var(--i);background:var(--il);padding:2px 8px;border-radius:10px;display:none}
+.draft-ind.active{display:block}
+@media(max-width:480px){.app{max-width:100%}.modal-content{max-height:100vh;border-radius:0}.summary-grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="consent-overlay" id="consentOverlay">
+<div class="consent-card">
+<div style="text-align:center;font-size:3rem;margin-bottom:12px">🏥</div>
+<h2 style="text-align:center;margin-bottom:8px">Welcome to Talk to the Doctor</h2>
+<p style="text-align:center;color:var(--t2);margin-bottom:16px">Please review these important notices.</p>
+<div class="consent-sec"><h4>🤖 This is an AI Assistant, NOT a Doctor</h4><p>All responses are AI-generated. This app does NOT provide medical advice.</p></div>
+<div class="consent-sec"><h4>🚨 Not for Emergencies</h4><p>For medical emergencies, call 911 immediately.</p></div>
+<div class="consent-sec"><h4>🔒 Your Privacy</h4><p>All health data is stored securely. We do not sell your data.</p></div>
+<div class="consent-item"><input type="checkbox" id="c1"><label for="c1" class="consent-label">I understand this is AI, <strong>NOT a doctor</strong>.</label></div>
+<div class="consent-item"><input type="checkbox" id="c2"><label for="c2" class="consent-label">I understand this is <strong>NOT for emergencies</strong>.</label></div>
+<div class="consent-item"><input type="checkbox" id="c3"><label for="c3" class="consent-label">I agree to the <a href="#" onclick="openModal('privacyModal');return false">Privacy Policy</a> and <a href="#" onclick="openModal('termsModal');return false">Terms</a>.</label></div>
+<div class="consent-item"><input type="checkbox" id="c4"><label for="c4" class="consent-label">I confirm I am 18+ (or have parental consent).</label></div>
+<button class="btn btn-primary btn-full btn-lg" onclick="acceptConsent()" id="consentBtn" disabled>Continue</button>
+</div>
+</div>
+
+<div class="danger-screen" id="dangerScreen">
+<h2>💙 We're Here For You</h2>
+<p>You are not alone. Help is available.</p>
+<div class="crisis-box">
+<div class="crisis-row"><span>📞 988 Suicide & Crisis</span><a href="tel:988" style="color:#fff;font-weight:700">Call 988</a></div>
+<div class="crisis-row"><span>💬 Crisis Text Line</span><span style="font-weight:700">Text HOME to 741741</span></div>
+<div class="crisis-row"><span>🚨 Emergency</span><a href="tel:911" style="color:#fff;font-weight:700">Call <span class="emerg-num">911</span></a></div>
+</div>
+<button onclick="closeDanger()">I'm Okay, Continue</button>
+<button onclick="closeDanger();openModal('mentalModal')" style="background:transparent;color:#fff;border:2px solid #fff">🧘 Mental Health</button>
+</div>
+
+<div class="emerg-banner" id="emergBanner">
+🚨 EMERGENCY — Call <span id="emergNum">911</span> NOW<br>
+<button onclick="callEmerg()">📞 Call</button>
+<button onclick="dismissEmerg()" style="background:transparent;color:#fff;border:1px solid #fff">Dismiss</button>
+</div>
+
+<header class="header">
+<h1>🏥 Talk to Doctor</h1>
+<div class="header-icons">
+<button class="theme-toggle" onclick="toggleTheme()"><span id="themeIcon">🌙</span></button>
+<button class="icon-btn" onclick="requireAuth('profileModal')">👤</button>
+<button class="icon-btn" onclick="openModal('notifModal')">🔔</button>
+<button class="icon-btn" onclick="openModal('helpModal')">❓</button>
+</div>
+</header>
+
+<main class="main">
+<div class="welcome">
+<h2 id="welcomeText">Welcome!</h2>
+<p>Your health journey, simplified.</p>
+<div class="user-greet" id="userGreet" style="display:none">
+<div class="user-avatar" id="userAvatar">?</div>
+<div><div style="font-weight:600" id="userName"></div><div style="font-size:calc(.8rem * var(--fs));opacity:.9" id="userStatus">Patient</div></div>
+</div>
+</div>
+
+<div id="authPrompt" class="alert alert-info" style="display:none">
+<div><strong>👋 Welcome!</strong> Sign in to save your health data.<br>
+<button class="btn btn-primary btn-sm" style="margin-top:8px" onclick="openModal('authModal')">Sign In / Register</button></div>
+</div>
+
+<div class="summary" id="healthSummary" style="display:none">
+<h3>📊 Your Health at a Glance</h3>
+<div class="summary-grid">
+<div class="summary-item"><div class="summary-value" id="sumCheckins">0</div><div class="summary-label">Check-ins</div></div>
+<div class="summary-item"><div class="summary-value" id="sumMeds">0</div><div class="summary-label">Meds</div></div>
+<div class="summary-item"><div class="summary-value" id="sumAdh">0%</div><div class="summary-label">Adherence</div></div>
+<div class="summary-item"><div class="summary-value" id="sumGoals">0</div><div class="summary-label">Goals</div></div>
+</div>
+</div>
+
+<div class="sec-title">🏥 Your Health</div>
+<div class="grid">
+<div class="card" onclick="requireAuth('specialistModal')"><span class="ai-label">🤖 AI</span><div class="card-icon blue">👨‍⚕️</div><div class="card-title">Talk to Doctor</div><div class="card-desc">AI specialist chat</div></div>
+<div class="card" onclick="requireAuth('checkinModal')"><div class="card-icon green">📝</div><div class="card-title">Daily Check-in</div><div class="card-desc">How are you feeling?</div></div>
+<div class="card" onclick="requireAuth('painMapModal')"><div class="card-icon red">🗺️</div><div class="card-title">Pain Map</div><div class="card-desc">Mark where it hurts</div></div>
+<div class="card" onclick="requireAuth('vitalsModal')"><div class="card-icon purple">💓</div><div class="card-title">Vitals</div><div class="card-desc">BP, HR, weight, temp</div></div>
+</div>
+
+<div class="sec-title">💊 Medications & Safety</div>
+<div class="grid">
+<div class="card" onclick="requireAuth('medsModal')"><div class="card-icon teal">💊</div><div class="card-title">My Medications</div><div class="card-desc">Track & log adherence</div></div>
+<div class="card" onclick="requireAuth('interactionModal')"><div class="card-icon orange">⚠️</div><div class="card-title">Interactions</div><div class="card-desc">Check drug safety</div></div>
+<div class="card" onclick="requireAuth('remindersModal')"><div class="card-icon orange">⏰</div><div class="card-title">Reminders</div><div class="card-desc">Meds & appointments</div></div>
+<div class="card emerg" onclick="openModal('firstaidModal')"><div class="card-icon emerg">🆘</div><div class="card-title">First Aid</div><div class="card-desc">Emergency guide</div></div>
+</div>
+
+<div class="sec-title">🌟 Wellness</div>
+<div class="grid">
+<div class="card" onclick="requireAuth('goalsModal')"><div class="card-icon green">🎯</div><div class="card-title">Goals</div><div class="card-desc">Track daily habits</div></div>
+<div class="card" onclick="openModal('mentalModal')"><div class="card-icon purple">🧘</div><div class="card-title">Mental Health</div><div class="card-desc">Breathing & calm</div></div>
+<div class="card" onclick="requireAuth('reportsModal')"><div class="card-icon blue">📊</div><div class="card-title">Reports</div><div class="card-desc">Weekly summary PDF</div></div>
+<div class="card" onclick="requireAuth('qrModal')"><div class="card-icon purple">📱</div><div class="card-title">Medical ID</div><div class="card-desc">QR for emergencies</div></div>
+</div>
+
+<div class="sec-title">👨‍👩‍👧 Family & Files</div>
+<div class="grid">
+<div class="card full-card" onclick="requireAuth('familyModal')"><div class="card-icon blue">👨‍👩‍👧</div><div class="card-content"><div class="card-title">Family Profiles</div><div class="card-desc">Manage family health</div></div><div style="color:var(--t2);font-size:1.3rem">›</div></div>
+<div class="card full-card" onclick="requireAuth('filesModal')"><div class="card-icon green">📁</div><div class="card-content"><div class="card-title">My Files</div><div class="card-desc">Upload medical documents</div></div><div style="color:var(--t2);font-size:1.3rem">›</div></div>
+</div>
+
+<div class="disclaimer"><strong>⚠️ IMPORTANT:</strong> General health info only. NOT medical advice. For emergencies, call <span class="emerg-num">911</span>. <a href="#" onclick="openModal('legalModal');return false" style="color:var(--p)">Legal info</a></div>
+</main>
+
+<button class="sos" onclick="openSOS()">🆘</button>
+
+<div class="modal" id="authModal"><div class="modal-content"><div class="modal-header"><h3>👋 Welcome</h3><button class="close-btn" onclick="closeModal('authModal')">✕</button></div><div class="modal-body">
+<div class="alert alert-warning">⚠️ Informational purposes only. NOT medical advice.</div>
+<div class="tabs">
+<button class="tab active" onclick="switchAuth('login',event)">Login</button>
+<button class="tab" onclick="switchAuth('register',event)">Register</button>
+</div>
+<div id="loginForm">
+<div class="form-group"><label>Email</label><input type="email" id="loginEmail" placeholder="you@example.com"></div>
+<div class="form-group"><label>Password</label><input type="password" id="loginPassword" placeholder="••••••••"></div>
+<button class="btn btn-primary btn-full btn-lg" onclick="login()">Sign In</button>
+<div class="alert alert-info" style="margin-top:10px;font-size:calc(.8rem * var(--fs))"><strong>Demo:</strong> patient@demo.com / patient123<br><strong>Admin:</strong> admin@demo.com / admin123</div>
+</div>
+<div id="registerForm" style="display:none">
+<div class="form-group"><label>Full Name</label><input type="text" id="regName" placeholder="John Doe"></div>
+<div class="form-group"><label>Email</label><input type="email" id="regEmail" placeholder="you@example.com"></div>
+<div class="form-group"><label>Password (min 6)</label><input type="password" id="regPassword" placeholder="••••••••"></div>
+<div class="form-group"><label>Date of Birth</label><input type="date" id="regDOB"></div>
+<div class="form-group"><label>Sex</label><select id="regSex"><option value="">Select...</option><option>Female</option><option>Male</option><option>Other</option><option>Prefer not to say</option></select></div>
+<button class="btn btn-primary btn-full btn-lg" onclick="register()">Create Account</button>
+</div>
+<div id="authMsg" style="margin-top:8px"></div>
+</div></div></div>
+
+<div class="modal" id="profileModal"><div class="modal-content"><div class="modal-header"><h3>👤 My Profile</h3><button class="close-btn" onclick="closeModal('profileModal')">✕</button></div><div class="modal-body" id="profileContent"></div></div></div>
+
+<div class="modal" id="medicalModal"><div class="modal-content"><div class="modal-header"><h3>🩺 Medical Profile</h3><button class="close-btn" onclick="closeModal('medicalModal')">✕</button></div><div class="modal-body">
+<div class="alert alert-info">This info helps AI give better guidance. Stored securely.</div>
+<div class="form-group"><label>Blood Type</label><select id="medBlood"><option value="">Select...</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+<div class="form-group"><label>Height (cm)</label><input type="number" id="medHeight" placeholder="170"></div>
+<div class="form-group"><label>Weight (kg)</label><input type="number" id="medWeight" placeholder="70"></div>
+<div class="form-group"><label>Allergies</label><textarea id="medAllergies" rows="2" placeholder="Penicillin, Peanuts"></textarea></div>
+<div class="form-group"><label>Chronic Conditions</label><textarea id="medConditions" rows="2" placeholder="Diabetes, Asthma"></textarea></div>
+<div class="form-group"><label>Primary Care Physician</label><input type="text" id="medPCP" placeholder="Dr. Smith"></div>
+<div class="form-group"><label>Physician Phone</label><input type="tel" id="medPCPPhone" placeholder="+1 555-123-4567"></div>
+<div class="form-group"><label>Insurance Provider</label><input type="text" id="medInsurance" placeholder="Blue Cross"></div>
+<div class="form-group"><label>Insurance ID</label><input type="text" id="medInsId" placeholder="ABC123456789"></div>
+<div class="divider">🚨 Emergency Contacts</div>
+<div id="emergContactsList"></div>
+<button class="btn btn-secondary btn-full" style="margin-top:6px" onclick="showAddEmerg()">+ Add Contact</button>
+<div id="addEmergForm" style="display:none;margin-top:10px;padding:12px;background:var(--bg);border-radius:var(--r);border:1px solid var(--bc)">
+<div class="form-group"><label>Name</label><input type="text" id="emergName" placeholder="Jane Doe"></div>
+<div class="form-group"><label>Relationship</label><input type="text" id="emergRel" placeholder="Spouse"></div>
+<div class="form-group"><label>Phone</label><input type="tel" id="emergPhone" placeholder="+1 555-123-4567"></div>
+<button class="btn btn-primary btn-full" onclick="addEmergContact()">Save</button>
+</div>
+<button class="btn btn-primary btn-full btn-lg" style="margin-top:14px" onclick="saveMedicalProfile()">💾 Save Profile</button>
+</div></div></div>
+
+<div class="modal" id="painMapModal"><div class="modal-content"><div class="modal-header"><h3>🗺️ Pain Map</h3><button class="close-btn" onclick="closeModal('painMapModal')">✕</button></div><div class="modal-body">
+<div class="alert alert-info">Tap body parts to mark pain. Tap again to change severity.</div>
+<div style="display:flex;justify-content:center;margin:14px 0">
+<svg viewBox="0 0 200 400" style="max-width:200px;width:100%">
+<ellipse class="body-part" data-part="head" cx="100" cy="35" rx="25" ry="30" style="fill:var(--cb);stroke:var(--bc);stroke-width:1.5;cursor:pointer"/>
+<rect class="body-part" data-part="neck" x="90" y="65" width="20" height="15" style="fill:var(--cb);stroke:var(--bc);stroke-width:1.5;cursor:pointer"/>
+<path class="body-part" data-part="chest" d="M 60 80 L 140 80 L 145 150 L 55 150 Z" style="fill:var(--cb);stroke:var(--bc);stroke-width:1.5;cursor:pointer"/>
+<path class="body-part" data-part="left_arm" d="M 55 85 L 30 100 L 20 180 L 30 185 L 45 110 L 60 95 Z" style="fill:var(--cb);stroke:var(--bc);stroke-width:1.5;cursor:pointer"/>
+<path class="body-part" data-part="right_arm" d="M 145 85 L 170 100 L 180 180 L 170 185 L 155 110 L 140 95 Z" style="fill:var(--cb);stroke:var(--bc);stroke-width:1.5;cursor:pointer"/>
+<path class="body-part" data-part="abdomen" d="M 55 150 L 145 150 L 140 220 L 60 220 Z" style="fill:var(--cb);stroke:var(--bc);stroke-width:1.5;cursor:pointer"/>
+<path class="body-part" data-part="left_leg" d="M 60 220 L 95 220 L 90 380 L 65 380 Z" style="fill:var(--cb);stroke:var(--bc);stroke-width:1.5;cursor:pointer"/>
+<path class="body-part" data-part="right_leg" d="M 105 220 L 140 220 L 135 380 L 110 380 Z" style="fill:var(--cb);stroke:var(--bc);stroke-width:1.5;cursor:pointer"/>
+</svg>
+</div>
+<div style="display:flex;gap:10px;justify-content:center;font-size:calc(.8rem * var(--fs))">
+<div style="display:flex;align-items:center;gap:3px"><div style="width:12px;height:12px;border-radius:50%;background:#FFE082"></div>Mild</div>
+<div style="display:flex;align-items:center;gap:3px"><div style="width:12px;height:12px;border-radius:50%;background:#FFAB91"></div>Moderate</div>
+<div style="display:flex;align-items:center;gap:3px"><div style="width:12px;height:12px;border-radius:50%;background:#EF5350"></div>Severe</div>
+</div>
+<div class="form-group" style="margin-top:14px"><label>Notes</label><textarea id="painNotes" rows="2" placeholder="Describe the pain..."></textarea></div>
+<button class="btn btn-primary btn-full" onclick="savePainMap()">💾 Save Pain Map</button>
+<div id="painLogList"></div>
+</div></div></div>
+
+<div class="modal" id="specialistModal"><div class="modal-content"><div class="modal-header"><h3>Choose a Specialist</h3><button class="close-btn" onclick="closeModal('specialistModal')">✕</button></div><div class="modal-body">
+<div class="alert alert-warning">⚠️ <strong>🤖 AI Assistant:</strong> All responses are AI-generated. For emergencies, call <span class="emerg-num">911</span>.</div>
+<div class="list" id="specialistList"></div>
+</div></div></div>
+
+<div class="modal" id="chatModal"><div class="modal-content" style="position:relative"><div class="modal-header">
+<h3 id="chatTitle">Chat</h3>
+<div style="display:flex;gap:4px;align-items:center"><span class="ai-label" style="position:static">🤖 AI</span><button class="icon-btn" onclick="exportChatPDF()">📄</button><button class="close-btn" onclick="closeChat()">✕</button></div>
+</div>
+<div class="draft-ind" id="draftInd">💾 Draft saved</div>
+<div class="chat-container">
+<div class="chat-msgs" id="chatMsgs"></div>
+<div class="chat-input">
+<button class="voice-btn" id="voiceBtn" onclick="toggleVoice()">🎤</button>
+<input type="text" id="chatInput" placeholder="Type your message..." onkeypress="handleKey(event)" oninput="autoSaveDraft()">
+<button class="btn btn-primary" onclick="sendMsg()">Send</button>
+</div>
+</div>
+</div></div>
+
+<div class="modal" id="checkinModal"><div class="modal-content"><div class="modal-header"><h3>How are you feeling?</h3><button class="close-btn" onclick="closeModal('checkinModal')">✕</button></div><div class="modal-body">
+<div class="alert alert-warning">⚠️ Tracking only, not diagnosis.</div>
+<div class="form-group"><label>Overall mood</label>
+<div class="rating-group" id="moodRating">
+<button class="rating-btn" data-value="1">😞</button>
+<button class="rating-btn" data-value="2">😐</button>
+<button class="rating-btn" data-value="3">😊</button>
+<button class="rating-btn" data-value="4">😄</button>
+<button class="rating-btn" data-value="5">🤩</button>
+</div></div>
+<div class="form-group"><label>Symptoms</label><textarea id="symptomsInput" rows="3" placeholder="Describe symptoms..."></textarea></div>
+<div class="form-group"><label>Severity</label><select id="severityInput"><option value="">Select...</option><option value="mild">Mild</option><option value="moderate">Moderate</option><option value="severe">Severe</option></select></div>
+<div class="form-group"><label>Notes</label><textarea id="notesInput" rows="2" placeholder="Additional notes..."></textarea></div>
+<button class="btn btn-primary btn-full btn-lg" onclick="saveCheckin()">💾 Save Check-in</button>
+<div id="checkinSummary"></div>
+</div></div></div>
+
+<div class="modal" id="vitalsModal"><div class="modal-content"><div class="modal-header"><h3>💓 Vitals</h3><button class="close-btn" onclick="closeModal('vitalsModal')">✕</button></div><div class="modal-body">
+<div id="vitalsSummary"></div>
+<div class="divider">Log New Vitals</div>
+<div class="form-group"><label>Blood Pressure</label><input type="text" id="vitalBP" placeholder="120/80"></div>
+<div class="form-group"><label>Heart Rate (bpm)</label><input type="number" id="vitalHR" placeholder="72"></div>
+<div class="form-group"><label>Temperature (°C)</label><input type="number" step="0.1" id="vitalTemp" placeholder="36.6"></div>
+<div class="form-group"><label>Weight (kg)</label><input type="number" step="0.1" id="vitalWeight" placeholder="70"></div>
+<div class="form-group"><label>Blood Sugar (mg/dL)</label><input type="number" id="vitalSugar" placeholder="100"></div>
+<div class="form-group"><label>Oxygen (%)</label><input type="number" id="vitalOxygen" placeholder="98"></div>
+<button class="btn btn-primary btn-full btn-lg" onclick="saveVitals()">💾 Save Vitals</button>
+</div></div></div>
+
+<div class="modal" id="medsModal"><div class="modal-content"><div class="modal-header"><h3>💊 My Medications</h3><button class="close-btn" onclick="closeModal('medsModal')">✕</button></div><div class="modal-body">
+<div class="alert alert-info">💡 Log each dose as taken or skipped.</div>
+<div class="form-group"><label>Medication Name *</label><input type="text" id="medNameInput" placeholder="Aspirin"></div>
+<div class="form-group"><label>Dosage *</label><input type="text" id="medDosage" placeholder="100mg"></div>
+<div class="form-group"><label>Frequency</label><select id="medFrequency"><option value="once">Once daily</option><option value="twice">Twice daily</option><option value="three">3x daily</option><option value="weekly">Weekly</option><option value="asneeded">As needed</option></select></div>
+<div class="form-group"><label>Notes</label><input type="text" id="medNotesInput" placeholder="Take with food"></div>
+<div class="form-group"><label>Prescribing Doctor</label><input type="text" id="medPrescriber" placeholder="Dr. Smith"></div>
+<button class="btn btn-primary btn-full" onclick="addMed()">+ Add Medication</button>
+<div class="divider">Current Medications</div>
+<div class="alert alert-info"><strong>Overall Adherence:</strong> <span id="overallAdh">0%</span><div class="adh-bar" style="margin-top:6px"><div class="adh-fill" id="overallAdhBar" style="width:0%"></div></div></div>
+<div id="medList"></div>
+</div></div></div>
+
+<div class="modal" id="interactionModal"><div class="modal-content"><div class="modal-header"><h3>⚠️ Drug Interaction Checker</h3><button class="close-btn" onclick="closeModal('interactionModal')">✕</button></div><div class="modal-body">
+<div class="alert alert-warning">⚠️ Basic checker. Verify with pharmacist.</div>
+<div class="form-group"><label>Medication 1</label><input type="text" id="drug1" placeholder="e.g., Warfarin" list="drugList"></div>
+<div class="form-group"><label>Medication 2</label><input type="text" id="drug2" placeholder="e.g., Aspirin" list="drugList"></div>
+<datalist id="drugList"><option value="Aspirin"><option value="Warfarin"><option value="Ibuprofen"><option value="Acetaminophen"><option value="Lisinopril"><option value="Metformin"><option value="Simvastatin"><option value="Amlodipine"><option value="Omeprazole"><option value="Metoprolol"><option value="Amoxicillin"><option value="Prednisone"></datalist>
+<button class="btn btn-primary btn-full" onclick="checkInteraction()">🔍 Check Interaction</button>
+<div id="interactionResult"></div>
+</div></div></div>
+
+<div class="modal" id="remindersModal"><div class="modal-content"><div class="modal-header"><h3>⏰ Reminders</h3><button class="close-btn" onclick="closeModal('remindersModal')">✕</button></div><div class="modal-body">
+<div class="form-group"><label>Type</label><select id="reminderType"><option value="medication">💊 Medication</option><option value="appointment">📅 Appointment</option><option value="vitals">💓 Vitals Check</option></select></div>
+<div class="form-group"><label>Title</label><input type="text" id="reminderTitleInput" placeholder="Take aspirin"></div>
+<div class="form-group"><label>Date & Time</label><input type="datetime-local" id="reminderTime"></div>
+<button class="btn btn-primary btn-full" onclick="addReminder()">+ Add Reminder</button>
+<div class="divider">Upcoming</div>
+<div id="reminderList"></div>
+</div></div></div>
+
+<div class="modal" id="firstaidModal"><div class="modal-content"><div class="modal-header"><h3>🆘 First Aid Guide</h3><button class="close-btn" onclick="closeModal('firstaidModal')">✕</button></div><div class="modal-body">
+<div class="alert alert-danger">🚨 For life-threatening emergencies, call <span class="emerg-num">911</span>.</div>
+<div id="firstAidList"></div>
+</div></div></div>
+
+<div class="modal" id="firstaidDetailModal"><div class="modal-content"><div class="modal-header"><h3 id="firstaidDetailTitle">First Aid</h3><button class="close-btn" onclick="closeModal('firstaidDetailModal')">✕</button></div><div class="modal-body" id="firstaidDetailContent"></div></div></div>
+
+<div class="modal" id="goalsModal"><div class="modal-content"><div class="modal-header"><h3>🎯 Health Goals</h3><button class="close-btn" onclick="closeModal('goalsModal')">✕</button></div><div class="modal-body">
+<div class="form-group"><label>Goal Name</label><input type="text" id="goalName" placeholder="Drink 8 glasses of water"></div>
+<div class="form-group"><label>Daily Target</label><input type="number" id="goalTarget" placeholder="8" min="1"></div>
+<div class="form-group"><label>Unit</label><input type="text" id="goalUnit" placeholder="glasses"></div>
+<button class="btn btn-primary btn-full" onclick="addGoal()">+ Add Goal</button>
+<div class="divider">My Goals</div>
+<div id="goalsList"></div>
+</div></div></div>
+
+<div class="modal" id="mentalModal"><div class="modal-content"><div class="modal-header"><h3>🧘 Mental Health Toolkit</h3><button class="close-btn" onclick="closeModal('mentalModal')">✕</button></div><div class="modal-body">
+<div class="tabs">
+<button class="tab active" onclick="switchMental('breathing',event)">🌬️ Breathing</button>
+<button class="tab" onclick="switchMental('grounding',event)">🌍 Grounding</button>
+<button class="tab" onclick="switchMental('resources',event)">📞 Help</button>
+</div>
+<div id="breathingTab" class="tab-content active">
+<p style="text-align:center;color:var(--t2);margin-bottom:10px">4-7-8 Breathing Technique</p>
+<div class="breathe-circle" id="breatheCircle"><span id="breatheText">Start</span></div>
+<p style="text-align:center;font-size:calc(.9rem * var(--fs));color:var(--t2)" id="breatheInstruction">Click Start</p>
+<div style="display:flex;gap:10px;justify-content:center;margin-top:16px">
+<button class="btn btn-primary" onclick="startBreathing()">▶️ Start</button>
+<button class="btn btn-secondary" onclick="stopBreathing()">⏹️ Stop</button>
+</div>
+</div>
+<div id="groundingTab" class="tab-content">
+<div class="alert alert-info">🌍 5-4-3-2-1 Grounding for anxiety</div>
+<div style="background:var(--cb);padding:14px;border-radius:var(--r);margin-top:10px">
+<div class="step"><div class="step-num">5</div><div class="step-text"><strong>See</strong> 5 things around you</div></div>
+<div class="step"><div class="step-num">4</div><div class="step-text"><strong>Touch</strong> 4 things</div></div>
+<div class="step"><div class="step-num">3</div><div class="step-text"><strong>Hear</strong> 3 sounds</div></div>
+<div class="step"><div class="step-num">2</div><div class="step-text"><strong>Smell</strong> 2 things</div></div>
+<div class="step"><div class="step-num">1</div><div class="step-text"><strong>Taste</strong> 1 thing</div></div>
+</div>
+</div>
+<div id="resourcesTab" class="tab-content">
+<div class="alert alert-danger">If in crisis, please reach out:</div>
+<div class="list">
+<div class="list-item" style="cursor:default"><div class="list-info"><div class="list-title">📞 988 Lifeline</div><div class="list-sub">Call/text 988 (US)</div></div><a href="tel:988" class="btn btn-primary btn-sm">Call</a></div>
+<div class="list-item" style="cursor:default"><div class="list-info"><div class="list-title">💬 Crisis Text</div><div class="list-sub">Text HOME to 741741</div></div></div>
+<div class="list-item" style="cursor:default"><div class="list-info"><div class="list-title">🚨 Emergency</div><div class="list-sub">Call <span class="emerg-num">911</span></div></div><button class="btn btn-emerg btn-sm" onclick="callEmerg()">Call</button></div>
+</div>
+</div>
+</div></div></div>
+
+<div class="modal" id="reportsModal"><div class="modal-content"><div class="modal-header"><h3>📊 Health Report</h3><button class="close-btn" onclick="closeModal('reportsModal')">✕</button></div><div class="modal-body">
+<div class="tabs">
+<button class="tab active" onclick="switchReport('week',event)">This Week</button>
+<button class="tab" onclick="switchReport('month',event)">This Month</button>
+</div>
+<div id="reportContent"></div>
+<button class="btn btn-primary btn-full" style="margin-top:14px" onclick="exportReportPDF()">📄 Export as PDF for Doctor</button>
+</div></div></div>
+
+<div class="modal" id="qrModal"><div class="modal-content"><div class="modal-header"><h3>📱 QR Medical ID</h3><button class="close-btn" onclick="closeModal('qrModal')">✕</button></div><div class="modal-body">
+<div class="alert alert-info">Show this QR to emergency responders.</div>
+<div class="qr-box"><div id="qrcode"></div></div>
+<div class="report-sec"><div class="report-title">📋 Your Medical Info</div><div id="qrInfo"></div></div>
+<button class="btn btn-primary btn-full" onclick="downloadQR()">📥 Download QR</button>
+<button class="btn btn-secondary btn-full" style="margin-top:6px" onclick="shareQR()">📤 Share</button>
+</div></div></div>
+
+<div class="modal" id="familyModal"><div class="modal-content"><div class="modal-header"><h3>👨‍👩‍👧 Family Profiles</h3><button class="close-btn" onclick="closeModal('familyModal')">✕</button></div><div class="modal-body">
+<div id="familyList"></div>
+<button class="btn btn-primary btn-full" style="margin-top:10px" onclick="showAddFamily()">+ Add Family Member</button>
+<div id="addFamilyForm" style="display:none;margin-top:10px;padding:12px;background:var(--bg);border-radius:var(--r);border:1px solid var(--bc)">
+<div class="form-group"><label>Name</label><input type="text" id="familyName" placeholder="Jane Doe"></div>
+<div class="form-group"><label>Relationship</label><select id="familyRelation"><option>Spouse</option><option>Child</option><option>Parent</option><option>Sibling</option><option>Other</option></select></div>
+<div class="form-group"><label>Date of Birth</label><input type="date" id="familyDOB"></div>
+<div class="form-group"><label>Allergies</label><input type="text" id="familyAllergies" placeholder="Penicillin, Nuts"></div>
+<button class="btn btn-primary btn-full" onclick="addFamilyMember()">Save</button>
+</div>
+</div></div></div>
+
+<div class="modal" id="filesModal"><div class="modal-content"><div class="modal-header"><h3>📁 My Files</h3><button class="close-btn" onclick="closeModal('filesModal')">✕</button></div><div class="modal-body">
+<input type="file" id="fileInput" style="display:none" onchange="handleFileUpload(event)">
+<button class="btn btn-primary btn-full" onclick="document.getElementById('fileInput').click()" style="margin-bottom:10px">📤 Upload File</button>
+<div class="metric"><span class="metric-label">Storage Used</span><span class="metric-value" id="storageUsed">0 KB</span></div>
+<div class="metric"><span class="metric-label">Files</span><span class="metric-value" id="filesCount">0</span></div>
+<div class="divider">Files</div>
+<div id="filesList"></div>
+</div></div></div>
+
+<div class="modal" id="notifModal"><div class="modal-content"><div class="modal-header"><h3>🔔 Notifications</h3><button class="close-btn" onclick="closeModal('notifModal')">✕</button></div><div class="modal-body">
+<button class="btn btn-primary btn-full" onclick="enableNotifs()" style="margin-bottom:10px">🔔 Enable Browser Notifications</button>
+<div class="divider">Recent</div>
+<div id="notifList"></div>
+</div></div></div>
+
+<div class="modal" id="helpModal"><div class="modal-content"><div class="modal-header"><h3>❓ Help & Support</h3><button class="close-btn" onclick="closeModal('helpModal')">✕</button></div><div class="modal-body">
+<div class="alert alert-warning"><strong>⚠️ Remember:</strong> For emergencies, call <span class="emerg-num">911</span>.</div>
+<div class="list">
+<div class="list-item" onclick="closeModal('helpModal');startOnboarding()"><div class="list-info"><div class="list-title">🎓 App Tutorial</div><div class="list-sub">Learn how to use</div></div><div>›</div></div>
+<div class="list-item" onclick="closeModal('helpModal');openModal('faqModal')"><div class="list-info"><div class="list-title">❓ FAQ</div><div class="list-sub">Frequently asked questions</div></div><div>›</div></div>
+<div class="list-item" onclick="closeModal('helpModal');openModal('legalModal')"><div class="list-info"><div class="list-title">⚖️ Legal Information</div><div class="list-sub">Policies, terms, privacy</div></div><div>›</div></div>
+<div class="list-item" onclick="closeModal('helpModal');openModal('accessModal')"><div class="list-info"><div class="list-title">♿ Accessibility</div><div class="list-sub">Large text, contrast</div></div><div>›</div></div>
+<div class="list-item" onclick="closeModal('helpModal');openModal('feedbackModal')" style="background:var(--pl);border-color:var(--p)"><div class="list-info"><div class="list-title" style="color:var(--p)">💬 Report a Problem</div><div class="list-sub">Help us improve</div></div><div>›</div></div>
+<div class="list-item" style="cursor:default"><div class="list-info"><div class="list-title">📧 Email Support</div><div class="list-sub">support@talktodoctor.example</div></div></div>
+<div class="list-item" style="cursor:default"><div class="list-info"><div class="list-title">🚨 Emergency</div><div class="list-sub">Call <span class="emerg-num">911</span></div></div><button class="btn btn-emerg btn-sm" onclick="callEmerg()">Call</button></div>
+</div>
+</div></div></div>
+
+<div class="modal" id="feedbackModal"><div class="modal-content"><div class="modal-header"><h3>💬 Report a Problem</h3><button class="close-btn" onclick="closeModal('feedbackModal')">✕</button></div><div class="modal-body">
+<div class="alert alert-info">Your feedback helps us improve.</div>
+<div class="form-group"><label>Type *</label><select id="feedbackType"><option value="bug">🐛 Bug / Error</option><option value="feature">✨ Feature Request</option><option value="inappropriate">⚠️ Inappropriate AI</option><option value="privacy">🔒 Privacy Concern</option><option value="other">💭 Other</option></select></div>
+<div class="form-group"><label>Description *</label><textarea id="feedbackMessage" rows="4" placeholder="Please describe..."></textarea></div>
+<div class="form-group"><label>Your Email (optional)</label><input type="email" id="feedbackEmail" placeholder="you@example.com"></div>
+<button class="btn btn-primary btn-full btn-lg" onclick="submitFeedback()">📤 Submit Report</button>
+</div></div></div>
+
+<div class="modal" id="faqModal"><div class="modal-content"><div class="modal-header"><h3>❓ FAQ</h3><button class="close-btn" onclick="closeModal('faqModal')">✕</button></div><div class="modal-body">
+<div class="legal">
+<h4>Is this app a replacement for my doctor?</h4><p><strong>No.</strong> General health info only.</p>
+<h4>What should I do in an emergency?</h4><p><strong>Call 911</strong> immediately.</p>
+<h4>Is my data secure?</h4><p>Yes. All data stored securely.</p>
+<h4>Can I export my data?</h4><p>Yes. Settings → Export Data.</p>
+<h4>Can I use this offline?</h4><p>Yes! Most features work offline.</p>
+</div>
+</div></div></div>
+
+<div class="modal" id="accessModal"><div class="modal-content"><div class="modal-header"><h3>♿ Accessibility</h3><button class="close-btn" onclick="closeModal('accessModal')">✕</button></div><div class="modal-body">
+<div class="divider">🔤 Text Size</div>
+<div class="form-group"><label>Choose text size</label><select id="textSizeSelect" onchange="setTextSize(this.value)"><option value="normal">Normal</option><option value="large">Large</option><option value="xlarge">Extra Large</option></select></div>
+<div class="divider">🎨 Theme</div>
+<button class="btn btn-secondary btn-full" onclick="toggleTheme()"><span id="accessThemeIcon">🌙</span> Switch Theme</button>
+<div class="divider">⌨️ Keyboard Navigation</div>
+<div class="alert alert-info">All buttons accessible with Tab key.</div>
+<div class="divider">🔊 Screen Reader</div>
+<div class="alert alert-info">ARIA labels included for screen readers.</div>
+</div></div></div>
+
+<div class="modal" id="legalModal"><div class="modal-content"><div class="modal-header"><h3>⚖️ Legal</h3><button class="close-btn" onclick="closeModal('legalModal')">✕</button></div><div class="modal-body">
+<div class="list">
+<div class="list-item" onclick="closeModal('legalModal');openModal('privacyModal')"><div class="list-info"><div class="list-title">🔒 Privacy Policy</div></div><div>›</div></div>
+<div class="list-item" onclick="closeModal('legalModal');openModal('termsModal')"><div class="list-info"><div class="list-title">📄 Terms of Service</div></div><div>›</div></div>
+<div class="list-item" onclick="closeModal('legalModal');openModal('cookiePolicyModal')"><div class="list-info"><div class="list-title">🍪 Cookie Policy</div></div><div>›</div></div>
+<div class="list-item" onclick="closeModal('legalModal');openModal('refundModal')"><div class="list-info"><div class="list-title">💰 Refund Policy</div></div><div>›</div></div>
+<div class="list-item" onclick="closeModal('legalModal');openModal('dataCollectionModal')"><div class="list-info"><div class="list-title">📊 Data Collection</div></div><div>›</div></div>
+<div class="list-item" onclick="closeModal('legalModal');openModal('thirdPartyModal')"><div class="list-info"><div class="list-title">🔗 Third-Party</div></div><div>›</div></div>
+<div class="list-item" onclick="closeModal('legalModal');openModal('businessModal')"><div class="list-info"><div class="list-title">🏢 Business Details</div></div><div>›</div></div>
+</div>
+</div></div></div>
+
+<div class="modal" id="privacyModal"><div class="modal-content"><div class="modal-header"><h3>🔒 Privacy Policy</h3><button class="close-btn" onclick="closeModal('privacyModal')">✕</button></div><div class="modal-body"><div class="legal">
+<p><strong>Last updated:</strong> <span class="legal-date"></span></p>
+<h4>1. Information We Collect</h4><p>Account info, health data, chats, vitals, medications, pain maps, goals, family profiles, emergency contacts.</p>
+<h4>2. How We Use Your Information</h4><p>Personalized guidance, history, reminders, emergency detection, service improvement.</p>
+<h4>3. Data Storage</h4><p>All data stored securely. Encrypted at rest.</p>
+<h4>4. HIPAA & GDPR</h4><p>Designed with HIPAA principles. GDPR rights: access, correct, delete, export data.</p>
+<h4>5. Third Parties</h4><p>AI services only if enabled. We never sell your data.</p>
+<h4>6. Contact</h4><p>privacy@talktodoctor.example</p>
+</div></div></div></div>
+
+<div class="modal" id="termsModal"><div class="modal-content"><div class="modal-header"><h3>📄 Terms of Service</h3><button class="close-btn" onclick="closeModal('termsModal')">✕</button></div><div class="modal-body"><div class="legal">
+<p><strong>Last updated:</strong> <span class="legal-date"></span></p>
+<h4>1. Acceptance</h4><p>By using this app, you agree to these Terms.</p>
+<h4>2. NOT Medical Advice</h4><p><strong>IMPORTANT:</strong> General health info only. NOT a substitute for professional medical advice.</p>
+<h4>3. Emergencies</h4><p>Call 911 or local emergency services immediately.</p>
+<h4>4. AI Content</h4><p>Responses may be AI-generated. Verify with qualified healthcare professional.</p>
+<h4>5. Limitation of Liability</h4><p>Provided "as is" without warranties.</p>
+<h4>6. Contact</h4><p>legal@talktodoctor.example</p>
+</div></div></div></div>
+
+<div class="modal" id="cookiePolicyModal"><div class="modal-content"><div class="modal-header"><h3>🍪 Cookie Policy</h3><button class="close-btn" onclick="closeModal('cookiePolicyModal')">✕</button></div><div class="modal-body"><div class="legal">
+<p><strong>Last updated:</strong> <span class="legal-date"></span></p>
+<h4>1. What Are Cookies?</h4><p>Small data files (localStorage) that remember your preferences.</p>
+<h4>2. Essential Storage</h4><p>Auth tokens, theme preferences, app settings.</p>
+<h4>3. Local Storage</h4><p>Data stays on your device.</p>
+<h4>4. Third Parties</h4><p>Chart.js, jsPDF, QRCode.js (local). AI services if enabled.</p>
+</div></div></div></div>
+
+<div class="modal" id="refundModal"><div class="modal-content"><div class="modal-header"><h3>💰 Refund Policy</h3><button class="close-btn" onclick="closeModal('refundModal')">✕</button></div><div class="modal-body"><div class="legal">
+<p><strong>Last updated:</strong> <span class="legal-date"></span></p>
+<h4>1. Free Service</h4><p>Currently offered free.</p>
+<h4>2. Future Premium</h4><p>If paid features introduced: full refund within 7 days.</p>
+<h4>3. Contact</h4><p>billing@talktodoctor.example</p>
+</div></div></div></div>
+
+<div class="modal" id="dataCollectionModal"><div class="modal-content"><div class="modal-header"><h3>📊 Data Collection</h3><button class="close-btn" onclick="closeModal('dataCollectionModal')">✕</button></div><div class="modal-body"><div class="legal">
+<p><strong>Last updated:</strong> <span class="legal-date"></span></p>
+<h4>Account Info</h4><p>Name, email, password (encrypted), DOB.</p>
+<h4>Medical Profile</h4><p>Blood type, height, weight, allergies, conditions, PCP, emergency contacts.</p>
+<h4>Health Data</h4><p>Check-ins, chats, medications, vitals, pain maps, goals.</p>
+<h4>NOT Collected</h4><p>❌ Credit cards, SSN, precise GPS, phone contacts.</p>
+<h4>Your Rights</h4><p>📥 Export • 🗑️ Delete • 👁️ View • ✏️ Correct</p>
+</div></div></div></div>
+
+<div class="modal" id="thirdPartyModal"><div class="modal-content"><div class="modal-header"><h3>🔗 Third-Party Services</h3><button class="close-btn" onclick="closeModal('thirdPartyModal')">✕</button></div><div class="modal-body"><div class="legal">
+<p><strong>Last updated:</strong> <span class="legal-date"></span></p>
+<h4>1. Chart.js</h4><p>Charts. No data shared. MIT License.</p>
+<h4>2. jsPDF</h4><p>PDF export. No data shared. MIT License.</p>
+<h4>3. QRCode.js</h4><p>QR codes. No data shared. MIT License.</p>
+<h4>NOT Used</h4><p>❌ Google Analytics • ❌ Facebook Pixel • ❌ Ad networks</p>
+</div></div></div></div>
+
+<div class="modal" id="businessModal"><div class="modal-content"><div class="modal-header"><h3>🏢 Business Details</h3><button class="close-btn" onclick="closeModal('businessModal')">✕</button></div><div class="modal-body"><div class="legal">
+<p><strong>Last updated:</strong> <span class="legal-date"></span></p>
+<h4>Company</h4><p><strong>Name:</strong> Talk to the Doctor<br><strong>Type:</strong> Technology Company</p>
+<h4>Contact</h4><p><strong>General:</strong> info@talktodoctor.example<br><strong>Privacy:</strong> privacy@talktodoctor.example<br><strong>Support:</strong> support@talktodoctor.example<br><strong>Legal:</strong> legal@talktodoctor.example</p>
+<h4>Compliance</h4><p>✅ HIPAA principles • ✅ GDPR • ✅ CCPA</p>
+</div></div></div></div>
+
+<div class="modal" id="adminModal"><div class="modal-content"><div class="modal-header"><h3>👑 Admin Panel</h3><button class="close-btn" onclick="closeModal('adminModal')">✕</button></div><div class="modal-body">
+<div id="adminAccessCheck"></div>
+<div id="adminContent" style="display:none">
+<div class="tabs">
+<button class="tab active" onclick="switchAdmin('flagged',event)">🚩 Flagged</button>
+<button class="tab" onclick="switchAdmin('prompts',event)">🤖 AI Prompts</button>
+<button class="tab" onclick="switchAdmin('feedback',event)">💬 Feedback</button>
+<button class="tab" onclick="switchAdmin('users',event)">👥 Users</button>
+</div>
+<div id="adminFlaggedTab" class="tab-content active"><div class="divider">🚩 Flagged Conversations</div><div id="flaggedList"></div></div>
+<div id="adminPromptsTab" class="tab-content"><div class="divider">🤖 AI Prompt Templates</div><div id="promptEditors"></div><button class="btn btn-primary btn-full" onclick="savePrompts()">💾 Save All Prompts</button><button class="btn btn-secondary btn-full" style="margin-top:6px" onclick="resetPrompts()">🔄 Reset to Defaults</button></div>
+<div id="adminFeedbackTab" class="tab-content"><div class="divider">💬 User Feedback</div><div id="feedbackList"></div></div>
+<div id="adminUsersTab" class="tab-content"><div class="divider">👥 Users</div><div id="adminUserList"></div></div>
+</div>
+</div></div></div>
+
+<div class="modal" id="settingsModal"><div class="modal-content"><div class="modal-header"><h3>⚙️ Settings</h3><button class="close-btn" onclick="closeModal('settingsModal')">✕</button></div><div class="modal-body">
+<div class="divider">🎨 Appearance</div>
+<button class="btn btn-secondary btn-full" onclick="toggleTheme();closeModal('settingsModal')"><span id="settingsThemeIcon">🌙</span> Switch Theme</button>
+<div class="divider">🔤 Text Size</div>
+<div class="form-group"><label>Text size</label><select id="textSizeSetting" onchange="setTextSize(this.value)"><option value="normal">Normal</option><option value="large">Large</option><option value="xlarge">Extra Large</option></select></div>
+<div class="divider">🌍 Region</div>
+<div class="form-group"><label>Country</label><select id="userRegion" onchange="saveRegion()"><option value="US">United States (911)</option><option value="UK">United Kingdom (999)</option><option value="EU">European Union (112)</option><option value="AU">Australia (000)</option><option value="IN">India (112)</option><option value="CA">Canada (911)</option><option value="JP">Japan (119)</option></select></div>
+<div class="divider">🌐 Language</div>
+<div class="form-group"><label>Language</label><select id="appLanguage" onchange="saveLanguage()"><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="hi">हिन्दी</option><option value="zh">中文</option><option value="ml">മലയാളം</option><option value="ar">العربية</option></select></div>
+<div class="divider">👑 Admin</div>
+<button class="btn btn-secondary btn-full" onclick="closeModal('settingsModal');openModal('adminModal')">Open Admin Panel</button>
+<div class="divider">💾 Data</div>
+<button class="btn btn-secondary btn-full" onclick="exportData()" style="margin-bottom:6px">📥 Export All Data</button>
+<button class="btn btn-danger btn-full" onclick="clearAllData()">🗑️ Clear All Data</button>
+</div></div></div>
+
+<div class="cookie-banner" id="cookieBanner">
+<div><strong>🍪 We value your privacy</strong><br><span style="font-size:calc(.85rem * var(--fs))">Local storage for preferences. No data leaves your device.</span>
+<div class="cookie-btns"><button class="btn btn-sm btn-secondary" onclick="declineCookies()">Decline</button><button class="btn btn-sm btn-primary" onclick="acceptCookies()">Accept</button></div>
+</div>
+</div>
+
+<div class="consent-overlay" id="onboardingOverlay">
+<div class="consent-card">
+<div style="text-align:center;font-size:3.5rem;margin-bottom:12px" id="onboardingIcon">🏥</div>
+<div style="text-align:center;font-size:calc(1.3rem * var(--fs));font-weight:700;margin-bottom:8px" id="onboardingTitle">Welcome!</div>
+<div style="text-align:center;color:var(--t2);margin-bottom:16px" id="onboardingText">Let's get started.</div>
+<div style="display:flex;gap:6px;justify-content:center;margin-bottom:16px" id="onboardingDots"></div>
+<div style="display:flex;gap:10px;justify-content:center">
+<button class="btn btn-secondary" onclick="skipOnboarding()">Skip</button>
+<button class="btn btn-primary" onclick="nextOnboarding()">Next →</button>
+</div>
+</div>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script>
+const API_BASE = window.location.origin + '/api';
+const API = {
+  token: localStorage.getItem('authToken'),
+  setToken(t) { this.token = t; if (t) localStorage.setItem('authToken', t); else localStorage.removeItem('authToken'); },
+  async call(method, endpoint, data) {
+    const headers = { 'Content-Type': 'application/json' };
+    if (this.token) headers['Authorization'] = 'Bearer ' + this.token;
+    const res = await fetch(API_BASE + endpoint, { method, headers, body: data ? JSON.stringify(data) : undefined });
+    const json = await res.json();
+    if (res.status === 401) { this.setToken(null); currentUser = null; updateAuthUI(); openModal('authModal'); throw new Error('Session expired'); }
+    if (!res.ok) throw new Error(json.error || 'Request failed');
+    return json;
+  }
+};
+const Storage={get(k,d=null){try{const i=localStorage.getItem(k);return i?JSON.parse(i):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},remove(k){localStorage.removeItem(k)}};
+const Security={sanitize(i){if(typeof i!=='string')return i;const d=document.createElement('div');d.textContent=i;return d.innerHTML},validateEmail(e){return/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)},validatePassword(p){return p&&p.length>=6}};
+const EmergencyNumbers={US:'911',UK:'999',EU:'112',AU:'000',IN:'112',CA:'911',JP:'119'};
+function getEmergencyNumber(){return EmergencyNumbers[Storage.get('userRegion','US')]||'911'}
+function updateEmergencyNumbers(){const n=getEmergencyNumber();document.querySelectorAll('.emerg-num').forEach(e=>e.textContent=n);const d=document.getElementById('emergNum');if(d)d.textContent=n}
+const DangerDetection={keywords:['kill myself','suicide','end my life','want to die','no reason to live','better off dead','self harm','cutting myself','hurt myself'],check(m){const l=m.toLowerCase();for(const k of this.keywords)if(l.includes(k))return true;return false},showRedirect(){document.getElementById('dangerScreen').classList.add('active')}};
+function closeDanger(){document.getElementById('dangerScreen').classList.remove('active')}
+const EmergencyDetection={keywords:['chest pain','heart attack',"can't breathe",'severe bleeding','unconscious','stroke','seizure','overdose'],check(m){const l=m.toLowerCase();for(const k of this.keywords)if(l.includes(k))return{level:'emergency',keyword:k};return{level:'safe'}},showBanner(){document.getElementById('emergBanner').classList.add('active')},hideBanner(){document.getElementById('emergBanner').classList.remove('active')}};
+const AISafeguards={forbidden:[{pattern:/should i stop (my|the) (medication|prescription)/i,response:"I cannot advise stopping medication. Please consult your prescribing doctor."},{pattern:/am i dying|am i going to die/i,response:"I cannot diagnose or predict outcomes. Please seek immediate medical attention."},{pattern:/what (medication|drug|pill) should i take/i,response:"I cannot prescribe medications. Please consult a licensed healthcare provider."},{pattern:/diagnos(e|is|ed) me/i,response:"I cannot provide diagnoses. See a qualified provider."}],check(m){for(const t of this.forbidden)if(t.pattern.test(m))return{blocked:true,response:t.response};return{blocked:false}}};
+const SymptomTriage={assess(m){const l=m.toLowerCase();if(['chest pain',"can't breathe",'severe bleeding','unconscious'].some(s=>l.includes(s)))return'emergency';if(['severe pain','high fever','vomiting blood'].some(s=>l.includes(s)))return'severe';if(['persistent','getting worse','affecting work'].some(s=>l.includes(s)))return'moderate';return'mild'},getAdvice(l){switch(l){case'emergency':return{badge:'🚨 EMERGENCY',class:'severity-emergency',message:'Call '+getEmergencyNumber()+' immediately.'};case'severe':return{badge:'⚠️ SEVERE',class:'severity-severe',message:'Consult provider ASAP.'};case'moderate':return{badge:'🟡 MODERATE',class:'severity-moderate',message:'Schedule appointment.'};default:return{badge:'🟢 MILD',class:'severity-mild',message:'Monitor and rest.'}}}};
+const DrugInteractions={interactions:{'warfarin+aspirin':{level:'danger',message:'MAJOR: Increased bleeding risk.'},'aspirin+warfarin':{level:'danger',message:'MAJOR: Increased bleeding risk.'},'warfarin+ibuprofen':{level:'danger',message:'MAJOR: Increased bleeding risk.'},'ibuprofen+warfarin':{level:'danger',message:'MAJOR: Increased bleeding risk.'},'lisinopril+ibuprofen':{level:'warning',message:'MODERATE: May reduce effectiveness.'},'ibuprofen+lisinopril':{level:'warning',message:'MODERATE: May reduce effectiveness.'},'prednisone+ibuprofen':{level:'warning',message:'MODERATE: Stomach ulcer risk.'},'ibuprofen+prednisone':{level:'warning',message:'MODERATE: Stomach ulcer risk.'}},check(d1,d2){const k=`${d1.trim().toLowerCase()}+${d2.trim().toLowerCase()}`;return this.interactions[k]||{level:'safe',message:'No known interactions. Verify with pharmacist.'}}};
+const FirstAidGuides=[{id:'cpr',icon:'❤️',title:'CPR',desc:'Unresponsive, not breathing',steps:['Check responsiveness','Call '+getEmergencyNumber(),'Place on back','Push hard & fast on chest','30 compressions, 2 breaths','Continue until help arrives']},{id:'choking',icon:'😮',title:'Choking',desc:"Can't breathe, speak, or cough",steps:['Ask if choking','Stand behind','Fist above navel','Quick upward thrusts','Repeat until dislodged','If unconscious, call '+getEmergencyNumber()]},{id:'bleeding',icon:'🩸',title:'Severe Bleeding',desc:"Heavy bleeding won't stop",steps:['Call '+getEmergencyNumber(),'Apply direct pressure','Elevate injured area','Maintain pressure','Keep person warm']},{id:'burn',icon:'🔥',title:'Burns',desc:'Thermal, chemical, electrical',steps:['Remove from heat','Cool with water 10-20 min','Remove jewelry','Cover with clean cloth','Do NOT apply ice','For severe, call '+getEmergencyNumber()]},{id:'heart_attack',icon:'💔',title:'Heart Attack',desc:'Chest pain, pressure',steps:['Call '+getEmergencyNumber(),'Have person sit & rest','Loosen clothing','Give aspirin if not allergic','Monitor breathing','Be ready for CPR']},{id:'stroke',icon:'🧠',title:'Stroke (FAST)',desc:'Sudden numbness, confusion',steps:['Call '+getEmergencyNumber(),'F - Face: Smile test','A - Arms: Raise both','S - Speech: Repeat phrase','T - Time: Call NOW','Do NOT give food/drink']},{id:'allergic',icon:'🤧',title:'Severe Allergy',desc:'Anaphylaxis',steps:['Call '+getEmergencyNumber(),'Use EpiPen if available','Lie down, elevate legs','Loosen clothing','If no breathing, CPR','Stay until help arrives']},{id:'seizure',icon:'⚡',title:'Seizure',desc:'Uncontrolled shaking',steps:['Clear dangerous objects','Cushion head','Do NOT restrain','Do NOT put in mouth','Turn on side after','Call '+getEmergencyNumber()+' if >5 min']}];
+const NotificationSystem={notifications:[],init(){this.notifications=Storage.get('notifications',[])},async requestPermission(){if(!('Notification' in window))throw new Error('Not supported');return(await Notification.requestPermission())==='granted'},send(t,b,type='info'){const n={id:Date.now(),title:t,body:b,type,timestamp:new Date().toISOString(),read:false};this.notifications.unshift(n);this.notifications=this.notifications.slice(0,50);Storage.set('notifications',this.notifications);if(Notification.permission==='granted')new Notification(t,{body:b,icon:'🏥'});this.showToast(t,b,type)},showToast(t,b,type){const el=document.createElement('div');el.className=`toast ${type}`;el.innerHTML=`<strong>${Security.sanitize(t)}</strong><br><small>${Security.sanitize(b)}</small>`;document.body.appendChild(el);setTimeout(()=>el.remove(),4000)},getAll(){return this.notifications}};
+const specialists=[{id:'general',name:'General Practitioner',desc:'General health concerns',emoji:'👨‍⚕️'},{id:'cardio',name:'Cardiologist',desc:'Heart and cardiovascular',emoji:'❤️'},{id:'derma',name:'Dermatologist',desc:'Skin, hair, and nails',emoji:'🧴'},{id:'neuro',name:'Neurologist',desc:'Brain and nervous system',emoji:'🧠'},{id:'pedia',name:'Pediatrician',desc:'Children\'s health',emoji:'👶'},{id:'psych',name:'Psychiatrist',desc:'Mental health',emoji:'🧘'}];
+let currentSpecialist=null,chatHistory=[],isRecording=false,recognition=null,currentTheme='light',currentUser=null,currentReportTab='week',breathingInterval=null,breathingPhase=0,onboardingStep=0,currentDraftKey=null;
+function initTheme(){const s=Storage.get('theme','light');currentTheme=s;document.documentElement.setAttribute('data-theme',s);const i=s==='dark'?'☀️':'🌙';document.getElementById('themeIcon').textContent=i;const si=document.getElementById('settingsThemeIcon');if(si)si.textContent=i;const ai=document.getElementById('accessThemeIcon');if(ai)ai.textContent=i}
+function toggleTheme(){const n=currentTheme==='light'?'dark':'light';currentTheme=n;document.documentElement.setAttribute('data-theme',n);Storage.set('theme',n);const i=n==='dark'?'☀️':'🌙';document.getElementById('themeIcon').textContent=i;const si=document.getElementById('settingsThemeIcon');if(si)si.textContent=i;const ai=document.getElementById('accessThemeIcon');if(ai)ai.textContent=i}
+function setTextSize(size){document.documentElement.setAttribute('data-text',size);Storage.set('textSize',size);const s1=document.getElementById('textSizeSelect');if(s1)s1.value=size;const s2=document.getElementById('textSizeSetting');if(s2)s2.value=size}
+function checkFirstLaunchConsent(){if(Storage.get('firstLaunchConsentAccepted'))return false;document.getElementById('consentOverlay').classList.add('active');const cb=['c1','c2','c3','c4'];const btn=document.getElementById('consentBtn');const checkAll=()=>{btn.disabled=!cb.every(id=>document.getElementById(id).checked)};cb.forEach(id=>document.getElementById(id).addEventListener('change',checkAll));checkAll();return true}
+function acceptConsent(){const cb=['c1','c2','c3','c4'];if(!cb.every(id=>document.getElementById(id).checked)){alert('Please accept all notices');return}Storage.set('firstLaunchConsentAccepted',true);document.getElementById('consentOverlay').classList.remove('active');NotificationSystem.send('Welcome!','Thanks for accepting our privacy notices','success')}
+function switchAuth(t,e){document.querySelectorAll('#authModal .tab').forEach(x=>x.classList.remove('active'));e.target.classList.add('active');document.getElementById('loginForm').style.display=t==='login'?'block':'none';document.getElementById('registerForm').style.display=t==='register'?'block':'none';document.getElementById('authMsg').innerHTML=''}
+async function login(){const e=document.getElementById('loginEmail').value.trim(),p=document.getElementById('loginPassword').value,m=document.getElementById('authMsg');if(!Security.validateEmail(e)){m.innerHTML='<div class="alert alert-warning">Invalid email</div>';return}if(!Security.validatePassword(p)){m.innerHTML='<div class="alert alert-warning">Password 6+ chars</div>';return}try{const r=await API.call('POST','/auth/login',{email:e,password:p});API.setToken(r.token);currentUser=r.user;NotificationSystem.send('Welcome back!',`Hello ${r.user.name}`,'success');closeModal('authModal');updateAuthUI();loadAllData()}catch(err){m.innerHTML=`<div class="alert alert-warning">${Security.sanitize(err.message)}</div>`}}
+async function register(){const n=document.getElementById('regName').value.trim(),e=document.getElementById('regEmail').value.trim(),p=document.getElementById('regPassword').value,d=document.getElementById('regDOB').value,s=document.getElementById('regSex').value,m=document.getElementById('authMsg');if(!n||!Security.validateEmail(e)||!Security.validatePassword(p)||!d){m.innerHTML='<div class="alert alert-warning">Fill all fields</div>';return}try{const r=await API.call('POST','/auth/register',{name:n,email:e,password:p,dob:d,sex:s});API.setToken(r.token);currentUser=r.user;NotificationSystem.send('Welcome!',`Account created for ${n}`,'success');closeModal('authModal');updateAuthUI();loadAllData()}catch(err){m.innerHTML=`<div class="alert alert-warning">${Security.sanitize(err.message)}</div>`}}
+function logout(){currentUser=null;API.setToken(null);updateAuthUI();closeModal('profileModal')}
+function requireAuth(id){if(!currentUser){openModal('authModal');return}openModal(id)}
+function updateAuthUI(){const g=document.getElementById('userGreet'),p=document.getElementById('authPrompt'),w=document.getElementById('welcomeText'),s=document.getElementById('healthSummary');if(currentUser){g.style.display='flex';document.getElementById('userAvatar').textContent=currentUser.name.charAt(0).toUpperCase();document.getElementById('userName').textContent=currentUser.name;document.getElementById('userStatus').textContent=currentUser.role==='admin'?'Admin':'Patient';p.style.display='none';w.textContent=`Welcome, ${currentUser.name.split(' ')[0]}!`;s.style.display='block'}else{g.style.display='none';p.style.display='block';w.textContent='Welcome!';s.style.display='none'}}
+async function updateHealthSummary(){if(!currentUser)return;try{const ci=await API.call('GET','/checkins');const meds=await API.call('GET','/medications');const goals=await API.call('GET','/goals');document.getElementById('sumCheckins').textContent=ci.length;document.getElementById('sumMeds').textContent=meds.length;document.getElementById('sumGoals').textContent=goals.length;let total=0,taken=0;meds.forEach(m=>{if(m.logs){total+=m.logs.length;taken+=m.logs.filter(l=>l.status==='taken').length}});document.getElementById('sumAdh').textContent=(total===0?0:Math.round((taken/total)*100))+'%'}catch(e){}}
+async function loadAllData(){if(!currentUser)return;await updateHealthSummary()}
+async function renderProfile(){const c=document.getElementById('profileContent');if(!currentUser){c.innerHTML='<div class="empty"><div class="empty-icon">🔐</div><p>Please sign in</p></div>';return}try{const ci=await API.call('GET','/checkins');const meds=await API.call('GET','/medications');const vt=await API.call('GET','/vitals');const adm=currentUser.role==='admin';c.innerHTML=`<div style="text-align:center;margin-bottom:16px"><div style="width:80px;height:80px;border-radius:50%;background:var(--p);color:#fff;display:flex;align-items:center;justify-content:center;font-size:2.5rem;margin:0 auto 12px;font-weight:700">${currentUser.name.charAt(0).toUpperCase()}</div><h3>${Security.sanitize(currentUser.name)}</h3><p style="color:var(--t2);font-size:calc(.9rem * var(--fs))">${Security.sanitize(currentUser.email)}</p><p style="color:var(--t2);font-size:calc(.8rem * var(--fs));margin-top:4px">Age: ${currentUser.age} • Member since ${new Date(currentUser.created_at).toLocaleDateString()}</p></div><div class="stats"><div class="stat"><div class="stat-value">${ci.length}</div><div class="stat-label">Check-ins</div></div><div class="stat"><div class="stat-value">${meds.length}</div><div class="stat-label">Meds</div></div><div class="stat"><div class="stat-value">${vt.length}</div><div class="stat-label">Vitals</div></div><div class="stat"><div class="stat-value">${adm?'👑':'👤'}</div><div class="stat-label">${currentUser.role}</div></div></div><button class="btn btn-secondary btn-full" style="margin-bottom:8px" onclick="closeModal('profileModal');openModal('medicalModal')">🩺 Edit Medical Profile</button><button class="btn btn-secondary btn-full" style="margin-bottom:8px" onclick="closeModal('profileModal');openModal('settingsModal')">⚙️ Settings</button>${adm?'<button class="btn btn-warning btn-full" style="margin-bottom:8px" onclick="closeModal(\'profileModal\');openModal(\'adminModal\')">👑 Admin Panel</button>':''}<button class="btn btn-danger btn-full" onclick="logout()">🚪 Logout</button>`}catch(e){c.innerHTML='<div class="alert alert-danger">Failed to load profile</div>'}}
+async function loadMedicalProfile(){try{const p=await API.call('GET','/medical');if(p.blood_type)document.getElementById('medBlood').value=p.blood_type;if(p.height)document.getElementById('medHeight').value=p.height;if(p.weight)document.getElementById('medWeight').value=p.weight;if(p.allergies)document.getElementById('medAllergies').value=p.allergies;if(p.conditions)document.getElementById('medConditions').value=p.conditions;if(p.pcp_name)document.getElementById('medPCP').value=p.pcp_name;if(p.pcp_phone)document.getElementById('medPCPPhone').value=p.pcp_phone;if(p.insurance_provider)document.getElementById('medInsurance').value=p.insurance_provider;if(p.insurance_id)document.getElementById('medInsId').value=p.insurance_id;renderEmergContacts(p.emergency_contacts?JSON.parse(p.emergency_contacts):[])}catch(e){}}
+async function saveMedicalProfile(){const contacts=Storage.get('emergencyContacts',[]);const p={blood_type:document.getElementById('medBlood').value,height:document.getElementById('medHeight').value,weight:document.getElementById('medWeight').value,allergies:document.getElementById('medAllergies').value.trim(),conditions:document.getElementById('medConditions').value.trim(),pcp_name:document.getElementById('medPCP').value.trim(),pcp_phone:document.getElementById('medPCPPhone').value.trim(),insurance_provider:document.getElementById('medInsurance').value.trim(),insurance_id:document.getElementById('medInsId').value.trim(),emergency_contacts:contacts};try{await API.call('POST','/medical',p);NotificationSystem.send('Saved','Medical profile updated','success');closeModal('medicalModal')}catch(e){alert('Failed to save: '+e.message)}}
+function showAddEmerg(){document.getElementById('addEmergForm').style.display='block'}
+function addEmergContact(){const n=document.getElementById('emergName').value.trim(),r=document.getElementById('emergRel').value.trim(),p=document.getElementById('emergPhone').value.trim();if(!n||!p){alert('Fill name and phone');return}const c=Storage.get('emergencyContacts',[]);c.push({id:Date.now(),name:n,relation:r,phone:p});Storage.set('emergencyContacts',c);['emergName','emergRel','emergPhone'].forEach(i=>document.getElementById(i).value='');document.getElementById('addEmergForm').style.display='none';renderEmergContacts(c)}
+function renderEmergContacts(c){const l=document.getElementById('emergContactsList');if(!l)return;if(!c||c.length===0){l.innerHTML='<p style="color:var(--t2);font-size:calc(.85rem * var(--fs));text-align:center;padding:12px">No emergency contacts yet</p>';return}l.innerHTML=c.map(x=>`<div class="list-item" style="margin-bottom:6px;cursor:default"><div class="list-info"><div class="list-title">🚨 ${Security.sanitize(x.name)}</div><div class="list-sub">${Security.sanitize(x.relation||'')} • ${Security.sanitize(x.phone)}</div></div><div style="display:flex;gap:6px"><a href="tel:${x.phone}" class="btn btn-success btn-sm" style="text-decoration:none">📞</a><button class="btn btn-danger btn-sm" onclick="deleteEmergContact(${x.id})">✕</button></div></div>`).join('')}
+function deleteEmergContact(id){if(!confirm('Delete?'))return;const c=Storage.get('emergencyContacts',[]).filter(x=>x.id!==id);Storage.set('emergencyContacts',c);renderEmergContacts(c)}
+function initPainMap(){document.querySelectorAll('.body-part').forEach(p=>{p.addEventListener('click',()=>handlePainClick(p))});updatePainMapUI()}
+function handlePainClick(p){const n=p.dataset.part,pn=Storage.get('painMap',{}),c=pn[n]||'none';if(c==='none')pn[n]='mild';else if(c==='mild')pn[n]='moderate';else if(c==='moderate')pn[n]='severe';else pn[n]='none';Storage.set('painMap',pn);updatePainMapUI()}
+function updatePainMapUI(){const p=Storage.get('painMap',{});document.querySelectorAll('.body-part').forEach(el=>{const n=el.dataset.part;el.style.fill='';if(p[n]&&p[n]!=='none'){const c={mild:'#FFE082',moderate:'#FFAB91',severe:'#EF5350'};el.style.fill=c[p[n]]}})}
+async function savePainMap(){const p=Storage.get('painMap',{}),n=document.getElementById('painNotes').value.trim(),a=Object.entries(p).filter(([k,v])=>v!=='none');if(a.length===0){alert('Mark pain first');return}try{await API.call('POST','/pain-maps',{pain_data:a,notes:n});document.getElementById('painNotes').value='';NotificationSystem.send('Saved','Pain map recorded','success')}catch(e){alert('Failed: '+e.message)}}
+function renderSpecialists(){document.getElementById('specialistList').innerHTML=specialists.map(s=>`<div class="list-item" onclick="selectSpecialist('${s.id}')" style="position:relative"><span class="ai-label" style="position:absolute;top:8px;right:8px">🤖 AI</span><div class="list-info" style="padding-right:60px"><div class="list-title">${s.emoji} ${s.name}</div><div class="list-sub">${s.desc}</div><div style="font-size:calc(.7rem * var(--fs));color:var(--pu);margin-top:4px;font-style:italic">⚠️ AI-generated responses</div></div><div>›</div></div>`).join('')}
+function selectSpecialist(id){currentSpecialist=specialists.find(s=>s.id===id);if(!currentSpecialist)return;closeModal('specialistModal');openChat()}
+async function openChat(){if(!currentSpecialist)return;document.getElementById('chatTitle').textContent=currentSpecialist.name;try{chatHistory=await API.call('GET','/chat/'+currentSpecialist.id)}catch(e){chatHistory=[]}currentDraftKey=`draft_${currentSpecialist.id}`;renderChat();openModal('chatModal');restoreDraft()}
+function closeChat(){saveDraft();closeModal('chatModal');currentSpecialist=null;currentDraftKey=null}
+function renderChat(){const m=document.getElementById('chatMsgs');if(!m)return;let h='';if(chatHistory.length===0){h+=`<div class="msg doc">Hello! I'm your ${currentSpecialist.name}. How can I help you today?</div>`;h+=`<div class="msg sys">🤖 <strong>AI Assistant</strong> - Not a real doctor. For emergencies, call ${getEmergencyNumber()}.</div>`}else{chatHistory.forEach(msg=>{h+=`<div class="msg ${msg.role}">${Security.sanitize(msg.content)}</div>`;if(msg.triage_badge)h+=`<div class="msg sys"><span class="severity-badge severity-${msg.triage_level}">${msg.triage_badge}</span> ${msg.triage_advice||''}</div>`;if(msg.flagged)h+=`<div class="msg sys" style="background:var(--dl);color:var(--d)">🚩 Flagged for review</div>`})}m.innerHTML=h;m.scrollTop=m.scrollHeight}
+function handleKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg()}}
+function autoSaveDraft(){if(!currentDraftKey)return;const v=document.getElementById('chatInput').value;Storage.set(currentDraftKey,{text:v,time:Date.now()});const ind=document.getElementById('draftInd');ind.classList.add('active');setTimeout(()=>ind.classList.remove('active'),1500)}
+function saveDraft(){if(!currentDraftKey)return;const v=document.getElementById('chatInput').value;if(v)Storage.set(currentDraftKey,{text:v,time:Date.now()});else Storage.remove(currentDraftKey)}
+function restoreDraft(){if(!currentDraftKey)return;const d=Storage.get(currentDraftKey);if(d&&d.text){document.getElementById('chatInput').value=d.text;const ind=document.getElementById('draftInd');ind.textContent='💾 Draft restored';ind.classList.add('active');setTimeout(()=>{ind.classList.remove('active');ind.textContent='💾 Draft saved'},2000)}}
+async function sendMsg(){const i=document.getElementById('chatInput'),m=i.value.trim();if(!m)return;if(DangerDetection.check(m)){try{await API.call('POST','/chat/'+currentSpecialist.id,{role:'user',content:m,flagged:true});await API.call('POST','/chat/'+currentSpecialist.id,{role:'doctor',content:'💙 I am concerned about what you shared. You are not alone. Please reach out:\n\n📞 988 Suicide & Crisis Lifeline: Call/text 988\n📱 Crisis Text Line: Text HOME to 741741',flagged:true})}catch(e){}chatHistory.push({role:'user',content:m,flagged:1});chatHistory.push({role:'doctor',content:'💙 I am concerned about what you shared. You are not alone. Please reach out:\n\n📞 988 Suicide & Crisis Lifeline: Call/text 988\n📱 Crisis Text Line: Text HOME to 741741',flagged:1});i.value='';renderChat();Storage.remove(currentDraftKey);setTimeout(()=>DangerDetection.showRedirect(),500);return}const ec=EmergencyDetection.check(m);if(ec.level==='emergency'){EmergencyDetection.showBanner();try{await API.call('POST','/chat/'+currentSpecialist.id,{role:'user',content:m,flagged:true});await API.call('POST','/chat/'+currentSpecialist.id,{role:'doctor',content:'🚨 I detected a possible emergency. Please call '+getEmergencyNumber()+' IMMEDIATELY.',flagged:true})}catch(e){}chatHistory.push({role:'user',content:m,flagged:1});chatHistory.push({role:'doctor',content:'🚨 I detected a possible emergency. Please call '+getEmergencyNumber()+' IMMEDIATELY.',flagged:1});i.value='';renderChat();Storage.remove(currentDraftKey);return}const sc=AISafeguards.check(m);if(sc.blocked){try{await API.call('POST','/chat/'+currentSpecialist.id,{role:'user',content:m});await API.call('POST','/chat/'+currentSpecialist.id,{role:'doctor',content:sc.response})}catch(e){}chatHistory.push({role:'user',content:m});chatHistory.push({role:'doctor',content:sc.response});i.value='';renderChat();Storage.remove(currentDraftKey);return}const tr=SymptomTriage.assess(m),ta=SymptomTriage.getAdvice(tr);try{await API.call('POST','/chat/'+currentSpecialist.id,{role:'user',content:m})}catch(e){}chatHistory.push({role:'user',content:m});i.value='';renderChat();Storage.remove(currentDraftKey);const r=getOfflineResponse(m);const dm={role:'doctor',content:r};if(tr!=='mild'){dm.triage_level=tr;dm.triage_badge=ta.badge;dm.triage_advice=ta.message}try{await API.call('POST','/chat/'+currentSpecialist.id,{role:'doctor',content:r,triage_level:tr==='mild'?null:tr,triage_badge:tr==='mild'?null:ta.badge,triage_advice:tr==='mild'?null:ta.message})}catch(e){}chatHistory.push(dm);renderChat()}
+function getOfflineResponse(m){const l=m.toLowerCase();if(l.includes('headache'))return"Headaches can be caused by stress, dehydration, or lack of sleep. Stay hydrated and rest. If severe, consult a healthcare provider.";if(l.includes('fever'))return"Fever is your body's response to infection. Stay hydrated, rest. Seek medical attention if over 103°F.";if(l.includes('pain')||l.includes('hurt'))return"I'm sorry you're in pain. Where is it? When did it start? How severe (1-10)?";if(l.includes('cold')||l.includes('flu')||l.includes('cough'))return"Cold/flu symptoms usually resolve. Rest, stay hydrated. See a doctor if symptoms worsen or last 10+ days.";if(l.includes('anxious')||l.includes('stress'))return"I understand. Try deep breathing and talking to someone you trust. If it affects daily life, consider a mental health professional.";if(l.includes('hello')||l.includes('hi'))return`Hello! I'm your AI assistant for ${currentSpecialist.name}. What would you like to discuss?`;return"Thank you for sharing. Tell me more about your symptoms."}
+function toggleVoice(){if(!('webkitSpeechRecognition' in window)&&!('SpeechRecognition' in window)){alert('Voice not supported');return}const b=document.getElementById('voiceBtn');if(isRecording){if(recognition)recognition.stop();isRecording=false;b.classList.remove('recording')}else{try{const S=window.SpeechRecognition||window.webkitSpeechRecognition;recognition=new S();recognition.lang='en-US';recognition.interimResults=false;recognition.continuous=false;recognition.onresult=e=>{document.getElementById('chatInput').value=e.results[0][0].transcript;isRecording=false;b.classList.remove('recording');sendMsg()};recognition.onerror=()=>{isRecording=false;b.classList.remove('recording')};recognition.onend=()=>{isRecording=false;b.classList.remove('recording')};recognition.start();isRecording=true;b.classList.add('recording')}catch(e){alert('Could not start voice')}}}
+async function saveVitals(){const bp=document.getElementById('vitalBP').value.trim(),hr=document.getElementById('vitalHR').value,t=document.getElementById('vitalTemp').value,w=document.getElementById('vitalWeight').value,s=document.getElementById('vitalSugar').value,o=document.getElementById('vitalOxygen').value;if(!bp&&!hr&&!t&&!w&&!s&&!o){alert('Enter at least one');return}try{await API.call('POST','/vitals',{bp,hr:hr?parseInt(hr):null,temp:t?parseFloat(t):null,weight:w?parseFloat(w):null,sugar:s?parseInt(s):null,oxygen:o?parseInt(o):null});['vitalBP','vitalHR','vitalTemp','vitalWeight','vitalSugar','vitalOxygen'].forEach(i=>document.getElementById(i).value='');NotificationSystem.send('Saved','Vitals recorded','success');await updateHealthSummary();await renderVitals()}catch(e){alert('Failed: '+e.message)}}
+async function renderVitals(){try{const v=await API.call('GET','/vitals');const s=document.getElementById('vitalsSummary');if(v.length===0){s.innerHTML='<div class="empty"><div class="empty-icon">💓</div><p>No vitals yet</p></div>';return}const l=v[0];const c=[];if(l.bp)c.push(`<div class="vital-card"><div class="vital-icon" style="background:var(--dl);color:var(--d)">🩸</div><div class="vital-info"><div class="vital-name">Blood Pressure</div><div class="vital-value">${Security.sanitize(l.bp)}</div></div></div>`);if(l.hr)c.push(`<div class="vital-card"><div class="vital-icon" style="background:var(--dl);color:var(--d)">❤️</div><div class="vital-info"><div class="vital-name">Heart Rate</div><div class="vital-value">${l.hr} bpm</div></div></div>`);if(l.temp)c.push(`<div class="vital-card"><div class="vital-icon" style="background:var(--wl);color:var(--w)">🌡️</div><div class="vital-info"><div class="vital-name">Temperature</div><div class="vital-value">${l.temp}°C</div></div></div>`);if(l.weight)c.push(`<div class="vital-card"><div class="vital-icon" style="background:var(--pl);color:var(--p)">⚖️</div><div class="vital-info"><div class="vital-name">Weight</div><div class="vital-value">${l.weight} kg</div></div></div>`);if(l.sugar)c.push(`<div class="vital-card"><div class="vital-icon" style="background:var(--pul);color:var(--pu)">🍬</div><div class="vital-info"><div class="vital-name">Blood Sugar</div><div class="vital-value">${l.sugar} mg/dL</div></div></div>`);if(l.oxygen)c.push(`<div class="vital-card"><div class="vital-icon" style="background:var(--il);color:var(--i)">💨</div><div class="vital-info"><div class="vital-name">Oxygen</div><div class="vital-value">${l.oxygen}%</div></div></div>`);s.innerHTML=c.join('')}catch(e){}}
+async function addMed(){const n=document.getElementById('medNameInput').value.trim(),d=document.getElementById('medDosage').value.trim(),f=document.getElementById('medFrequency').value,nt=document.getElementById('medNotesInput').value.trim(),pr=document.getElementById('medPrescriber').value.trim();if(!n||!d){alert('Fill name and dosage');return}try{await API.call('POST','/medications',{name:n,dosage:d,frequency,notes:nt,prescriber:pr});['medNameInput','medDosage','medNotesInput','medPrescriber'].forEach(i=>document.getElementById(i).value='');await renderMeds();NotificationSystem.send('Added',n,'success');await updateHealthSummary()}catch(e){alert('Failed: '+e.message)}}
+async function logMedDose(id,status){try{await API.call('POST','/medications/'+id+'/log',{status});await renderMeds();await updateHealthSummary();NotificationSystem.send(status==='taken'?'✅ Logged':'⏭️ Skipped',status,'success')}catch(e){alert('Failed: '+e.message)}}
+async function renderMeds(){try{const m=await API.call('GET','/medications');const l=document.getElementById('medList');let total=0,taken=0;m.forEach(med=>{if(med.logs){total+=med.logs.length;taken+=med.logs.filter(x=>x.status==='taken').length}});const adh=total===0?0:Math.round((taken/total)*100);document.getElementById('overallAdh').textContent=adh+'%';document.getElementById('overallAdhBar').style.width=adh+'%';if(m.length===0){l.innerHTML='<div class="empty"><div class="empty-icon">💊</div><p>No medications added yet</p></div>';return}const f={once:'Once daily',twice:'Twice daily',three:'3x daily',weekly:'Weekly',asneeded:'As needed'};l.innerHTML=m.map(x=>{const ma=x.logs&&x.logs.length>0?Math.round((x.logs.filter(l=>l.status==='taken').length/x.logs.length)*100):0;const today=new Date().toDateString();const loggedToday=x.logs?.some(log=>new Date(log.logged_at).toDateString()===today);return`<div class="med-card"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div style="flex:1"><div class="med-name">💊 ${Security.sanitize(x.name)}</div><div class="med-details"><span>💊 ${Security.sanitize(x.dosage)}</span><span>⏰ ${f[x.frequency]||x.frequency}</span>${x.prescriber?`<span>👨‍⚕️ ${Security.sanitize(x.prescriber)}</span>`:''}</div>${x.notes?`<div style="font-size:calc(.75rem * var(--fs));color:var(--t2);margin-top:4px">${Security.sanitize(x.notes)}</div>`:''}<div class="adh-bar"><div class="adh-fill" style="width:${ma}%"></div></div><div class="adh-text"><span>Adherence: ${ma}%</span><span>${x.logs?.length||0} logs</span></div></div><button class="btn btn-danger btn-sm" onclick="deleteMed(${x.id})">✕</button></div><div class="med-actions">${!loggedToday?`<button class="btn btn-success btn-sm" onclick="logMedDose(${x.id},'taken')">✅ Taken</button><button class="btn btn-warning btn-sm" onclick="logMedDose(${x.id},'skipped')">⏭️ Skipped</button>`:`<span class="badge badge-success">✓ Logged today</span>`}<button class="btn btn-secondary btn-sm" onclick="logMedDose(${x.id},'taken')">+ Log Dose</button></div></div>`}).join('')}catch(e){}}
+async function deleteMed(id){if(!confirm('Delete?'))return;try{await API.call('DELETE','/medications/'+id);await renderMeds();await updateHealthSummary()}catch(e){alert('Failed: '+e.message)}}
+function checkInteraction(){const d1=document.getElementById('drug1').value.trim(),d2=document.getElementById('drug2').value.trim();if(!d1||!d2){alert('Enter both');return}const r=DrugInteractions.check(d1,d2);const div=document.getElementById('interactionResult');const i=r.level==='danger'?'🚫':r.level==='warning'?'⚠️':'✅';div.innerHTML=`<div style="padding:12px;border-radius:10px;margin-top:10px;font-size:calc(.85rem * var(--fs));background:${r.level==='danger'?'var(--dl)':r.level==='warning'?'var(--wl)':'var(--sl)'};color:${r.level==='danger'?'var(--d)':r.level==='warning'?'var(--w)':'var(--s)'};border-left:4px solid ${r.level==='danger'?'var(--d)':r.level==='warning'?'var(--w)':'var(--s)'}"><strong>${i} ${r.level.toUpperCase()}</strong><br>${Security.sanitize(r.message)}</div>`}
+async function addReminder(){const t=document.getElementById('reminderType').value,ti=document.getElementById('reminderTitleInput').value.trim(),tm=document.getElementById('reminderTime').value;if(!ti||!tm){alert('Fill all');return}try{await API.call('POST','/reminders',{type:t,title:ti,reminder_time:tm});['reminderTitleInput','reminderTime'].forEach(i=>document.getElementById(i).value='');await renderReminders();NotificationSystem.send('Added',ti,'success')}catch(e){alert('Failed: '+e.message)}}
+async function renderReminders(){try{const r=await API.call('GET','/reminders');const l=document.getElementById('reminderList');if(r.length===0){l.innerHTML='<div class="empty"><div class="empty-icon">⏰</div><p>No reminders</p></div>';return}const icons={medication:'💊',appointment:'📅',vitals:'💓'};l.innerHTML=r.map(x=>`<div class="list-item" style="margin-bottom:6px;cursor:default"><div class="list-info"><div class="list-title">${icons[x.type]||'⏰'} ${Security.sanitize(x.title)}</div><div class="list-sub">${new Date(x.reminder_time).toLocaleString()}</div></div><button class="btn btn-danger btn-sm" onclick="deleteReminder(${x.id})">✕</button></div>`).join('')}catch(e){}}
+async function deleteReminder(id){if(!confirm('Delete?'))return;try{await API.call('DELETE','/reminders/'+id);await renderReminders()}catch(e){alert('Failed: '+e.message)}}
+function renderFirstAid(){document.getElementById('firstAidList').innerHTML=FirstAidGuides.map(g=>`<div class="firstaid-card" onclick="showFirstAidDetail('${g.id}')"><div class="firstaid-title">${g.icon} ${g.title}</div><div class="firstaid-desc">${g.desc}</div></div>`).join('')}
+function showFirstAidDetail(id){const g=FirstAidGuides.find(x=>x.id===id);if(!g)return;document.getElementById('firstaidDetailTitle').textContent=g.icon+' '+g.title;document.getElementById('firstaidDetailContent').innerHTML=`<div class="alert alert-danger">🚨 If life-threatening, call <span class="emerg-num">911</span>.</div><div style="background:var(--cb);padding:14px;border-radius:var(--r);margin-top:10px">${g.steps.map((s,i)=>`<div class="step"><div class="step-num">${i+1}</div><div class="step-text">${s}</div></div>`).join('')}</div>`;closeModal('firstaidModal');openModal('firstaidDetailModal')}
+async function addGoal(){const n=document.getElementById('goalName').value.trim(),t=parseInt(document.getElementById('goalTarget').value),u=document.getElementById('goalUnit').value.trim();if(!n||!t||!u){alert('Fill all');return}try{await API.call('POST','/goals',{name:n,target:t,unit:u});['goalName','goalTarget','goalUnit'].forEach(i=>document.getElementById(i).value='');await renderGoals();await updateHealthSummary()}catch(e){alert('Failed: '+e.message)}}
+async function renderGoals(){try{const g=await API.call('GET','/goals');const l=document.getElementById('goalsList');if(g.length===0){l.innerHTML='<div class="empty"><div class="empty-icon">🎯</div><p>No goals</p></div>';return}l.innerHTML=g.map(x=>{const p=Math.min(100,(x.current/x.target)*100);return`<div class="goal-item"><div class="goal-header"><div class="goal-name">${Security.sanitize(x.name)}</div><div class="goal-streak">🔥 ${x.streak} day${x.streak!==1?'s':''}</div></div><div class="goal-progress"><div class="goal-bar" style="width:${p}%"></div></div><div class="goal-meta"><span>${x.current}/${x.target} ${Security.sanitize(x.unit)}</span><div style="display:flex;gap:4px"><button class="btn btn-success btn-sm" onclick="incrementGoal(${x.id})">+1</button><button class="btn btn-secondary btn-sm" onclick="resetGoalDay(${x.id})">Reset</button><button class="btn btn-danger btn-sm" onclick="deleteGoal(${x.id})">✕</button></div></div></div>`}).join('')}catch(e){}}
+async function incrementGoal(id){try{await API.call('POST','/goals/'+id+'/increment');await renderGoals();await updateHealthSummary()}catch(e){alert('Failed: '+e.message)}}
+async function resetGoalDay(id){try{await API.call('POST','/goals/'+id+'/increment');await renderGoals()}catch(e){}}
+async function deleteGoal(id){if(!confirm('Delete?'))return;try{await API.call('DELETE','/goals/'+id);await renderGoals();await updateHealthSummary()}catch(e){alert('Failed: '+e.message)}}
+function startBreathing(){if(breathingInterval)return;breathingPhase=0;const c=document.getElementById('breatheCircle'),t=document.getElementById('breatheText'),i=document.getElementById('breatheInstruction');const p=[{name:'Inhale',duration:4000,scale:'scale(1.3)',instruction:'Breathe in slowly...'},{name:'Hold',duration:7000,scale:'scale(1.3)',instruction:'Hold gently...'},{name:'Exhale',duration:8000,scale:'scale(0.8)',instruction:'Breathe out slowly...'}];function run(){const ph=p[breathingPhase%3];c.style.transform=ph.scale;t.textContent=ph.name;i.textContent=ph.instruction;breathingInterval=setTimeout(()=>{breathingPhase++;run()},ph.duration)}run()}
+function stopBreathing(){if(breathingInterval){clearTimeout(breathingInterval);breathingInterval=null}document.getElementById('breatheCircle').style.transform='scale(1)';document.getElementById('breatheText').textContent='Start';document.getElementById('breatheInstruction').textContent='Click Start'}
+function switchMental(t,e){document.querySelectorAll('#mentalModal .tab').forEach(b=>b.classList.remove('active'));e.target.classList.add('active');document.querySelectorAll('#mentalModal .tab-content').forEach(c=>c.classList.remove('active'));document.getElementById(t+'Tab').classList.add('active');if(t!=='breathing')stopBreathing()}
+function switchReport(t,e){currentReportTab=t;document.querySelectorAll('#reportsModal .tab').forEach(b=>b.classList.remove('active'));e.target.classList.add('active');renderReport()}
+async function renderReport(){try{const ci=await API.call('GET','/checkins');const vt=await API.call('GET','/vitals');const co=document.getElementById('reportContent');const days=currentReportTab==='week'?7:30;const cut=Date.now()-days*86400000;const ciFiltered=ci.filter(c=>new Date(c.created_at).getTime()>cut);const vtFiltered=vt.filter(v=>new Date(v.created_at).getTime()>cut);const am=ciFiltered.length>0?(ciFiltered.reduce((s,c)=>s+c.mood,0)/ciFiltered.length).toFixed(1):'N/A';const e=['😞','😐','😊','😄','🤩'];const lv=vtFiltered[0];let total=0,taken=0;const meds=await API.call('GET','/medications');meds.forEach(m=>{if(m.logs){total+=m.logs.length;taken+=m.logs.filter(l=>l.status==='taken').length}});const adh=total===0?0:Math.round((taken/total)*100);co.innerHTML=`<div class="report-sec"><div class="report-title">📊 Overview (${days} days)</div><div class="report-row"><span class="report-label">Check-ins</span><span class="report-value">${ciFiltered.length}</span></div><div class="report-row"><span class="report-label">Average Mood</span><span class="report-value">${am} ${am!=='N/A'?e[Math.round(am)-1]:''}</span></div><div class="report-row"><span class="report-label">Vitals Logged</span><span class="report-value">${vtFiltered.length}</span></div><div class="report-row"><span class="report-label">Med Adherence</span><span class="report-value">${adh}%</span></div></div>${lv?`<div class="report-sec"><div class="report-title">💓 Latest Vitals</div>${lv.bp?`<div class="report-row"><span class="report-label">BP</span><span class="report-value">${Security.sanitize(lv.bp)}</span></div>`:''}${lv.hr?`<div class="report-row"><span class="report-label">HR</span><span class="report-value">${lv.hr} bpm</span></div>`:''}${lv.weight?`<div class="report-row"><span class="report-label">Weight</span><span class="report-value">${lv.weight} kg</span></div>`:''}</div>`:''}`}catch(e){}}
+function exportReportPDF(){try{const{jsPDF}=window.jspdf;const d=new jsPDF();const m=15;let y=20;d.setFontSize(18);d.setFont(undefined,'bold');d.text('Patient Health Report',m,y);y+=10;d.setFontSize(10);d.setFont(undefined,'normal');d.text(`Generated: ${new Date().toLocaleString()}`,m,y);y+=6;d.text(`Patient: ${currentUser?.name||'Anonymous'}`,m,y);y+=10;d.setFontSize(8);d.setTextColor(150,150,150);d.text('DISCLAIMER: This report is for informational purposes only. Not medical advice.',m,y);y+=4;d.text('Always consult a qualified healthcare provider for medical decisions.',m,y);d.save(`health-report-${currentUser?.name||'patient'}-${Date.now()}.pdf`);NotificationSystem.send('Exported','PDF report saved','success')}catch(e){alert('Export failed: '+e.message)}}
+async function generateQR(){const c=document.getElementById('qrcode');c.innerHTML='';try{const p=await API.call('GET','/medical');const m=await API.call('GET','/medications');const ec=p.emergency_contacts?JSON.parse(p.emergency_contacts):[];const i={name:currentUser?.name||'Unknown',dob:currentUser?.dob||'',blood:p.blood_type||'Unknown',allergies:p.allergies||'None',conditions:p.conditions||'None',medications:m.map(x=>`${x.name} ${x.dosage}`).join(', ')||'None',emergency:ec.map(x=>`${x.name}: ${x.phone}`).join('; ')||'None'};const qd='MEDICAL ID\n'+Object.entries(i).map(([k,v])=>`${k.toUpperCase()}: ${v}`).join('\n');new QRCode(c,{text:qd,width:200,height:200,colorDark:'#000',colorLight:'#fff'});document.getElementById('qrInfo').innerHTML=`<div class="report-row"><span class="report-label">Name</span><span class="report-value">${Security.sanitize(i.name)}</span></div><div class="report-row"><span class="report-label">Blood</span><span class="report-value">${Security.sanitize(i.blood)}</span></div><div class="report-row"><span class="report-label">Allergies</span><span class="report-value">${Security.sanitize(i.allergies)}</span></div><div class="report-row"><span class="report-label">Conditions</span><span class="report-value">${Security.sanitize(i.conditions)}</span></div><div class="report-row"><span class="report-label">Meds</span><span class="report-value">${Security.sanitize(i.medications)}</span></div><div class="report-row"><span class="report-label">Emergency</span><span class="report-value">${Security.sanitize(i.emergency)}</span></div>`}catch(e){c.innerHTML='<p>QR failed</p>'}}
+function downloadQR(){const c=document.querySelector('#qrcode canvas');if(!c){alert('Generate QR first');return}const l=document.createElement('a');l.download=`medical-qr-${Date.now()}.png`;l.href=c.toDataURL();l.click()}
+function shareQR(){const t=`Medical ID\nName: ${currentUser?.name}`;if(navigator.share)navigator.share({title:'Medical ID',text}).catch(()=>{});else navigator.clipboard.writeText(t).then(()=>NotificationSystem.send('Copied','Medical ID copied','success'))}
+async function renderFamily(){try{const f=await API.call('GET','/family');const l=document.getElementById('familyList');if(f.length===0){l.innerHTML='<div class="empty"><div class="empty-icon">👨‍👩‍👧</div><p>No family members</p></div>';return}l.innerHTML=f.map(x=>`<div style="background:var(--cb);padding:14px;border-radius:var(--r);margin-bottom:10px;display:flex;align-items:center;gap:12px;border:1px solid var(--bc)"><div style="width:44px;height:44px;border-radius:50%;background:var(--pl);color:var(--p);display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:700">${x.name.charAt(0).toUpperCase()}</div><div style="flex:1"><div style="font-weight:700;font-size:calc(.9rem * var(--fs))">${Security.sanitize(x.name)}</div><div style="font-size:calc(.8rem * var(--fs));color:var(--t2)">${Security.sanitize(x.relation)} ${x.allergies?'• ⚠️ '+Security.sanitize(x.allergies):''}</div></div><button class="btn btn-danger btn-sm" onclick="deleteFamily(${x.id})">✕</button></div>`).join('')}catch(e){}}
+function showAddFamily(){document.getElementById('addFamilyForm').style.display='block'}
+async function addFamilyMember(){const n=document.getElementById('familyName').value.trim(),r=document.getElementById('familyRelation').value,d=document.getElementById('familyDOB').value,a=document.getElementById('familyAllergies').value.trim();if(!n){alert('Enter name');return}try{await API.call('POST','/family',{name:n,relation:r,dob:d,allergies:a});['familyName','familyDOB','familyAllergies'].forEach(i=>document.getElementById(i).value='');document.getElementById('addFamilyForm').style.display='none';await renderFamily()}catch(e){alert('Failed: '+e.message)}}
+async function deleteFamily(id){if(!confirm('Delete?'))return;try{await API.call('DELETE','/family/'+id);await renderFamily()}catch(e){alert('Failed: '+e.message)}}
+async function renderFiles(){try{const f=await API.call('GET','/files');const ts=f.reduce((s,x)=>s+x.size,0);document.getElementById('storageUsed').textContent=formatBytes(ts);document.getElementById('filesCount').textContent=f.length;const l=document.getElementById('filesList');if(f.length===0){l.innerHTML='<div class="empty">No files</div>';return}const ic={'image/':'🖼️','application/pdf':'📄','video/':'🎥','audio/':'🎵'};l.innerHTML=f.map(x=>{const i=Object.entries(ic).find(([k])=>x.mime_type.startsWith(k))?.[1]||'📎';return`<div style="display:flex;align-items:center;gap:12px;padding:12px;background:var(--cb);border-radius:var(--r);margin-bottom:8px;border:1px solid var(--bc)"><div style="font-size:1.8rem">${i}</div><div style="flex:1"><div style="font-weight:600;font-size:calc(.9rem * var(--fs))">${Security.sanitize(x.original_name)}</div><div style="font-size:calc(.75rem * var(--fs));color:var(--t2)">${formatBytes(x.size)} • ${new Date(x.created_at).toLocaleString()}</div></div><button class="btn btn-danger btn-sm" onclick="deleteFile(${x.id})">✕</button></div>`}).join('')}catch(e){}}
+async function handleFileUpload(e){const f=e.target.files[0];if(!f)return;const mx=5*1024*1024;if(f.size>mx){alert('File too large (max 5MB)');return}const fd=new FormData();fd.append('file',f);try{const res=await fetch(API_BASE+'/files',{method:'POST',headers:{'Authorization':'Bearer '+API.token},body:fd});if(!res.ok)throw new Error('Upload failed');NotificationSystem.send('Uploaded',f.name,'success');await renderFiles()}catch(err){alert('Upload failed: '+err.message)}e.target.value=''}
+async function deleteFile(id){if(!confirm('Delete?'))return;try{await API.call('DELETE','/files/'+id);await renderFiles()}catch(e){alert('Failed: '+e.message)}}
+function formatBytes(b){if(b===0)return'0 B';const k=1024,s=['B','KB','MB','GB'];const i=Math.floor(Math.log(b)/Math.log(k));return(b/Math.pow(k,i)).toFixed(1)+' '+s[i]}
+function renderNotifs(){const n=NotificationSystem.getAll(),l=document.getElementById('notifList');if(n.length===0){l.innerHTML='<div class="empty">No notifications</div>';return}l.innerHTML=n.map(x=>`<div class="list-item" style="margin-bottom:6px;cursor:default;${x.read?'opacity:.6':''}"><div class="list-info"><div class="list-title">${Security.sanitize(x.title)}</div><div class="list-sub">${Security.sanitize(x.body)} • ${new Date(x.timestamp).toLocaleString()}</div></div><span class="badge badge-${x.type==='success'?'success':x.type==='error'?'danger':x.type==='warning'?'warning':'info'}">${x.type}</span></div>`).join('')}
+async function enableNotifs(){try{const g=await NotificationSystem.requestPermission();if(g)NotificationSystem.send('Enabled','Notifications active','success');else alert('Denied')}catch(e){alert(e.message)}}
+async function submitFeedback(){const t=document.getElementById('feedbackType').value,msg=document.getElementById('feedbackMessage').value.trim(),em=document.getElementById('feedbackEmail').value.trim();if(!msg){alert('Please describe the issue');return}try{await API.call('POST','/feedback',{type:t,message:msg,email:em,user_id:currentUser?.id});['feedbackMessage','feedbackEmail'].forEach(i=>document.getElementById(i).value='');closeModal('feedbackModal');NotificationSystem.send('Thank you!','Your feedback has been submitted','success')}catch(e){alert('Failed: '+e.message)}}
+function openSOS(){const n=getEmergencyNumber();if(confirm(`🚨 Emergency?\n\nCall ${n} now?`))callEmerg()}
+async function renderAdmin(){const c=document.getElementById('adminAccessCheck'),co=document.getElementById('adminContent');if(!currentUser||currentUser.role!=='admin'){c.innerHTML='<div class="alert alert-danger">⛔ Admin access required</div>';co.style.display='none';return}c.innerHTML='';co.style.display='block';await renderFlagged();await renderPromptEditors();await renderFeedbackList();await renderAdminUsers()}
+async function renderFlagged(){try{const f=await API.call('GET','/admin/flagged');const l=document.getElementById('flaggedList');if(f.length===0){l.innerHTML='<div class="empty"><div class="empty-icon">✅</div><p>No flagged conversations</p></div>';return}l.innerHTML=f.map(x=>`<div class="flagged-item"><div style="font-weight:600;font-size:calc(.85rem * var(--fs))">${x.role==='user'?'👤 Patient':'🤖 AI'} - ${Security.sanitize(x.name||'Unknown')}</div><div style="font-size:calc(.8rem * var(--fs));margin-top:4px">${Security.sanitize(x.content.substring(0,150))}${x.content.length>150?'...':''}</div><div class="flagged-meta">Chat: ${x.specialist_id} • ${new Date(x.created_at).toLocaleString()}</div></div>`).join('')}catch(e){}}
+async function renderPromptEditors(){try{const p=await API.call('GET','/ai/prompts');const editors=document.getElementById('promptEditors');editors.innerHTML=Object.entries(p).map(([k,v])=>`<div class="prompt-edit"><label>${k.charAt(0).toUpperCase()+k.slice(1)} Prompt</label><textarea id="prompt_${k}">${Security.sanitize(v)}</textarea></div>`).join('')}catch(e){}}
+async function savePrompts(){const p={};['system','greeting','emergency','danger'].forEach(k=>{const el=document.getElementById(`prompt_${k}`);if(el)p[k]=el.value});try{await API.call('PUT','/ai/prompts',p);NotificationSystem.send('Saved','AI prompts updated','success')}catch(e){alert('Failed: '+e.message)}}
+async function resetPrompts(){if(!confirm('Reset all prompts to defaults?'))return;try{await API.call('PUT','/ai/prompts',{system:'You are a helpful AI health assistant. Provide empathetic guidance. NEVER diagnose or prescribe.',greeting:"Hello! I'm your AI health assistant. 🤖 I'm not a doctor, but I can provide general health information.",emergency:'🚨 I detected a possible emergency. Please call your local emergency services IMMEDIATELY.',danger:'💙 I am concerned about what you shared. You are not alone. Please reach out:\n\n📞 988 Suicide & Crisis Lifeline: Call/text 988\n📱 Crisis Text Line: Text HOME to 741741'});await renderPromptEditors();NotificationSystem.send('Reset','Prompts restored','success')}catch(e){alert('Failed: '+e.message)}}
+async function renderFeedbackList(){try{const f=await API.call('GET','/feedback');const l=document.getElementById('feedbackList');if(f.length===0){l.innerHTML='<div class="empty">No feedback yet</div>';return}l.innerHTML=f.map(x=>`<div class="flagged-item" style="border-left-color:var(--p)"><div style="font-weight:600;font-size:calc(.85rem * var(--fs))">${x.type==='bug'?'🐛 Bug':x.type==='feature'?'✨ Feature':x.type==='inappropriate'?'⚠️ Inappropriate':x.type==='privacy'?'🔒 Privacy':'💭 Other'}</div><div style="font-size:calc(.8rem * var(--fs));margin-top:4px">${Security.sanitize(x.message)}</div><div class="flagged-meta">${x.email||'Anonymous'} • ${new Date(x.created_at).toLocaleString()} • <span class="badge badge-${x.status==='new'?'warning':'info'}">${x.status}</span></div><div style="margin-top:6px;display:flex;gap:4px"><button class="btn btn-sm btn-success" onclick="markFeedbackResolved(${x.id})">✓ Resolve</button><button class="btn btn-sm btn-danger" onclick="deleteFeedback(${x.id})">✕ Delete</button></div></div>`).join('')}catch(e){}}
+async function markFeedbackResolved(id){try{await API.call('PUT','/feedback/'+id+'/status',{status:'resolved'});await renderFeedbackList()}catch(e){}}
+async function deleteFeedback(id){if(!confirm('Delete?'))return;try{await API.call('DELETE','/feedback/'+id);await renderFeedbackList()}catch(e){}}
+async function renderAdminUsers(){try{const u=await API.call('GET','/admin/users');const l=document.getElementById('adminUserList');if(u.length===0){l.innerHTML='<div class="empty">No users</div>';return}l.innerHTML=u.map(x=>`<div class="list-item" style="margin-bottom:6px;cursor:default"><div class="list-info"><div class="list-title">${Security.sanitize(x.name)} <span class="badge badge-${x.role==='admin'?'danger':x.role==='doctor'?'info':'success'}">${x.role}</span></div><div class="list-sub">${Security.sanitize(x.email)} • ${new Date(x.created_at).toLocaleDateString()}</div></div><div style="display:flex;gap:3px"><select onchange="changeUserRole(${x.id},this.value)" style="padding:3px;font-size:calc(.7rem * var(--fs));border-radius:4px"><option value="patient" ${x.role==='patient'?'selected':''}>Patient</option><option value="admin" ${x.role==='admin'?'selected':''}>Admin</option></select><button class="btn btn-danger btn-sm" onclick="deleteUser(${x.id})">✕</button></div></div>`).join('')}catch(e){}}
+async function changeUserRole(id,r){try{await API.call('PUT','/admin/users/'+id+'/role',{role:r});NotificationSystem.send('Updated','Role changed','success');await renderAdminUsers()}catch(e){}}
+async function deleteUser(id){if(!confirm('Delete user?'))return;try{await API.call('DELETE','/admin/users/'+id);NotificationSystem.send('Deleted','User removed','warning');await renderAdminUsers()}catch(e){}}
+function switchAdmin(t,e){document.querySelectorAll('#adminModal .tab').forEach(b=>b.classList.remove('active'));e.target.classList.add('active');document.querySelectorAll('#adminModal .tab-content').forEach(c=>c.classList.remove('active'));document.getElementById('admin'+t.charAt(0).toUpperCase()+t.slice(1)+'Tab').classList.add('active')}
+async function saveCheckin(){const s=document.querySelector('#moodRating .rating-btn.selected');if(!s){alert('Select mood');return}const c={mood:parseInt(s.dataset.value),symptoms:document.getElementById('symptomsInput').value.trim(),severity:document.getElementById('severityInput').value,notes:document.getElementById('notesInput').value.trim()};if(c.symptoms){const ec=EmergencyDetection.check(c.symptoms);if(ec.level==='emergency'){EmergencyDetection.showBanner();alert(`🚨 Call ${getEmergencyNumber()}!`)}}try{await API.call('POST','/checkins',c);const e=['😞','😐','😊','😄','🤩'];document.getElementById('checkinSummary').innerHTML=`<div class="alert alert-success"><h4>✓ Saved</h4><p>Mood: ${e[c.mood-1]}</p></div>`;await updateHealthSummary();setTimeout(()=>{closeModal('checkinModal');['symptomsInput','notesInput','severityInput'].forEach(i=>document.getElementById(i).value='');document.querySelectorAll('#moodRating .rating-btn').forEach(b=>b.classList.remove('selected'));document.getElementById('checkinSummary').innerHTML=''},2000)}catch(err){alert('Failed: '+err.message)}}
+async function exportData(){try{const d=await API.call('GET','/export');const b=new Blob([JSON.stringify(d,null,2)],{type:'application/json'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=`health-data-${Date.now()}.json`;a.click();URL.revokeObjectURL(u);NotificationSystem.send('Exported','Data downloaded','success')}catch(e){alert('Failed: '+e.message)}}
+async function deleteAccount(){if(!currentUser)return;if(!confirm('Delete account and ALL data?'))return;if(!confirm('CANNOT be undone. Continue?'))return;try{await API.call('DELETE','/auth/me');API.setToken(null);currentUser=null;alert('Deleted');location.reload()}catch(e){alert('Failed: '+e.message)}}
+function clearAllData(){if(!confirm('Clear ALL local data?'))return;localStorage.clear();alert('✓ Cleared');location.reload()}
+function callEmerg(){window.location.href=`tel:${getEmergencyNumber()}`}
+function dismissEmerg(){EmergencyDetection.hideBanner()}
+function loadSettings(){document.getElementById('userRegion').value=Storage.get('userRegion','US');document.getElementById('appLanguage').value=Storage.get('appLanguage','en');const ts=Storage.get('textSize','normal');document.getElementById('textSizeSetting').value=ts}
+function saveRegion(){Storage.set('userRegion',document.getElementById('userRegion').value);updateEmergencyNumbers()}
+function saveLanguage(){Storage.set('appLanguage',document.getElementById('appLanguage').value)}
+function acceptCookies(){Storage.set('cookiesAccepted',true);document.getElementById('cookieBanner').classList.remove('active')}
+function declineCookies(){document.getElementById('cookieBanner').classList.remove('active')}
+const onboardingSteps=[{icon:'🏥',title:'Welcome!',text:'Your complete health companion with AI doctors, vitals tracking, and emergency support.'},{icon:'🤖',title:'AI Assistant',text:'Chat with AI specialists. Remember: AI is not a doctor. Always verify with a healthcare provider.'},{icon:'💊',title:'Medications',text:'Track medications and log each dose as taken or skipped to see your adherence score.'},{icon:'💓',title:'Vitals',text:'Log BP, heart rate, weight, and more.'},{icon:'🆘',title:'Emergency SOS',text:'The red 🆘 button is always visible. Tap it for quick emergency access.'},{icon:'📊',title:'Reports',text:'Generate PDF reports to share with your real doctor.'},{icon:'🎉',title:"You're Ready!",text:'Start by filling your medical profile. All data stays secure.'}];
+function startOnboarding(){onboardingStep=0;showOnboardingStep();document.getElementById('onboardingOverlay').classList.add('active')}
+function showOnboardingStep(){const s=onboardingSteps[onboardingStep];document.getElementById('onboardingIcon').textContent=s.icon;document.getElementById('onboardingTitle').textContent=s.title;document.getElementById('onboardingText').textContent=s.text;document.getElementById('onboardingDots').innerHTML=onboardingSteps.map((_,i)=>`<div style="width:${i===onboardingStep?'20px':'8px'};height:8px;border-radius:4px;background:${i===onboardingStep?'var(--p)':'var(--bc)'};transition:all .3s"></div>`).join('')}
+function nextOnboarding(){if(onboardingStep<onboardingSteps.length-1){onboardingStep++;showOnboardingStep()}else skipOnboarding()}
+function skipOnboarding(){document.getElementById('onboardingOverlay').classList.remove('active');Storage.set('onboardingCompleted',true)}
+function exportChatPDF(){if(!chatHistory||chatHistory.length===0){alert('No messages');return}try{const{jsPDF}=window.jspdf;const d=new jsPDF();const m=15;const mw=d.internal.pageSize.getWidth()-m*2;let y=20;d.setFontSize(16);d.setFont(undefined,'bold');d.text('Talk to the Doctor - Chat',m,y);y+=8;d.setFontSize(10);d.setFont(undefined,'normal');d.text(`Specialist: ${currentSpecialist?.name||''}`,m,y);y+=5;d.text(`Date: ${new Date().toLocaleString()}`,m,y);y+=5;d.text(`Patient: ${currentUser?.name||''}`,m,y);y+=8;d.setFontSize(8);d.setTextColor(150,150,150);d.text('DISCLAIMER: AI-generated, not medical advice.',m,y);y+=10;d.setDrawColor(200,200,200);d.line(m,y,d.internal.pageSize.getWidth()-m,y);y+=8;d.setTextColor(0,0,0);chatHistory.forEach(msg=>{if(y>270){d.addPage();y=20}d.setFontSize(9);d.setFont(undefined,'bold');d.setTextColor(msg.role==='user'?74:44,msg.role==='user'?144:62,msg.role==='user'?226:80);d.text(`${msg.role==='user'?'You':currentSpecialist?.name||'Doctor'}:`,m,y);y+=5;d.setFontSize(10);d.setFont(undefined,'normal');d.setTextColor(50,50,50);const lines=d.splitTextToSize(msg.content,mw);lines.forEach(line=>{if(y>280){d.addPage();y=20}d.text(line,m,y);y+=5});y+=4});d.save(`chat-${Date.now()}.pdf`);NotificationSystem.send('Exported','Chat saved as PDF','success')}catch(e){alert('Export failed')}}
+function openModal(id){document.getElementById(id).classList.add('active');if(id==='profileModal')renderProfile();if(id==='medicalModal')loadMedicalProfile();if(id==='painMapModal')initPainMap();if(id==='medsModal')renderMeds();if(id==='vitalsModal')renderVitals();if(id==='remindersModal')renderReminders();if(id==='firstaidModal')renderFirstAid();if(id==='goalsModal')renderGoals();if(id==='reportsModal')renderReport();if(id==='qrModal')generateQR();if(id==='familyModal')renderFamily();if(id==='filesModal')renderFiles();if(id==='notifModal')renderNotifs();if(id==='adminModal')renderAdmin();if(id==='settingsModal')loadSettings()}
+function closeModal(id){document.getElementById(id).classList.remove('active');if(id==='mentalModal')stopBreathing()}
+document.querySelectorAll('#moodRating .rating-btn').forEach(btn=>{btn.addEventListener('click',function(){document.querySelectorAll('#moodRating .rating-btn').forEach(b=>b.classList.remove('selected'));this.classList.add('selected')})});
+async function init(){try{initTheme();renderSpecialists();currentUser=Storage.get('currentUser');if(API.token&&!currentUser){try{const u=await API.call('GET','/auth/me');currentUser=u;Storage.set('currentUser',u)}catch(e){API.setToken(null)}}updateAuthUI();if(currentUser)await loadAllData();updateEmergencyNumbers();const today=new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});document.querySelectorAll('.legal-date').forEach(e=>e.textContent=today);if(!Storage.get('cookiesAccepted'))document.getElementById('cookieBanner').classList.add('active');NotificationSystem.init();if(!checkFirstLaunchConsent()){if(!Storage.get('onboardingCompleted'))setTimeout(startOnboarding,500)}console.log('✅ Patient Portal - Connected to backend');console.log('📊 Demo: patient@demo.com / patient123');console.log('👑 Admin: admin@demo.com / admin123')}catch(e){console.error('Init error:',e)}}
+window.addEventListener('error',e=>console.error('Error:',e.error||e.message));
+window.addEventListener('DOMContentLoaded',init);
+</script>
+</body>
+</html>
