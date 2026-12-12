@@ -3,7 +3,9 @@
   "version": "3.0.0",
   "description": "Ultimate merged health platform - 50+ features",
   "main": "server.js",
-  "scripts": { "start": "node server.js" },
+  "scripts": {
+    "start": "node server.js"
+  },
   "dependencies": {
     "express": "^4.18.2",
     "sql.js": "^1.10.2",
