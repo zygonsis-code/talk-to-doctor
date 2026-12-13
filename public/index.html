@@ -114,6 +114,7 @@ details[open] summary{color:var(--p)}
 <div class="nav-item active" onclick="nav('checkin',this)">📋 Check-ins</div>
 <div class="nav-item" onclick="nav('chat',this)">💬 AI Chat</div>
 <div class="nav-item" onclick="nav('meds',this)">💊 Meds & Vitals</div>
+<div class="nav-item" onclick="nav('reminders',this)">📅 Reminders</div>
 <div class="nav-item" onclick="nav('tools',this)">🧰 Tools</div>
 <div class="nav-item" onclick="nav('profile',this)">👤 Profile</div>
 <div class="nav-item" onclick="nav('hipaa',this)">🔒 Privacy</div>
@@ -211,6 +212,42 @@ details[open] summary{color:var(--p)}
 <h3>📄 Generate Report</h3>
 <p style="color:var(--tm);margin-bottom:12px;font-size:.9rem">Download a PDF summary of your health data</p>
 <button class="btn btn-p" onclick="genPDF()">Generate PDF</button>
+</div>
+</div>
+
+<!-- REMINDERS MODULE -->
+<div class="module" id="m-reminders">
+<div class="card">
+<h2>📅 Email Reminders</h2>
+<p style="color:var(--tm);margin-bottom:16px;font-size:.9rem">Set up reminders to receive email notifications</p>
+
+<div class="fg">
+<label>Reminder Title</label>
+<input class="input" id="rTitle" placeholder="e.g., Take morning medication">
+</div>
+
+<div class="fg">
+<label>Type</label>
+<select class="select" id="rType">
+<option value="medication">💊 Medication</option>
+<option value="checkin">📋 Health Check-in</option>
+<option value="vitals">📊 Log Vitals</option>
+<option value="exercise">🏋️ Exercise</option>
+<option value="other">📝 Other</option>
+</select>
+</div>
+
+<div class="fg">
+<label>Date & Time</label>
+<input class="input" id="rTime" type="datetime-local">
+</div>
+
+<button class="btn btn-p" onclick="addReminder()">➕ Add Reminder</button>
+</div>
+
+<div class="card">
+<h3>Your Reminders</h3>
+<div id="reminderList"></div>
 </div>
 </div>
 
@@ -410,9 +447,10 @@ let curSpec='general', curFlow='symptom', sigCanvas, sigCtx, drawing=false;
 let checkins=JSON.parse(localStorage.getItem('checkins')||'[]');
 let meds=JSON.parse(localStorage.getItem('meds')||'[]');
 let profile=JSON.parse(localStorage.getItem('profile')||'{}');
+let reminders = [];
 
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500)}
-function nav(id,el){document.querySelectorAll('.module').forEach(m=>m.classList.remove('active'));document.getElementById('m-'+id).classList.add('active');document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));if(el)el.classList.add('active');if(id==='hipaa')initSig();if(id==='meds')loadMeds();if(id==='checkin')renderCheckins();if(id==='profile')loadProfile()}
+function nav(id,el){document.querySelectorAll('.module').forEach(m=>m.classList.remove('active'));document.getElementById('m-'+id).classList.add('active');document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));if(el)el.classList.add('active');if(id==='hipaa')initSig();if(id==='meds')loadMeds();if(id==='checkin')renderCheckins();if(id==='profile')loadProfile();if(id==='reminders')loadReminders()}
 
 function startFlow(type){
 curFlow=type;
@@ -769,6 +807,130 @@ function changeLang(lang){
 document.getElementById('langSelect').value=lang;
 if(lang==='ml'){document.querySelector('.header h1').textContent='ആരോഗ്യ ഡാഷ്‌ബോർഡ്'}
 else{document.querySelector('.header h1').textContent='🏥 Your Health Dashboard'}
+}
+
+// --- REMINDERS FUNCTIONS ---
+async function loadReminders() {
+  try {
+    const token = localStorage.getItem('token');
+    if (!token) return;
+    
+    const response = await fetch('/api/reminders', {
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+    
+    if (response.ok) {
+      reminders = await response.json();
+      renderReminders();
+    }
+  } catch (err) {
+    console.error('Error loading reminders:', err);
+  }
+}
+
+function renderReminders() {
+  const list = document.getElementById('reminderList');
+  
+  if (reminders.length === 0) {
+    list.innerHTML = '<p style="color:var(--tm);text-align:center;padding:20px">No reminders yet. Create one above!</p>';
+    return;
+  }
+  
+  const typeIcons = {
+    medication: '💊',
+    checkin: '📋',
+    vitals: '📊',
+    exercise: '🏋️',
+    other: '📝'
+  };
+  
+  list.innerHTML = reminders.map(r => {
+    const date = new Date(r.reminder_time);
+    const isPast = date < new Date();
+    const icon = typeIcons[r.type] || '📝';
+    const statusBadge = r.notified 
+      ? '<span class="badge b-s">✓ Sent</span>' 
+      : (isPast ? '<span class="badge b-w">Overdue</span>' : '<span class="badge b-p">Pending</span>');
+    
+    return `
+      <div style="padding:12px;border:1px solid var(--b);border-radius:8px;margin-bottom:10px;background:${isPast && !r.notified ? 'var(--bg)' : 'var(--c)'}">
+        <div style="display:flex;justify-content:space-between;align-items:start;gap:10px">
+          <div style="flex:1">
+            <div style="font-weight:600;margin-bottom:6px">${icon} ${r.title}</div>
+            <div style="font-size:.85rem;color:var(--tm);margin-bottom:6px">
+              ${date.toLocaleString()}
+            </div>
+            <div>${statusBadge}</div>
+          </div>
+          <button class="btn btn-danger btn-sm" onclick="deleteReminder(${r.id})">🗑️</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+async function addReminder() {
+  const title = document.getElementById('rTitle').value.trim();
+  const type = document.getElementById('rType').value;
+  const time = document.getElementById('rTime').value;
+  
+  if (!title) {
+    toast('⚠️ Please enter a title');
+    return;
+  }
+  
+  if (!time) {
+    toast('⚠️ Please select a date and time');
+    return;
+  }
+  
+  try {
+    const token = localStorage.getItem('token');
+    const response = await fetch('/api/reminders', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + token
+      },
+      body: JSON.stringify({
+        title: title,
+        type: type,
+        reminder_time: new Date(time).toISOString()
+      })
+    });
+    
+    if (response.ok) {
+      toast('✅ Reminder added! You\'ll receive an email at the scheduled time.');
+      document.getElementById('rTitle').value = '';
+      document.getElementById('rTime').value = '';
+      loadReminders();
+    } else {
+      toast('❌ Failed to add reminder');
+    }
+  } catch (err) {
+    console.error('Error adding reminder:', err);
+    toast('❌ Error adding reminder');
+  }
+}
+
+async function deleteReminder(id) {
+  if (!confirm('Delete this reminder?')) return;
+  
+  try {
+    const token = localStorage.getItem('token');
+    const response = await fetch(`/api/reminders/${id}`, {
+      method: 'DELETE',
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+    
+    if (response.ok) {
+      toast('🗑️ Reminder deleted');
+      loadReminders();
+    }
+  } catch (err) {
+    console.error('Error deleting reminder:', err);
+    toast('❌ Error deleting reminder');
+  }
 }
 
 document.getElementById('s-logs').textContent=checkins.length;
