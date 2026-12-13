@@ -1,14 +1,14 @@
 {
   "name": "medscale-unified",
   "version": "3.0.0",
-  "description": "Ultimate merged health platform - 50+ features",
+  "description": "Unified Health Platform with PostgreSQL",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
   },
   "dependencies": {
     "express": "^4.18.2",
-    "sql.js": "^1.10.2",
+    "pg": "^8.11.3",
     "bcryptjs": "^2.4.3",
     "jsonwebtoken": "^9.0.2",
     "cors": "^2.8.5",
