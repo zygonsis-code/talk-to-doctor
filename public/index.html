@@ -860,5 +860,24 @@ async function init(){try{initTheme();renderSpecialists();currentUser=Storage.ge
 window.addEventListener('error',e=>console.error('Error:',e.error||e.message));
 window.addEventListener('DOMContentLoaded',init);
 </script>
+  <!-- Legal Documents Popup -->
+<div id="legalModal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);z-index:9999;overflow-y:auto">
+  <div style="max-width:600px;margin:40px auto;background:white;border-radius:12px;padding:24px;position:relative">
+    <button onclick="document.getElementById('legalModal').style.display='none'" style="position:absolute;top:12px;right:12px;background:none;border:none;font-size:24px;cursor:pointer">✕</button>
+    <h2 style="margin-bottom:16px">⚖️ Legal & Privacy</h2>
+    
+    <h3 style="color:#0066cc;margin-top:16px">📜 Medical Disclaimer</h3>
+    <p style="font-size:.9rem;line-height:1.6">This application is a personal wellness and health-tracking tool. It is <strong>NOT</strong> a substitute for professional medical advice, diagnosis, or treatment. Always seek the advice of your physician. In emergencies, call 911, 112, or 999 immediately.</p>
+    
+    <h3 style="color:#0066cc;margin-top:16px">🛡️ Privacy Policy</h3>
+    <p style="font-size:.9rem;line-height:1.6"><strong>Data Collection:</strong> We collect profile info, vitals, and check-ins solely to provide your wellness tracking experience.<br><br><strong>Security:</strong> Your data is stored securely in an encrypted cloud database. We use industry-standard security (HTTPS, JWT) and do <strong>NOT</strong> sell or share your personal health data.<br><br><strong>Your Rights:</strong> You can export or permanently delete your data at any time.</p>
+    
+    <h3 style="color:#0066cc;margin-top:16px">📝 Terms of Service</h3>
+    <p style="font-size:.9rem;line-height:1.6">By using this app, you agree that it is for wellness tracking only. We are not liable for medical decisions made based on app data. You must be at least 13 years old. You agree not to misuse or attempt to disrupt the platform.</p>
+  </div>
+</div>
+
+<!-- Add this link wherever you want it to appear (footer, profile, etc.) -->
+<a href="#" onclick="document.getElementById('legalModal').style.display='block';return false" style="position:fixed;bottom:20px;right:20px;background:#0066cc;color:white;padding:10px 16px;border-radius:8px;text-decoration:none;font-size:.85rem;box-shadow:0 2px 8px rgba(0,0,0,0.2);z-index:999">⚖️ Legal</a>
 </body>
 </html>
