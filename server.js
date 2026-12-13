@@ -1,4 +1,3 @@
-
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
@@ -38,6 +37,11 @@ const pool = new Pool({
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${GEMINI_API_KEY}`;
 
+// Resend Email Integration
+const RESEND_API_KEY = process.env.RESEND_API_KEY;
+const RESEND_URL = 'https://api.resend.com/emails';
+const FROM_EMAIL = 'MedScale Reminders <onboarding@resend.dev>';
+
 async function getGeminiResponse(specialist, userMessage) {
   const specialistPrompts = {
     general: "You are a helpful general health assistant. Provide clear, empathetic, and safe health guidance. Always remind users to consult a doctor for serious concerns.",
@@ -69,6 +73,42 @@ async function getGeminiResponse(specialist, userMessage) {
   } catch (error) {
     console.error('Gemini API error:', error);
     return "I'm having trouble connecting right now. Please try again in a moment, or reach out to a healthcare professional if this is urgent.";
+  }
+}
+
+// Send Email via Resend
+async function sendEmail(to, subject, html) {
+  if (!RESEND_API_KEY) {
+    console.log('⚠️ RESEND_API_KEY not set, skipping email');
+    return { skipped: true };
+  }
+  
+  try {
+    const response = await fetch(RESEND_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${RESEND_API_KEY}`
+      },
+      body: JSON.stringify({
+        from: FROM_EMAIL,
+        to: [to],
+        subject: subject,
+        html: html
+      })
+    });
+    
+    const data = await response.json();
+    if (data.id) {
+      console.log(`✅ Email sent to ${to}: ${subject}`);
+      return { success: true, id: data.id };
+    } else {
+      console.error('❌ Email send failed:', data);
+      return { success: false, error: data };
+    }
+  } catch (error) {
+    console.error('❌ Email error:', error);
+    return { success: false, error: error.message };
   }
 }
 
@@ -234,6 +274,67 @@ app.get('/api/tips/daily', auth, async (req, res) => {
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
+// --- REMINDERS ENDPOINTS ---
+app.get('/api/reminders', auth, async (req, res) => {
+  try {
+    const { rows } = await dbQuery('SELECT * FROM reminders WHERE user_id = $1 ORDER BY reminder_time ASC', [req.user.id]);
+    res.json(rows);
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.post('/api/reminders', auth, async (req, res) => {
+  try {
+    const { type, title, reminder_time } = req.body;
+    const { rows } = await dbQuery(
+      'INSERT INTO reminders (user_id, type, title, reminder_time) VALUES ($1, $2, $3, $4) RETURNING id',
+      [req.user.id, type, title, reminder_time]
+    );
+    res.status(201).json({ id: rows[0].id });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.delete('/api/reminders/:id', auth, async (req, res) => {
+  try {
+    await dbQuery('DELETE FROM reminders WHERE id = $1 AND user_id = $2', [req.params.id, req.user.id]);
+    res.json({ success: true });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+// --- TEST EMAIL ENDPOINT ---
+app.post('/api/test-email', auth, async (req, res) => {
+  try {
+    const html = `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; text-align: center; color: white;">
+          <h1 style="margin: 0;">🏥 MedScale Reminders</h1>
+        </div>
+        <div style="padding: 30px; background: #f9fafb;">
+          <h2 style="color: #1f2937;">✅ Test Email Successful!</h2>
+          <p style="color: #4b5563; line-height: 1.6;">
+            Hi ${req.user.name || 'there'},
+          </p>
+          <p style="color: #4b5563; line-height: 1.6;">
+            This is a test email from your MedScale health app. You'll receive reminders like this for your medications, check-ins, and wellness goals.
+          </p>
+          <div style="background: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #667eea;">
+            <p style="margin: 0; color: #1f2937;"><strong>💡 Tip:</strong> Set up medication reminders in the app to never miss a dose!</p>
+          </div>
+          <p style="color: #6b7280; font-size: 14px; margin-top: 30px;">
+            Stay healthy,<br>
+            <strong>The MedScale Team</strong>
+          </p>
+        </div>
+        <div style="background: #f3f4f6; padding: 20px; text-align: center; font-size: 12px; color: #6b7280;">
+          <p>This is an automated message from your MedScale health app.</p>
+        </div>
+      </div>
+    `;
+    
+    const result = await sendEmail(req.user.email, '🏥 Test Email from MedScale', html);
+    res.json(result);
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
 // --- AI-POWERED CHAT ENDPOINT ---
 app.post('/api/chat', auth, async (req, res) => {
   try {
@@ -244,12 +345,10 @@ app.post('/api/chat', auth, async (req, res) => {
     const text = lastUserMsg.content.toLowerCase();
     let reply;
     
-    // Emergency detection (always check this first)
     if (/(chest pain|trouble breathing|severe bleeding|suicide|kill myself|end my life)/i.test(text)) {
       reply = "💙 I am concerned about what you shared. You are not alone. Please reach out immediately:\n\n📞 988 Suicide & Crisis Lifeline: Call/text 988\n📱 Crisis Text Line: Text HOME to 741741\n🚨 Emergency: Call 911 or your local emergency number\n\nPlease seek help right away.";
       if (save) logAudit(req.user.email, 'CHAT', 'Danger phrase detected', doctorId);
     } else {
-      // Use Gemini AI for intelligent responses
       reply = await getGeminiResponse(doctorId, lastUserMsg.content);
     }
 
@@ -267,11 +366,70 @@ app.post('/api/chat', auth, async (req, res) => {
 app.get('/api/health', (req, res) => res.json({ status: 'ok', timestamp: new Date().toISOString() }));
 app.get('*', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
 
+// --- REMINDER CHECKER (Runs every hour) ---
+async function checkReminders() {
+  try {
+    const now = new Date();
+    const oneHourAgo = new Date(now.getTime() - 60 * 60 * 1000);
+    
+    // Find reminders due in the last hour that haven't been sent
+    const { rows: dueReminders } = await dbQuery(`
+      SELECT r.*, u.email, u.name 
+      FROM reminders r 
+      JOIN users u ON r.user_id = u.id 
+      WHERE r.reminder_time <= $1 
+      AND r.reminder_time > $2 
+      AND r.notified = false
+    `, [now, oneHourAgo]);
+
+    for (const reminder of dueReminders) {
+      const html = `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+          <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; text-align: center; color: white;">
+            <h1 style="margin: 0;">⏰ Reminder</h1>
+          </div>
+          <div style="padding: 30px; background: #f9fafb;">
+            <h2 style="color: #1f2937;">Hi ${reminder.name || 'there'},</h2>
+            <div style="background: white; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #667eea;">
+              <p style="margin: 0; font-size: 18px; color: #1f2937;"><strong>${reminder.title}</strong></p>
+              <p style="margin: 10px 0 0 0; color: #6b7280;">Type: ${reminder.type}</p>
+            </div>
+            <p style="color: #4b5563; line-height: 1.6;">
+              This is your scheduled reminder. Open the app to log your activity or mark it complete.
+            </p>
+            <p style="color: #6b7280; font-size: 14px; margin-top: 30px;">
+              Stay healthy,<br>
+              <strong>The MedScale Team</strong>
+            </p>
+          </div>
+        </div>
+      `;
+      
+      await sendEmail(reminder.email, `⏰ Reminder: ${reminder.title}`, html);
+      
+      // Mark as notified
+      await dbQuery('UPDATE reminders SET notified = true WHERE id = $1', [reminder.id]);
+    }
+    
+    if (dueReminders.length > 0) {
+      console.log(`✅ Sent ${dueReminders.length} reminder email(s)`);
+    }
+  } catch (err) {
+    console.error('❌ Reminder checker error:', err);
+  }
+}
+
 initDatabase().then(() => {
   app.listen(PORT, () => {
     console.log(`\n🏥 MedScale Unified Platform`);
     console.log(`🚀 Running on port ${PORT}`);
     console.log(`💡 Connected to Neon PostgreSQL`);
-    console.log(`🤖 Gemini AI Integration Active\n`);
+    console.log(`🤖 Gemini AI Integration Active`);
+    console.log(`📧 Email Reminders via Resend Active\n`);
+    
+    // Check reminders every hour
+    setInterval(checkReminders, 60 * 60 * 1000);
+    // Also check once on startup
+    setTimeout(checkReminders, 5000);
   });
 });
