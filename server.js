@@ -34,6 +34,44 @@ const pool = new Pool({
   ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false
 });
 
+// Gemini AI Integration
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${GEMINI_API_KEY}`;
+
+async function getGeminiResponse(specialist, userMessage) {
+  const specialistPrompts = {
+    general: "You are a helpful general health assistant. Provide clear, empathetic, and safe health guidance. Always remind users to consult a doctor for serious concerns.",
+    derm: "You are a dermatology assistant. Help users understand skin conditions, but always recommend seeing a dermatologist for diagnosis. Be cautious and never diagnose.",
+    therapist: "You are a mental health support assistant. Be empathetic, supportive, and non-judgmental. Always provide crisis resources if the user mentions self-harm or severe distress.",
+    fitness: "You are a fitness and wellness coach. Provide encouraging, evidence-based advice about exercise, nutrition, and healthy habits. Be realistic and safe."
+  };
+
+  const systemPrompt = specialistPrompts[specialist] || specialistPrompts.general;
+  
+  try {
+    const response = await fetch(GEMINI_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{
+          parts: [{
+            text: `${systemPrompt}\n\nUser message: ${userMessage}\n\nProvide a helpful, concise response (2-3 sentences max).`
+          }]
+        }]
+      })
+    });
+
+    const data = await response.json();
+    if (data.candidates && data.candidates[0]?.content?.parts[0]?.text) {
+      return data.candidates[0].content.parts[0].text;
+    }
+    return "I'm here to help. Could you tell me more about what you're experiencing?";
+  } catch (error) {
+    console.error('Gemini API error:', error);
+    return "I'm having trouble connecting right now. Please try again in a moment, or reach out to a healthcare professional if this is urgent.";
+  }
+}
+
 // Initialize Database Tables
 async function initDatabase() {
   try {
@@ -196,6 +234,7 @@ app.get('/api/tips/daily', auth, async (req, res) => {
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
+// --- AI-POWERED CHAT ENDPOINT ---
 app.post('/api/chat', auth, async (req, res) => {
   try {
     const { doctorId, messages, save } = req.body;
@@ -203,11 +242,15 @@ app.post('/api/chat', auth, async (req, res) => {
     if (!lastUserMsg) return res.status(400).json({ error: 'No user message' });
 
     const text = lastUserMsg.content.toLowerCase();
-    let reply = "Thanks for sharing. Keep an eye on how things evolve and reach out to a healthcare professional if anything worsens.";
+    let reply;
     
-    if (/(chest pain|trouble breathing|severe bleeding|suicide|kill myself)/i.test(text)) {
-      reply = "💙 I am concerned about what you shared. You are not alone. Please reach out:\n\n📞 988 Suicide & Crisis Lifeline: Call/text 988\n📱 Crisis Text Line: Text HOME to 741741\n🚨 Emergency: Call 911";
+    // Emergency detection (always check this first)
+    if (/(chest pain|trouble breathing|severe bleeding|suicide|kill myself|end my life)/i.test(text)) {
+      reply = "💙 I am concerned about what you shared. You are not alone. Please reach out immediately:\n\n📞 988 Suicide & Crisis Lifeline: Call/text 988\n📱 Crisis Text Line: Text HOME to 741741\n🚨 Emergency: Call 911 or your local emergency number\n\nPlease seek help right away.";
       if (save) logAudit(req.user.email, 'CHAT', 'Danger phrase detected', doctorId);
+    } else {
+      // Use Gemini AI for intelligent responses
+      reply = await getGeminiResponse(doctorId, lastUserMsg.content);
     }
 
     if (save) {
@@ -215,7 +258,10 @@ app.post('/api/chat', auth, async (req, res) => {
       await dbQuery('INSERT INTO chat_messages (user_id, specialist_id, role, content) VALUES ($1, $2, $3, $4)', [req.user.id, doctorId, 'ai', reply]);
     }
     res.json({ reply });
-  } catch (e) { res.status(500).json({ error: e.message }); }
+  } catch (e) { 
+    console.error('Chat error:', e);
+    res.status(500).json({ error: e.message }); 
+  }
 });
 
 app.get('/api/health', (req, res) => res.json({ status: 'ok', timestamp: new Date().toISOString() }));
@@ -225,6 +271,7 @@ initDatabase().then(() => {
   app.listen(PORT, () => {
     console.log(`\n🏥 MedScale Unified Platform`);
     console.log(`🚀 Running on port ${PORT}`);
-    console.log(`💡 Connected to Neon PostgreSQL\n`);
+    console.log(`💡 Connected to Neon PostgreSQL`);
+    console.log(`🤖 Gemini AI Integration Active\n`);
   });
 });
