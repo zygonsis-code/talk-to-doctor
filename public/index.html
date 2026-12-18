@@ -9,35 +9,40 @@
 :root{--p:#667eea;--s:#764ba2;--bg:#f8fafc;--c:#fff;--t:#1f2937;--tm:#6b7280;--b:#e5e7eb}
 body{background:var(--bg);color:var(--t);min-height:100vh}
 .container{max-width:1200px;margin:0 auto;padding:20px}
-.header{background:linear-gradient(135deg,var(--p),var(--s));color:#fff;padding:20px;border-radius:12px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center}
+.header{background:linear-gradient(135deg,var(--p),var(--s));color:#fff;padding:20px;border-radius:12px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
 .header h1{font-size:1.5rem}
 .nav{display:flex;gap:8px;margin-bottom:20px;overflow-x:auto;padding-bottom:8px;flex-wrap:wrap}
-.nav-item{padding:10px 16px;background:var(--c);border:1px solid var(--b);border-radius:8px;cursor:pointer;white-space:nowrap;font-size:.9rem;font-weight:500}
+.nav-item{padding:10px 16px;background:var(--c);border:1px solid var(--b);border-radius:8px;cursor:pointer;white-space:nowrap;font-size:.9rem;font-weight:500;transition:all .2s}
+.nav-item:hover{border-color:var(--p)}
 .nav-item.active{background:var(--p);color:#fff;border-color:var(--p)}
 .module{display:none}
 .module.active{display:block}
 .card{background:var(--c);padding:20px;border-radius:12px;box-shadow:0 2px 4px rgba(0,0,0,.05);margin-bottom:16px;border:1px solid var(--b)}
 .card h2{margin-bottom:16px;color:var(--p);font-size:1.2rem}
-.btn{padding:10px 18px;border:none;border-radius:8px;cursor:pointer;font-weight:600;font-size:.9rem;background:var(--p);color:#fff}
+.card h3{margin-bottom:12px;font-size:1rem}
+.btn{padding:10px 18px;border:none;border-radius:8px;cursor:pointer;font-weight:600;font-size:.9rem;background:var(--p);color:#fff;transition:opacity .2s}
 .btn:hover{opacity:.9}
 .btn-s{background:var(--c);color:var(--t);border:1px solid var(--b)}
+.btn-s:hover{border-color:var(--p)}
+.btn-danger{background:#ef4444;color:#fff}
 .input,.select,.textarea{width:100%;padding:10px;border:1px solid var(--b);border-radius:8px;background:var(--c);color:var(--t);font-size:.9rem;margin-bottom:10px}
 .fg{margin-bottom:14px}
 .fg label{display:block;margin-bottom:6px;font-weight:600;font-size:.9rem}
 .toast{position:fixed;bottom:20px;right:20px;background:var(--t);color:var(--c);padding:12px 20px;border-radius:8px;opacity:0;transition:opacity .3s;z-index:2000}
 .toast.show{opacity:1}
-.login-container{max-width:400px;margin:100px auto;padding:40px;background:var(--c);border-radius:12px;box-shadow:0 4px 6px rgba(0,0,0,.1)}
+.login-container{max-width:400px;margin:80px auto;padding:40px;background:var(--c);border-radius:12px;box-shadow:0 4px 6px rgba(0,0,0,.1)}
 .login-container h2{text-align:center;margin-bottom:24px;color:var(--p)}
 .tabs{display:flex;gap:8px;margin-bottom:16px}
-.tab{flex:1;padding:10px;text-align:center;cursor:pointer;border:1px solid var(--b);border-radius:8px}
+.tab{flex:1;padding:10px;text-align:center;cursor:pointer;border:1px solid var(--b);border-radius:8px;transition:all .2s}
 .tab.active{background:var(--p);color:#fff;border-color:var(--p)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
-.spec-card{padding:16px;border:2px solid var(--b);border-radius:10px;cursor:pointer;text-align:center;transition:all .2s}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.spec-card{padding:20px;border:2px solid var(--b);border-radius:10px;cursor:pointer;text-align:center;transition:all .2s}
 .spec-card:hover,.spec-card.active{border-color:var(--p);background:rgba(102,126,234,.05)}
+.spec-icon{font-size:2rem;margin-bottom:8px}
 .chat-box{height:400px;overflow-y:auto;border:1px solid var(--b);border-radius:8px;padding:16px;background:var(--bg);margin-bottom:12px}
-.msg{padding:10px 14px;border-radius:12px;margin-bottom:10px;max-width:80%;line-height:1.5}
-.msg.user{background:var(--p);color:#fff;margin-left:auto}
-.msg.ai{background:var(--c);border:1px solid var(--b);margin-right:auto}
+.msg{padding:10px 14px;border-radius:12px;margin-bottom:10px;max-width:80%;line-height:1.5;word-wrap:break-word;white-space:pre-wrap}
+.msg.user{background:var(--p);color:#fff;margin-left:auto;border-bottom-right-radius:4px}
+.msg.ai{background:var(--c);border:1px solid var(--b);margin-right:auto;border-bottom-left-radius:4px}
 table{width:100%;border-collapse:collapse}
 th,td{padding:10px;text-align:left;border-bottom:1px solid var(--b);font-size:.85rem}
 th{background:var(--bg);font-weight:600;color:var(--tm)}
@@ -45,152 +50,203 @@ th{background:var(--bg);font-weight:600;color:var(--tm)}
 .b-s{background:#d1fae5;color:#065f46}
 .b-w{background:#fef3c7;color:#92400e}
 .b-p{background:#dbeafe;color:#1e40af}
+.b-d{background:#fee2e2;color:#991b1b}
+.list-item{padding:12px;border:1px solid var(--b);border-radius:8px;margin-bottom:10px}
+.list-item strong{display:block;margin-bottom:4px}
+.list-item .meta{font-size:.85rem;color:var(--tm)}
+.empty{text-align:center;color:var(--tm);padding:20px}
 </style>
 </head>
 <body>
+
+<!-- LOGIN SCREEN -->
 <div id="loginScreen" class="login-container">
-<h2>🏥 MedScale</h2>
-<div class="tabs">
-<div class="tab active" onclick="showTab('login')">Login</div>
-<div class="tab" onclick="showTab('register')">Register</div>
-</div>
-<div id="loginForm">
-<div class="fg"><label>Email</label><input class="input" id="loginEmail" type="email"></div>
-<div class="fg"><label>Password</label><input class="input" id="loginPass" type="password"></div>
-<button class="btn" onclick="login()" style="width:100%">Login</button>
-<p style="text-align:center;margin-top:16px;font-size:.85rem;color:var(--tm)">Demo: patient@demo.com / patient123</p>
-</div>
-<div id="registerForm" style="display:none">
-<div class="fg"><label>Name</label><input class="input" id="regName"></div>
-<div class="fg"><label>Email</label><input class="input" id="regEmail" type="email"></div>
-<div class="fg"><label>Password</label><input class="input" id="regPass" type="password"></div>
-<div class="fg"><label>Role</label><select class="select" id="regRole"><option value="patient">Patient</option><option value="doctor">Doctor</option></select></div>
-<button class="btn" onclick="register()" style="width:100%">Register</button>
-</div>
+  <h2>🏥 MedScale</h2>
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('login')">Login</div>
+    <div class="tab" onclick="showTab('register')">Register</div>
+  </div>
+  <div id="loginForm">
+    <div class="fg"><label>Email</label><input class="input" id="loginEmail" type="email" value="patient@demo.com"></div>
+    <div class="fg"><label>Password</label><input class="input" id="loginPass" type="password" value="patient123"></div>
+    <button class="btn" onclick="login()" style="width:100%">Login</button>
+    <p style="text-align:center;margin-top:16px;font-size:.8rem;color:var(--tm)">
+      Demo accounts:<br>
+      patient@demo.com / patient123<br>
+      doctor@demo.com / doctor123<br>
+      admin@medscale.health / admin123
+    </p>
+  </div>
+  <div id="registerForm" style="display:none">
+    <div class="fg"><label>Name</label><input class="input" id="regName"></div>
+    <div class="fg"><label>Email</label><input class="input" id="regEmail" type="email"></div>
+    <div class="fg"><label>Password</label><input class="input" id="regPass" type="password"></div>
+    <button class="btn" onclick="register()" style="width:100%">Register</button>
+  </div>
 </div>
 
+<!-- MAIN APP -->
 <div id="appScreen" style="display:none">
-<div class="container">
-<div class="header">
-<h1>🏥 MedScale Health Platform</h1>
-<div style="display:flex;gap:10px;align-items:center">
-<span id="userName"></span>
-<button class="btn btn-s" onclick="logout()">Logout</button>
-</div>
-</div>
+  <div class="container">
+    <div class="header">
+      <h1>🏥 MedScale Health Platform</h1>
+      <div style="display:flex;gap:10px;align-items:center">
+        <span id="userName"></span>
+        <span id="userRole" class="badge b-p"></span>
+        <button class="btn btn-s" onclick="logout()">Logout</button>
+      </div>
+    </div>
+    <div class="nav" id="navMenu"></div>
 
-<div class="nav" id="navMenu"></div>
+    <!-- PATIENT: CHECKINS -->
+    <div class="module active" id="m-checkin">
+      <div class="card">
+        <h2>📋 Health Check-in</h2>
+        <div class="grid">
+          <div class="spec-card" onclick="startCheckin('symptom')"><div class="spec-icon">🤒</div><div>Symptom</div></div>
+          <div class="spec-card" onclick="startCheckin('wellness')"><div class="spec-icon">🧠</div><div>Wellness</div></div>
+          <div class="spec-card" onclick="startCheckin('fitness')"><div class="spec-icon">🏋️</div><div>Fitness</div></div>
+          <div class="spec-card" onclick="startCheckin('skin')"><div class="spec-icon">🔍</div><div>Skin</div></div>
+          <div class="spec-card" onclick="startCheckin('journal')"><div class="spec-icon">📓</div><div>Journal</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Recent Check-ins</h3>
+        <div id="checkinList"></div>
+      </div>
+    </div>
 
-<!-- PATIENT MODULES -->
-<div class="module active" id="m-checkin">
-<div class="card">
-<h2>📋 Health Check-in</h2>
-<div class="grid">
-<div class="spec-card" onclick="startCheckin('symptom')"><div style="font-size:2rem">🤒</div><div>Symptom</div></div>
-<div class="spec-card" onclick="startCheckin('wellness')"><div style="font-size:2rem">🧠</div><div>Wellness</div></div>
-<div class="spec-card" onclick="startCheckin('fitness')"><div style="font-size:2rem">🏋️</div><div>Fitness</div></div>
-</div>
-</div>
-<div class="card">
-<h3>Recent Check-ins</h3>
-<div id="checkinList"></div>
-</div>
-</div>
+    <!-- PATIENT: CHAT -->
+    <div class="module" id="m-chat">
+      <div class="card">
+        <h2>💬 AI Specialist Chat</h2>
+        <div class="grid" style="margin-bottom:16px">
+          <div class="spec-card active" onclick="pickSpec('general',this)"><div class="spec-icon">🩺</div><div>General</div></div>
+          <div class="spec-card" onclick="pickSpec('derm',this)"><div class="spec-icon">🧴</div><div>Dermatology</div></div>
+          <div class="spec-card" onclick="pickSpec('therapist',this)"><div class="spec-icon">🧠</div><div>Therapist</div></div>
+          <div class="spec-card" onclick="pickSpec('fitness',this)"><div class="spec-icon">💪</div><div>Fitness</div></div>
+        </div>
+        <div class="chat-box" id="chatMsgs"><div class="msg ai">🤖 Hello! I'm your AI specialist. How can I help you today?</div></div>
+        <div style="display:flex;gap:8px">
+          <input class="input" id="chatIn" placeholder="Type your message..." onkeypress="if(event.key==='Enter')sendChat()" style="margin:0;flex:1">
+          <button class="btn" onclick="sendChat()">Send</button>
+        </div>
+      </div>
+    </div>
 
-<div class="module" id="m-chat">
-<div class="card">
-<h2>💬 AI Chat</h2>
-<div class="grid" style="margin-bottom:16px">
-<div class="spec-card active" onclick="pickSpec('general')">🩺 General</div>
-<div class="spec-card" onclick="pickSpec('derm')">🧴 Dermatology</div>
-<div class="spec-card" onclick="pickSpec('therapist')">🧠 Therapist</div>
-<div class="spec-card" onclick="pickSpec('fitness')">💪 Fitness</div>
-</div>
-<div class="chat-box" id="chatMsgs"><div class="msg ai">Hello! How can I help you today?</div></div>
-<div style="display:flex;gap:8px">
-<input class="input" id="chatIn" placeholder="Type your message..." onkeypress="if(event.key==='Enter')sendChat()" style="margin:0">
-<button class="btn" onclick="sendChat()">Send</button>
-</div>
-</div>
-</div>
+    <!-- PATIENT: MEDS -->
+    <div class="module" id="m-meds">
+      <div class="card">
+        <h2>💊 Medications</h2>
+        <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+          <input class="input" id="medName" placeholder="Name" style="margin:0;flex:1;min-width:120px">
+          <input class="input" id="medDose" placeholder="Dosage" style="margin:0;flex:1;min-width:120px">
+          <select class="select" id="medFreq" style="margin:0;flex:1;min-width:120px">
+            <option>Daily</option><option>Twice daily</option><option>Weekly</option><option>As needed</option>
+          </select>
+          <button class="btn" onclick="addMed()">Add</button>
+        </div>
+        <table><thead><tr><th>Name</th><th>Dosage</th><th>Frequency</th><th>Status</th><th>Action</th></tr></thead><tbody id="medTbl"></tbody></table>
+      </div>
+    </div>
 
-<div class="module" id="m-meds">
-<div class="card">
-<h2>💊 Medications</h2>
-<div style="display:flex;gap:8px;margin-bottom:16px">
-<input class="input" id="medName" placeholder="Name" style="margin:0">
-<input class="input" id="medDose" placeholder="Dosage" style="margin:0">
-<button class="btn" onclick="addMed()">Add</button>
-</div>
-<table><thead><tr><th>Name</th><th>Dosage</th><th>Status</th><th>Action</th></tr></thead><tbody id="medTbl"></tbody></table>
-</div>
-</div>
+    <!-- PATIENT: VITALS -->
+    <div class="module" id="m-vitals">
+      <div class="card">
+        <h2>📊 Vitals</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px">
+          <input class="input" id="vBP" placeholder="BP (120/80)" style="margin:0">
+          <input class="input" id="vHR" placeholder="Heart Rate" type="number" style="margin:0">
+          <input class="input" id="vWt" placeholder="Weight (kg)" type="number" style="margin:0">
+          <input class="input" id="vTemp" placeholder="Temp (°C)" type="number" step="0.1" style="margin:0">
+        </div>
+        <button class="btn" onclick="addVital()">Log Vitals</button>
+        <div id="vitalsList" style="margin-top:16px"></div>
+      </div>
+    </div>
 
-<div class="module" id="m-vitals">
-<div class="card">
-<h2>📊 Vitals</h2>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px">
-<input class="input" id="vBP" placeholder="BP (120/80)" style="margin:0">
-<input class="input" id="vHR" placeholder="Heart Rate" type="number" style="margin:0">
-<input class="input" id="vWt" placeholder="Weight (kg)" type="number" style="margin:0">
-</div>
-<button class="btn" onclick="addVital()">Log Vitals</button>
-</div>
-</div>
+    <!-- PATIENT: REMINDERS -->
+    <div class="module" id="m-reminders">
+      <div class="card">
+        <h2>📅 Reminders</h2>
+        <div class="fg"><label>Title</label><input class="input" id="rTitle" placeholder="e.g., Take morning medication"></div>
+        <div class="fg"><label>Type</label><select class="select" id="rType"><option value="medication">💊 Medication</option><option value="checkin">📋 Check-in</option><option value="vitals">📊 Vitals</option><option value="exercise">🏋️ Exercise</option></select></div>
+        <div class="fg"><label>Date & Time</label><input class="input" id="rTime" type="datetime-local"></div>
+        <button class="btn" onclick="addReminder()">Add Reminder</button>
+        <div id="reminderList" style="margin-top:16px"></div>
+      </div>
+    </div>
 
-<div class="module" id="m-reminders">
-<div class="card">
-<h2>📅 Reminders</h2>
-<div class="fg"><label>Title</label><input class="input" id="rTitle"></div>
-<div class="fg"><label>Type</label><select class="select" id="rType"><option>medication</option><option>checkin</option><option>vitals</option></select></div>
-<div class="fg"><label>Date/Time</label><input class="input" id="rTime" type="datetime-local"></div>
-<button class="btn" onclick="addReminder()">Add Reminder</button>
-<div id="reminderList" style="margin-top:16px"></div>
-</div>
-</div>
+    <!-- PATIENT: CONSULTATIONS -->
+    <div class="module" id="m-consultations">
+      <div class="card">
+        <h2>📞 Book Consultation</h2>
+        <div class="fg"><label>Select Doctor</label><select class="select" id="cDoctor"></select></div>
+        <div class="fg"><label>Date & Time</label><input class="input" id="cTime" type="datetime-local"></div>
+        <div class="fg"><label>Reason</label><textarea class="textarea" id="cReason" placeholder="Describe your concern..."></textarea></div>
+        <button class="btn" onclick="bookConsultation()">Book Appointment</button>
+        <h3 style="margin-top:20px">Your Appointments</h3>
+        <div id="consultationList"></div>
+      </div>
+    </div>
 
-<div class="module" id="m-consultations">
-<div class="card">
-<h2>📞 Book Consultation</h2>
-<div class="fg"><label>Select Doctor</label><select class="select" id="cDoctor"></select></div>
-<div class="fg"><label>Date/Time</label><input class="input" id="cTime" type="datetime-local"></div>
-<div class="fg"><label>Reason</label><textarea class="textarea" id="cReason"></textarea></div>
-<button class="btn" onclick="bookConsultation()">Book Appointment</button>
-<div id="consultationList" style="margin-top:16px"></div>
-</div>
-</div>
+    <!-- PATIENT: PROFILE -->
+    <div class="module" id="m-profile">
+      <div class="card">
+        <h2>👤 My Profile</h2>
+        <div class="fg"><label>Name</label><input class="input" id="pName"></div>
+        <div class="fg"><label>Blood Group</label><select class="select" id="pBlood"><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+        <div class="fg"><label>Age</label><input class="input" id="pAge" type="number"></div>
+        <div class="fg"><label>Allergies</label><textarea class="textarea" id="pAllerg"></textarea></div>
+        <div class="fg"><label>Conditions</label><textarea class="textarea" id="pCond"></textarea></div>
+        <button class="btn" onclick="saveProfile()">Save Profile</button>
+      </div>
+    </div>
 
-<!-- DOCTOR MODULES -->
-<div class="module" id="m-dashboard">
-<div class="card">
-<h2>👨‍⚕️ My Patients</h2>
-<div id="patientList"></div>
-</div>
-</div>
+    <!-- DOCTOR: DASHBOARD -->
+    <div class="module" id="m-dashboard">
+      <div class="card">
+        <h2>👨‍⚕️ My Patients</h2>
+        <div id="patientList"></div>
+      </div>
+      <div class="card">
+        <h2>📅 My Appointments</h2>
+        <div id="doctorConsultList"></div>
+      </div>
+    </div>
 
-<div class="module" id="m-applications">
-<div class="card">
-<h2>📝 Doctor Applications</h2>
-<div id="applicationList"></div>
-</div>
-</div>
+    <!-- DOCTOR: PATIENT DETAIL -->
+    <div class="module" id="m-patient-detail">
+      <div class="card">
+        <h2 id="patientDetailTitle">Patient Details</h2>
+        <div id="patientDetailContent"></div>
+      </div>
+    </div>
 
-<!-- PUBLIC MODULES -->
-<div class="module" id="m-apply">
-<div class="card">
-<h2>🩺 Apply as Doctor</h2>
-<div class="fg"><label>Full Name</label><input class="input" id="aName"></div>
-<div class="fg"><label>Email</label><input class="input" id="aEmail" type="email"></div>
-<div class="fg"><label>Phone</label><input class="input" id="aPhone"></div>
-<div class="fg"><label>Medical License #</label><input class="input" id="aLicense"></div>
-<div class="fg"><label>Specialization</label><input class="input" id="aSpec"></div>
-<div class="fg"><label>Years of Experience</label><input class="input" id="aExp" type="number"></div>
-<div class="fg"><label>Education</label><textarea class="textarea" id="aEdu"></textarea></div>
-<div class="fg"><label>Bio</label><textarea class="textarea" id="aBio"></textarea></div>
-<button class="btn" onclick="submitApplication()">Submit Application</button>
-</div>
-</div>
-</div>
+    <!-- ADMIN: APPLICATIONS -->
+    <div class="module" id="m-applications">
+      <div class="card">
+        <h2>📝 Doctor Applications</h2>
+        <div id="applicationList"></div>
+      </div>
+    </div>
+
+    <!-- PUBLIC: APPLY AS DOCTOR -->
+    <div class="module" id="m-apply">
+      <div class="card">
+        <h2>🩺 Apply as Doctor</h2>
+        <div class="fg"><label>Full Name</label><input class="input" id="aName"></div>
+        <div class="fg"><label>Email</label><input class="input" id="aEmail" type="email"></div>
+        <div class="fg"><label>Phone</label><input class="input" id="aPhone"></div>
+        <div class="fg"><label>Medical License #</label><input class="input" id="aLicense"></div>
+        <div class="fg"><label>Specialization</label><input class="input" id="aSpec"></div>
+        <div class="fg"><label>Years of Experience</label><input class="input" id="aExp" type="number"></div>
+        <div class="fg"><label>Education</label><textarea class="textarea" id="aEdu"></textarea></div>
+        <div class="fg"><label>Bio</label><textarea class="textarea" id="aBio"></textarea></div>
+        <button class="btn" onclick="submitApplication()">Submit Application</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -208,11 +264,16 @@ function toast(m) {
 }
 
 async function api(url, opts = {}) {
-  const res = await fetch(url, {
-    ...opts,
-    headers: { ...opts.headers, 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' }
-  });
-  return res.json();
+  try {
+    const res = await fetch(url, {
+      ...opts,
+      headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json', ...(opts.headers || {}) }
+    });
+    return await res.json();
+  } catch (e) {
+    console.error('API error:', e);
+    return { error: e.message };
+  }
 }
 
 function showTab(tab) {
@@ -224,12 +285,12 @@ function showTab(tab) {
 async function login() {
   const email = document.getElementById('loginEmail').value;
   const password = document.getElementById('loginPass').value;
+  if (!email || !password) return toast('Please fill all fields');
   const data = await fetch('/api/auth/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email, password })
   }).then(r => r.json());
-  
   if (data.token) {
     token = data.token;
     user = data.user;
@@ -237,7 +298,7 @@ async function login() {
     localStorage.setItem('user', JSON.stringify(user));
     showApp();
   } else {
-    toast('❌ ' + data.error);
+    toast('❌ ' + (data.error || 'Login failed'));
   }
 }
 
@@ -245,13 +306,12 @@ async function register() {
   const name = document.getElementById('regName').value;
   const email = document.getElementById('regEmail').value;
   const password = document.getElementById('regPass').value;
-  const role = document.getElementById('regRole').value;
+  if (!name || !email || !password) return toast('Please fill all fields');
   const data = await fetch('/api/auth/register', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name, email, password, role })
+    body: JSON.stringify({ name, email, password })
   }).then(r => r.json());
-  
   if (data.token) {
     token = data.token;
     user = data.user;
@@ -259,7 +319,7 @@ async function register() {
     localStorage.setItem('user', JSON.stringify(user));
     showApp();
   } else {
-    toast('❌ ' + data.error);
+    toast('❌ ' + (data.error || 'Registration failed'));
   }
 }
 
@@ -273,9 +333,9 @@ function showApp() {
   document.getElementById('loginScreen').style.display = 'none';
   document.getElementById('appScreen').style.display = 'block';
   document.getElementById('userName').textContent = user.name;
+  document.getElementById('userRole').textContent = user.role;
   
   const nav = document.getElementById('navMenu');
-  nav.innerHTML = '';
   
   if (user.role === 'patient') {
     nav.innerHTML = `
@@ -285,56 +345,75 @@ function showApp() {
       <div class="nav-item" onclick="nav('vitals',this)">📊 Vitals</div>
       <div class="nav-item" onclick="nav('reminders',this)">📅 Reminders</div>
       <div class="nav-item" onclick="nav('consultations',this)">📞 Consultations</div>
+      <div class="nav-item" onclick="nav('profile',this)">👤 Profile</div>
     `;
     loadCheckins();
     loadMeds();
+    loadVitals();
     loadReminders();
     loadConsultations();
     loadDoctors();
+    loadProfile();
   } else if (user.role === 'doctor') {
     nav.innerHTML = `
       <div class="nav-item active" onclick="nav('dashboard',this)">👨‍⚕️ Dashboard</div>
       <div class="nav-item" onclick="nav('chat',this)">💬 AI Chat</div>
+      <div class="nav-item" onclick="nav('profile',this)">👤 Profile</div>
     `;
     loadPatients();
+    loadDoctorConsultations();
+    loadProfile();
   } else if (user.role === 'admin') {
     nav.innerHTML = `
       <div class="nav-item active" onclick="nav('applications',this)">📝 Applications</div>
       <div class="nav-item" onclick="nav('dashboard',this)">👨‍⚕️ Patients</div>
+      <div class="nav-item" onclick="nav('chat',this)">💬 AI Chat</div>
     `;
     loadApplications();
     loadPatients();
+    loadProfile();
   }
 }
 
 function nav(id, el) {
   document.querySelectorAll('.module').forEach(m => m.classList.remove('active'));
-  document.getElementById('m-' + id).classList.add('active');
+  const target = document.getElementById('m-' + id);
+  if (target) target.classList.add('active');
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   if (el) el.classList.add('active');
 }
 
+// ===== CHECKINS =====
 async function loadCheckins() {
   const data = await api('/api/checkins');
-  document.getElementById('checkinList').innerHTML = data.length ? data.map(c => `
-    <div style="padding:12px;border:1px solid var(--b);border-radius:8px;margin-bottom:10px">
-      <strong>${c.flow_type}</strong> - ${new Date(c.created_at).toLocaleString()}
+  const list = document.getElementById('checkinList');
+  if (!data || data.error || data.length === 0) {
+    list.innerHTML = '<p class="empty">No check-ins yet</p>';
+    return;
+  }
+  list.innerHTML = data.map(c => `
+    <div class="list-item">
+      <strong>${c.flow_type}</strong>
+      <div class="meta">${new Date(c.created_at).toLocaleString()}</div>
+      ${c.answers ? `<div style="margin-top:8px;font-size:.9rem">${Object.entries(c.answers).map(([k,v]) => `<div><strong>${k}:</strong> ${v}</div>`).join('')}</div>` : ''}
     </div>
-  `).join('') : '<p style="color:var(--tm)">No check-ins yet</p>';
+  `).join('');
 }
 
 function startCheckin(type) {
-  const answers = prompt('Enter your notes:');
-  if (answers) {
-    api('/api/checkins', { method: 'POST', body: JSON.stringify({ flow_type: type, answers: { notes: answers } }) })
+  const notes = prompt(`Enter your ${type} notes:`);
+  if (notes) {
+    api('/api/checkins', { method: 'POST', body: JSON.stringify({ flow_type: type, answers: { notes } }) })
       .then(() => { toast('✅ Saved'); loadCheckins(); });
   }
 }
 
-function pickSpec(id) {
+// ===== CHAT =====
+function pickSpec(id, el) {
   curSpec = id;
-  document.querySelectorAll('.spec-card').forEach(c => c.classList.remove('active'));
-  event.target.closest('.spec-card').classList.add('active');
+  document.querySelectorAll('#m-chat .spec-card').forEach(c => c.classList.remove('active'));
+  if (el) el.classList.add('active');
+  document.getElementById('chatMsgs').innerHTML = `<div class="msg ai">🤖 Hello! I'm your AI ${id} specialist. How can I help you today?</div>`;
 }
 
 async function sendChat() {
@@ -344,25 +423,55 @@ async function sendChat() {
   
   document.getElementById('chatMsgs').innerHTML += `<div class="msg user">${content}</div>`;
   inp.value = '';
+  document.getElementById('chatMsgs').scrollTop = document.getElementById('chatMsgs').scrollHeight;
+  
+  // Show loading
+  const loadingId = 'loading-' + Date.now();
+  document.getElementById('chatMsgs').innerHTML += `<div class="msg ai" id="${loadingId}">🤔 Thinking...</div>`;
+  document.getElementById('chatMsgs').scrollTop = document.getElementById('chatMsgs').scrollHeight;
   
   const data = await api('/api/chat', { method: 'POST', body: JSON.stringify({ specialist_id: curSpec, content }) });
-  document.getElementById('chatMsgs').innerHTML += `<div class="msg ai">${data.reply}</div>`;
+  
+  // Replace loading with response
+  const loadingEl = document.getElementById(loadingId);
+  if (loadingEl) loadingEl.remove();
+  
+  if (data.reply) {
+    document.getElementById('chatMsgs').innerHTML += `<div class="msg ai">${data.reply}</div>`;
+  } else {
+    document.getElementById('chatMsgs').innerHTML += `<div class="msg ai">Sorry, I couldn't process that. Please try again.</div>`;
+  }
   document.getElementById('chatMsgs').scrollTop = document.getElementById('chatMsgs').scrollHeight;
 }
 
+// ===== MEDICATIONS =====
 async function loadMeds() {
   const data = await api('/api/medications');
-  document.getElementById('medTbl').innerHTML = data.length ? data.map(m => `
-    <tr><td>${m.name}</td><td>${m.dosage}</td><td><span class="badge b-${m.status === 'taken' ? 's' : 'w'}">${m.status}</span></td>
-    <td><button class="btn btn-s" onclick="logMed(${m.id},'taken')">Taken</button></td></tr>
-  `).join('') : '<tr><td colspan="4" style="text-align:center;color:var(--tm)">No medications</td></tr>';
+  const tbl = document.getElementById('medTbl');
+  if (!data || data.error || data.length === 0) {
+    tbl.innerHTML = '<tr><td colspan="5" class="empty">No medications</td></tr>';
+    return;
+  }
+  tbl.innerHTML = data.map(m => `
+    <tr>
+      <td>${m.name}</td>
+      <td>${m.dosage}</td>
+      <td>${m.frequency}</td>
+      <td><span class="badge b-${m.status === 'taken' ? 's' : 'w'}">${m.status}</span></td>
+      <td>
+        <button class="btn btn-s" style="padding:4px 8px;font-size:.75rem" onclick="logMed(${m.id},'taken')">Taken</button>
+        <button class="btn btn-s" style="padding:4px 8px;font-size:.75rem" onclick="logMed(${m.id},'skipped')">Skipped</button>
+      </td>
+    </tr>
+  `).join('');
 }
 
 async function addMed() {
   const name = document.getElementById('medName').value;
   const dosage = document.getElementById('medDose').value;
-  if (!name || !dosage) return toast('Fill all fields');
-  await api('/api/medications', { method: 'POST', body: JSON.stringify({ name, dosage, frequency: 'Daily' }) });
+  const frequency = document.getElementById('medFreq').value;
+  if (!name || !dosage) return toast('Fill name and dosage');
+  await api('/api/medications', { method: 'POST', body: JSON.stringify({ name, dosage, frequency }) });
   document.getElementById('medName').value = '';
   document.getElementById('medDose').value = '';
   toast('✅ Added');
@@ -374,23 +483,56 @@ async function logMed(id, status) {
   loadMeds();
 }
 
+// ===== VITALS =====
+async function loadVitals() {
+  const data = await api('/api/vitals');
+  const list = document.getElementById('vitalsList');
+  if (!data || data.error || data.length === 0) {
+    list.innerHTML = '<p class="empty">No vitals logged</p>';
+    return;
+  }
+  list.innerHTML = data.slice(0, 10).map(v => `
+    <div class="list-item">
+      <strong>${new Date(v.created_at).toLocaleString()}</strong>
+      <div class="meta">
+        ${v.bp ? `BP: ${v.bp} | ` : ''}${v.hr ? `HR: ${v.hr} | ` : ''}${v.weight ? `Weight: ${v.weight}kg | ` : ''}${v.temp ? `Temp: ${v.temp}°C` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
 async function addVital() {
   const bp = document.getElementById('vBP').value;
   const hr = document.getElementById('vHR').value;
   const weight = document.getElementById('vWt').value;
-  await api('/api/vitals', { method: 'POST', body: JSON.stringify({ bp, hr, weight }) });
+  const temp = document.getElementById('vTemp').value;
+  if (!bp && !hr && !weight && !temp) return toast('Enter at least one value');
+  await api('/api/vitals', { method: 'POST', body: JSON.stringify({ bp, hr: hr ? parseInt(hr) : null, weight: weight ? parseFloat(weight) : null, temp: temp ? parseFloat(temp) : null }) });
+  ['vBP', 'vHR', 'vWt', 'vTemp'].forEach(id => document.getElementById(id).value = '');
   toast('✅ Saved');
-  ['vBP', 'vHR', 'vWt'].forEach(id => document.getElementById(id).value = '');
+  loadVitals();
 }
 
+// ===== REMINDERS =====
 async function loadReminders() {
   const data = await api('/api/reminders');
-  document.getElementById('reminderList').innerHTML = data.length ? data.map(r => `
-    <div style="padding:12px;border:1px solid var(--b);border-radius:8px;margin-bottom:10px">
-      <strong>${r.title}</strong> - ${new Date(r.reminder_time).toLocaleString()}
-      <button class="btn btn-s" onclick="deleteReminder(${r.id})" style="float:right">Delete</button>
+  const list = document.getElementById('reminderList');
+  if (!data || data.error || data.length === 0) {
+    list.innerHTML = '<p class="empty">No reminders</p>';
+    return;
+  }
+  list.innerHTML = data.map(r => `
+    <div class="list-item">
+      <div style="display:flex;justify-content:space-between;align-items:start">
+        <div>
+          <strong>${r.title}</strong>
+          <div class="meta">${new Date(r.reminder_time).toLocaleString()} · ${r.type}</div>
+          <span class="badge b-${r.notified ? 's' : 'p'}">${r.notified ? '✓ Sent' : 'Pending'}</span>
+        </div>
+        <button class="btn btn-danger" style="padding:4px 8px;font-size:.75rem" onclick="deleteReminder(${r.id})">Delete</button>
+      </div>
     </div>
-  `).join('') : '<p style="color:var(--tm)">No reminders</p>';
+  `).join('');
 }
 
 async function addReminder() {
@@ -398,72 +540,185 @@ async function addReminder() {
   const type = document.getElementById('rType').value;
   const reminder_time = document.getElementById('rTime').value;
   if (!title || !reminder_time) return toast('Fill all fields');
-  await api('/api/reminders', { method: 'POST', body: JSON.stringify({ title, type, reminder_time }) });
-  toast('✅ Added');
+  await api('/api/reminders', { method: 'POST', body: JSON.stringify({ title, type, reminder_time: new Date(reminder_time).toISOString() }) });
   document.getElementById('rTitle').value = '';
   document.getElementById('rTime').value = '';
+  toast('✅ Added');
   loadReminders();
 }
 
 async function deleteReminder(id) {
+  if (!confirm('Delete this reminder?')) return;
   await api(`/api/reminders/${id}`, { method: 'DELETE' });
   loadReminders();
 }
 
+// ===== CONSULTATIONS =====
 async function loadDoctors() {
   const data = await api('/api/doctors');
-  document.getElementById('cDoctor').innerHTML = data.map(d => `<option value="${d.id}">${d.name}</option>`).join('');
+  const sel = document.getElementById('cDoctor');
+  if (!data || data.error || data.length === 0) {
+    sel.innerHTML = '<option value="">No doctors available</option>';
+    return;
+  }
+  sel.innerHTML = data.map(d => `<option value="${d.id}">${d.name}</option>`).join('');
 }
 
 async function loadConsultations() {
   const data = await api('/api/consultations');
-  document.getElementById('consultationList').innerHTML = data.length ? data.map(c => `
-    <div style="padding:12px;border:1px solid var(--b);border-radius:8px;margin-bottom:10px">
-      <strong>${c.patient_name || c.doctor_name}</strong> - ${new Date(c.appointment_time).toLocaleString()}
+  const list = document.getElementById('consultationList');
+  if (!data || data.error || data.length === 0) {
+    list.innerHTML = '<p class="empty">No consultations</p>';
+    return;
+  }
+  list.innerHTML = data.map(c => `
+    <div class="list-item">
+      <strong>${c.doctor_name || 'Doctor'}</strong>
+      <div class="meta">${new Date(c.appointment_time).toLocaleString()}</div>
+      <div style="margin-top:4px">${c.reason || ''}</div>
       <span class="badge b-p">${c.status}</span>
     </div>
-  `).join('') : '<p style="color:var(--tm)">No consultations</p>';
+  `).join('');
 }
 
 async function bookConsultation() {
   const doctor_id = document.getElementById('cDoctor').value;
   const appointment_time = document.getElementById('cTime').value;
   const reason = document.getElementById('cReason').value;
-  if (!doctor_id || !appointment_time) return toast('Fill all fields');
-  await api('/api/consultations', { method: 'POST', body: JSON.stringify({ doctor_id, appointment_time, reason }) });
-  toast('✅ Booked');
+  if (!doctor_id || !appointment_time) return toast('Select doctor and time');
+  await api('/api/consultations', { method: 'POST', body: JSON.stringify({ doctor_id: parseInt(doctor_id), appointment_time: new Date(appointment_time).toISOString(), reason }) });
   document.getElementById('cTime').value = '';
   document.getElementById('cReason').value = '';
+  toast('✅ Booked');
   loadConsultations();
 }
 
-async function loadPatients() {
-  const data = await api('/api/clinician/patients');
-  document.getElementById('patientList').innerHTML = data.length ? data.map(p => `
-    <div style="padding:12px;border:1px solid var(--b);border-radius:8px;margin-bottom:10px">
-      <strong>${p.name}</strong> (${p.email})
-      <div style="font-size:.85rem;color:var(--tm)">Check-ins: ${p.checkin_count} | Meds: ${p.med_count}</div>
+async function loadDoctorConsultations() {
+  const data = await api('/api/consultations');
+  const list = document.getElementById('doctorConsultList');
+  if (!data || data.error || data.length === 0) {
+    list.innerHTML = '<p class="empty">No appointments</p>';
+    return;
+  }
+  list.innerHTML = data.map(c => `
+    <div class="list-item">
+      <strong>${c.patient_name || 'Patient'}</strong>
+      <div class="meta">${new Date(c.appointment_time).toLocaleString()}</div>
+      <div style="margin-top:4px">${c.reason || ''}</div>
+      <span class="badge b-p">${c.status}</span>
     </div>
-  `).join('') : '<p style="color:var(--tm)">No patients</p>';
+  `).join('');
 }
 
+// ===== PROFILE =====
+async function loadProfile() {
+  const data = await api('/api/auth/me');
+  if (data && !data.error) {
+    document.getElementById('pName').value = data.name || '';
+    document.getElementById('pBlood').value = data.blood_group || 'O+';
+    document.getElementById('pAge').value = data.age || '';
+    document.getElementById('pAllerg').value = data.allergies || '';
+    document.getElementById('pCond').value = data.conditions || '';
+  }
+}
+
+async function saveProfile() {
+  const data = {
+    name: document.getElementById('pName').value,
+    blood_group: document.getElementById('pBlood').value,
+    age: document.getElementById('pAge').value ? parseInt(document.getElementById('pAge').value) : null,
+    allergies: document.getElementById('pAllerg').value,
+    conditions: document.getElementById('pCond').value
+  };
+  await api('/api/profile', { method: 'PUT', body: JSON.stringify(data) });
+  toast('✅ Profile saved');
+}
+
+// ===== CLINICIAN DASHBOARD =====
+async function loadPatients() {
+  const data = await api('/api/clinician/patients');
+  const list = document.getElementById('patientList');
+  if (!data || data.error || data.length === 0) {
+    list.innerHTML = '<p class="empty">No patients</p>';
+    return;
+  }
+  list.innerHTML = data.map(p => `
+    <div class="list-item" style="cursor:pointer" onclick="viewPatient(${p.id},'${p.name.replace(/'/g,"\\'")}')">
+      <strong>${p.name}</strong>
+      <div class="meta">${p.email} · ${p.blood_group || '—'} · ${p.age || '—'}y</div>
+      <div class="meta" style="margin-top:4px">
+        Check-ins: ${p.checkin_count} | Meds: ${p.med_count} | Consults: ${p.consult_count}
+      </div>
+    </div>
+  `).join('');
+}
+
+async function viewPatient(id, name) {
+  const data = await api(`/api/clinician/patient/${id}`);
+  if (data.error) return toast('Error loading patient');
+  
+  document.getElementById('patientDetailTitle').textContent = `Patient: ${name}`;
+  let html = `
+    <div style="margin-bottom:16px">
+      <strong>Name:</strong> ${data.user.name}<br>
+      <strong>Email:</strong> ${data.user.email}<br>
+      <strong>Blood Group:</strong> ${data.user.blood_group || '—'}<br>
+      <strong>Age:</strong> ${data.user.age || '—'}<br>
+      <strong>Allergies:</strong> ${data.user.allergies || '—'}<br>
+      <strong>Conditions:</strong> ${data.user.conditions || '—'}
+    </div>
+    <h3>Recent Check-ins (${data.checkins.length})</h3>
+    ${data.checkins.length ? data.checkins.map(c => `
+      <div class="list-item">
+        <strong>${c.flow_type}</strong>
+        <div class="meta">${new Date(c.created_at).toLocaleString()}</div>
+      </div>
+    `).join('') : '<p class="empty">None</p>'}
+    <h3 style="margin-top:16px">Medications (${data.meds.length})</h3>
+    ${data.meds.length ? data.meds.map(m => `
+      <div class="list-item">
+        <strong>${m.name} - ${m.dosage}</strong>
+        <div class="meta">${m.frequency} · <span class="badge b-${m.status === 'taken' ? 's' : 'w'}">${m.status}</span></div>
+      </div>
+    `).join('') : '<p class="empty">None</p>'}
+    <h3 style="margin-top:16px">Recent Vitals (${data.vitals.length})</h3>
+    ${data.vitals.length ? data.vitals.map(v => `
+      <div class="list-item">
+        <div class="meta">${new Date(v.created_at).toLocaleString()}</div>
+        <div>${v.bp ? `BP: ${v.bp} ` : ''}${v.hr ? `HR: ${v.hr} ` : ''}${v.weight ? `Wt: ${v.weight}kg` : ''}</div>
+      </div>
+    `).join('') : '<p class="empty">None</p>'}
+  `;
+  document.getElementById('patientDetailContent').innerHTML = html;
+  nav('patient-detail', null);
+}
+
+// ===== APPLICATIONS =====
 async function loadApplications() {
   const data = await api('/api/doctor/applications');
-  document.getElementById('applicationList').innerHTML = data.length ? data.map(a => `
-    <div style="padding:12px;border:1px solid var(--b);border-radius:8px;margin-bottom:10px">
+  const list = document.getElementById('applicationList');
+  if (!data || data.error || data.length === 0) {
+    list.innerHTML = '<p class="empty">No applications</p>';
+    return;
+  }
+  list.innerHTML = data.map(a => `
+    <div class="list-item">
       <strong>${a.name}</strong> - ${a.specialization}
-      <div style="font-size:.85rem;color:var(--tm)">${a.email} | ${a.experience} years exp</div>
-      <span class="badge b-${a.status === 'approved' ? 's' : a.status === 'rejected' ? 'w' : 'p'}">${a.status}</span>
+      <div class="meta">${a.email} · ${a.phone} · License: ${a.medical_license}</div>
+      <div class="meta">${a.experience} years exp · ${a.education || ''}</div>
+      <div style="margin:8px 0">${a.bio || ''}</div>
+      <span class="badge b-${a.status === 'approved' ? 's' : a.status === 'rejected' ? 'd' : 'p'}">${a.status}</span>
       ${a.status === 'pending' ? `
-        <button class="btn btn-s" onclick="reviewApp(${a.id},'approved')">Approve</button>
-        <button class="btn btn-s" onclick="reviewApp(${a.id},'rejected')">Reject</button>
+        <button class="btn" style="padding:4px 12px;font-size:.8rem;margin-left:8px" onclick="reviewApp(${a.id},'approved')">Approve</button>
+        <button class="btn btn-danger" style="padding:4px 12px;font-size:.8rem" onclick="reviewApp(${a.id},'rejected')">Reject</button>
       ` : ''}
     </div>
-  `).join('') : '<p style="color:var(--tm)">No applications</p>';
+  `).join('');
 }
 
 async function reviewApp(id, status) {
   await api(`/api/doctor/applications/${id}`, { method: 'PUT', body: JSON.stringify({ status }) });
+  toast('✅ Updated');
   loadApplications();
 }
 
@@ -478,15 +733,21 @@ async function submitApplication() {
     education: document.getElementById('aEdu').value,
     bio: document.getElementById('aBio').value
   };
-  await fetch('/api/doctor/apply', {
+  if (!data.name || !data.email || !data.medical_license) return toast('Fill required fields');
+  const result = await fetch('/api/doctor/apply', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data)
-  });
-  toast('✅ Application submitted');
-  ['aName', 'aEmail', 'aPhone', 'aLicense', 'aSpec', 'aExp', 'aEdu', 'aBio'].forEach(id => document.getElementById(id).value = '');
+  }).then(r => r.json());
+  if (result.id) {
+    toast('✅ Application submitted');
+    ['aName', 'aEmail', 'aPhone', 'aLicense', 'aSpec', 'aExp', 'aEdu', 'aBio'].forEach(id => document.getElementById(id).value = '');
+  } else {
+    toast('❌ ' + (result.error || 'Failed'));
+  }
 }
 
+// ===== INIT =====
 if (token && user) showApp();
 </script>
 </body>
