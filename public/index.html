@@ -3,748 +3,191 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MedScale Complete — Unified Health & Compliance Platform</title>
+<title>MedScale Complete</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
-:root{--p:#667eea;--s:#764ba2;--bg:#f8fafc;--c:#fff;--t:#1f2937;--tm:#6b7280;--b:#e5e7eb;--ok:#10b981;--warn:#f59e0b;--err:#ef4444;--sh:0 2px 4px rgba(0,0,0,.05)}
-[data-theme="dark"]{--bg:#0f172a;--c:#1e293b;--t:#f1f5f9;--tm:#94a3b8;--b:#334155}
-[data-a11y="large"]{font-size:18px}
-[data-a11y="high-contrast"] .card{border:2px solid var(--t)}
-body{background:var(--bg);color:var(--t);min-height:100vh;line-height:1.5}
-.container{max-width:1200px;margin:0 auto;padding:20px}
-.header{background:linear-gradient(135deg,var(--p),var(--s));color:#fff;padding:20px;border-radius:12px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;box-shadow:var(--sh)}
-.header h1{font-size:1.5rem;display:flex;align-items:center;gap:10px}
-.user-info{display:flex;gap:10px;align-items:center;font-size:.9rem}
-.avatar{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-weight:600}
-.nav{display:flex;gap:8px;margin-bottom:20px;overflow-x:auto;padding-bottom:8px;flex-wrap:wrap}
-.nav-item{padding:10px 16px;background:var(--c);border:1px solid var(--b);border-radius:8px;cursor:pointer;white-space:nowrap;font-size:.9rem;font-weight:500;transition:all .2s}
-.nav-item:hover{border-color:var(--p);transform:translateY(-1px)}
+:root{--p:#667eea;--s:#764ba2;--bg:#f8fafc;--c:#fff;--t:#1f2937;--tm:#6b7280;--b:#e5e7eb;--ok:#10b981;--err:#ef4444}
+body{background:var(--bg);color:var(--t);min-height:100vh}
+.container{max-width:1000px;margin:0 auto;padding:20px}
+.header{background:linear-gradient(135deg,var(--p),var(--s));color:#fff;padding:20px;border-radius:12px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center}
+.nav{display:flex;gap:8px;margin-bottom:20px;overflow-x:auto;padding-bottom:8px}
+.nav-item{padding:10px 16px;background:var(--c);border:1px solid var(--b);border-radius:8px;cursor:pointer;font-size:.9rem;font-weight:500;white-space:nowrap}
 .nav-item.active{background:var(--p);color:#fff;border-color:var(--p)}
-.module{display:none}
-.module.active{display:block}
-.card{background:var(--c);padding:20px;border-radius:12px;box-shadow:var(--sh);margin-bottom:16px;border:1px solid var(--b)}
+.module{display:none}.module.active{display:block}
+.card{background:var(--c);padding:20px;border-radius:12px;box-shadow:0 2px 4px rgba(0,0,0,.05);margin-bottom:16px;border:1px solid var(--b)}
 .card h2{margin-bottom:16px;color:var(--p);font-size:1.2rem}
-.card h3{margin-bottom:12px;font-size:1rem}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
-.stat{background:var(--c);padding:16px;border-radius:10px;text-align:center;border:1px solid var(--b)}
-.stat-value{font-size:1.8rem;font-weight:700;color:var(--p)}
-.stat-label{font-size:.85rem;color:var(--tm);margin-top:4px}
-.btn{padding:10px 18px;border:none;border-radius:8px;cursor:pointer;font-weight:600;font-size:.9rem;background:var(--p);color:#fff;transition:all .2s;display:inline-flex;align-items:center;gap:6px}
-.btn:hover{opacity:.9;transform:translateY(-1px)}
+.btn{padding:10px 18px;border:none;border-radius:8px;cursor:pointer;font-weight:600;font-size:.9rem;background:var(--p);color:#fff}
 .btn-s{background:var(--c);color:var(--t);border:1px solid var(--b)}
-.btn-s:hover{border-color:var(--p)}
-.btn-danger{background:var(--err);color:#fff}
-.btn-sm{padding:6px 12px;font-size:.8rem}
-.btn-ok{background:var(--ok);color:#fff}
-.btn-warn{background:var(--warn);color:#fff}
 .input,.select,.textarea{width:100%;padding:10px;border:1px solid var(--b);border-radius:8px;background:var(--c);color:var(--t);font-size:.9rem;margin-bottom:10px}
-.input:focus,.select:focus,.textarea:focus{outline:none;border-color:var(--p)}
-.textarea{resize:vertical;min-height:80px;font-family:inherit}
-.fg{margin-bottom:14px}
-.fg label{display:block;margin-bottom:6px;font-weight:600;font-size:.9rem}
-.toast{position:fixed;bottom:20px;right:20px;background:var(--t);color:var(--c);padding:12px 20px;border-radius:8px;box-shadow:var(--sh);opacity:0;transition:opacity .3s;z-index:2000;font-size:.9rem}
+.fg{margin-bottom:14px}.fg label{display:block;margin-bottom:6px;font-weight:600;font-size:.9rem}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--t);color:var(--c);padding:12px 20px;border-radius:8px;opacity:0;transition:opacity .3s;z-index:2000}
 .toast.show{opacity:1}
-.emerg-banner{display:none;background:#fee2e2;border:2px solid #ef4444;color:#991b1b;padding:16px;border-radius:10px;margin-bottom:16px;text-align:center;font-weight:600}
-.emerg-banner.active{display:block}
-.emerg-banner a{color:#991b1b;font-weight:700;margin:0 8px}
 .login-container{max-width:400px;margin:80px auto;padding:40px;background:var(--c);border-radius:12px;box-shadow:0 4px 6px rgba(0,0,0,.1)}
 .login-container h2{text-align:center;margin-bottom:24px;color:var(--p)}
 .tabs{display:flex;gap:8px;margin-bottom:16px}
-.tab{flex:1;padding:10px;text-align:center;cursor:pointer;border:1px solid var(--b);border-radius:8px;transition:all .2s}
+.tab{flex:1;padding:10px;text-align:center;cursor:pointer;border:1px solid var(--b);border-radius:8px}
 .tab.active{background:var(--p);color:#fff;border-color:var(--p)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
 .spec-card{padding:16px;border:2px solid var(--b);border-radius:10px;cursor:pointer;text-align:center;transition:all .2s}
 .spec-card:hover,.spec-card.active{border-color:var(--p);background:rgba(102,126,234,.05)}
-.spec-icon{font-size:2rem;margin-bottom:8px}
-.chat-box{height:400px;overflow-y:auto;border:1px solid var(--b);border-radius:8px;padding:16px;background:var(--bg);margin-bottom:12px}
-.msg{padding:10px 14px;border-radius:12px;margin-bottom:10px;max-width:80%;line-height:1.5;font-size:.9rem;word-wrap:break-word;white-space:pre-wrap}
-.msg.user{background:var(--p);color:#fff;margin-left:auto;border-bottom-right-radius:4px}
-.msg.ai{background:var(--c);border:1px solid var(--b);margin-right:auto;border-bottom-left-radius:4px}
-.msg.danger{background:#fee2e2;color:#991b1b;border:1px solid #fecaca;margin:10px 0;max-width:100%;text-align:center;font-weight:600}
+.chat-box{height:350px;overflow-y:auto;border:1px solid var(--b);border-radius:8px;padding:16px;background:var(--bg);margin-bottom:12px}
+.msg{padding:10px 14px;border-radius:12px;margin-bottom:10px;max-width:80%;line-height:1.5}
+.msg.user{background:var(--p);color:#fff;margin-left:auto}
+.msg.ai{background:var(--c);border:1px solid var(--b);margin-right:auto}
 .msg.paused{background:#fef3c7;color:#92400e;border:1px solid #fde68a;margin:10px 0;max-width:100%;text-align:center;font-weight:600}
-table{width:100%;border-collapse:collapse;margin-top:10px}
+table{width:100%;border-collapse:collapse}
 th,td{padding:10px;text-align:left;border-bottom:1px solid var(--b);font-size:.85rem}
 th{background:var(--bg);font-weight:600;color:var(--tm)}
 .badge{display:inline-block;padding:4px 10px;border-radius:12px;font-size:.75rem;font-weight:600}
-.b-s{background:#d1fae5;color:#065f46}
-.b-w{background:#fef3c7;color:#92400e}
-.b-d{background:#fee2e2;color:#991b1b}
-.b-p{background:#dbeafe;color:#1e40af}
-.wizard-step{display:none}
-.wizard-step.active{display:block}
-.wizard-progress{display:flex;gap:8px;margin-bottom:20px}
-.wizard-dot{flex:1;height:4px;background:var(--b);border-radius:2px}
-.wizard-dot.active{background:var(--p)}
-.wizard-dot.done{background:var(--ok)}
-.severity-slider{width:100%;margin:10px 0}
-.severity-display{font-size:1.5rem;font-weight:700;color:var(--p);text-align:center}
-.tool-btn{padding:14px;border:1px solid var(--b);border-radius:10px;background:var(--c);cursor:pointer;transition:all .2s;text-align:center;font-size:.9rem}
-.tool-btn:hover{border-color:var(--p);transform:translateY(-2px)}
-.tool-icon{font-size:1.8rem;margin-bottom:6px}
-canvas{border:1px solid var(--b);border-radius:8px;background:#fff;cursor:crosshair}
-details summary{list-style:none;cursor:pointer;font-weight:600;color:var(--p);padding:8px 0}
-details summary::-webkit-details-marker{display:none}
-details[open] summary{margin-bottom:8px}
-details .content{padding:10px;background:var(--bg);border-radius:6px;font-size:.85rem}
+.b-s{background:#d1fae5;color:#065f46}.b-w{background:#fef3c7;color:#92400e}.b-p{background:#dbeafe;color:#1e40af}
 .list-item{padding:12px;border:1px solid var(--b);border-radius:8px;margin-bottom:10px}
-.list-item strong{display:block;margin-bottom:4px}
-.list-item .meta{font-size:.85rem;color:var(--tm)}
+.list-item strong{display:block;margin-bottom:4px}.list-item .meta{font-size:.85rem;color:var(--tm)}
 .empty{text-align:center;color:var(--tm);padding:20px}
-.streak-badge{display:inline-block;padding:6px 12px;background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;border-radius:20px;font-weight:600;font-size:.85rem}
-.tip-card{padding:16px;background:linear-gradient(135deg,rgba(102,126,234,.1),rgba(118,75,162,.1));border-radius:10px;border-left:4px solid var(--p);margin-bottom:12px}
-.family-card{padding:12px;border:1px solid var(--b);border-radius:8px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
-.family-card.active{border-color:var(--p);background:rgba(102,126,234,.05)}
-.photo-preview{max-width:200px;max-height:200px;border-radius:8px;margin:10px 0;border:1px solid var(--b)}
-@media(max-width:768px){.container{padding:12px}.header{padding:16px}.header h1{font-size:1.2rem}.nav-item{padding:8px 12px;font-size:.85rem}.card{padding:16px}.stat-value{font-size:1.5rem}}
-@media print{.header,.nav,.btn,.no-print{display:none!important}.card{box-shadow:none;border:1px solid #ccc;page-break-inside:avoid}}
+.emerg-banner{display:none;background:#fee2e2;border:2px solid #ef4444;color:#991b1b;padding:16px;border-radius:10px;margin-bottom:16px;text-align:center;font-weight:600}
+.emerg-banner.active{display:block}
 </style>
 </head>
 <body>
 
-<!-- LOGIN SCREEN -->
 <div id="loginScreen" class="login-container">
-<h2>🏥 MedScale Complete</h2>
-<div class="tabs">
-<div class="tab active" onclick="showTab('login')">Login</div>
-<div class="tab" onclick="showTab('register')">Register</div>
-</div>
-<div id="loginForm">
-<div class="fg"><label>Email</label><input class="input" id="loginEmail" type="email" value="patient@demo.com"></div>
-<div class="fg"><label>Password</label><input class="input" id="loginPass" type="password" value="patient123"></div>
-<button class="btn" onclick="login()" style="width:100%">Login</button>
-<p style="text-align:center;margin-top:16px;font-size:.8rem;color:var(--tm)">
-Demo: patient@demo.com / patient123<br>
-doctor@demo.com / doctor123<br>
-admin@medscale.health / admin123
-</p>
-</div>
-<div id="registerForm" style="display:none">
-<div class="fg"><label>Name</label><input class="input" id="regName"></div>
-<div class="fg"><label>Email</label><input class="input" id="regEmail" type="email"></div>
-<div class="fg"><label>Password</label><input class="input" id="regPass" type="password"></div>
-<button class="btn" onclick="register()" style="width:100%">Register</button>
-</div>
+  <h2>🏥 MedScale Complete</h2>
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('login')">Login</div>
+    <div class="tab" onclick="showTab('register')">Register</div>
+  </div>
+  <div id="loginForm">
+    <div class="fg"><label>Email</label><input class="input" id="loginEmail" type="email" value="patient@demo.com"></div>
+    <div class="fg"><label>Password</label><input class="input" id="loginPass" type="password" value="patient123"></div>
+    <button class="btn" onclick="login()" style="width:100%">Login</button>
+    <p style="text-align:center;margin-top:16px;font-size:.8rem;color:var(--tm)">Demo: patient@demo.com / patient123</p>
+  </div>
+  <div id="registerForm" style="display:none">
+    <div class="fg"><label>Name</label><input class="input" id="regName"></div>
+    <div class="fg"><label>Email</label><input class="input" id="regEmail" type="email"></div>
+    <div class="fg"><label>Password</label><input class="input" id="regPass" type="password"></div>
+    <button class="btn" onclick="register()" style="width:100%">Register</button>
+  </div>
 </div>
 
-<!-- MAIN APP -->
 <div id="appScreen" style="display:none">
-<div class="container">
-<div class="header">
-<h1>🏥 MedScale Complete</h1>
-<div class="user-info">
-<span id="userName"></span>
-<span id="userRole" class="badge b-p"></span>
-<div class="avatar" id="uAvatar">P</div>
-<button class="btn btn-s btn-sm" onclick="logout()">Logout</button>
-</div>
-</div>
+  <div class="container">
+    <div class="header">
+      <h1>🏥 MedScale Complete</h1>
+      <div style="display:flex;gap:10px;align-items:center">
+        <span id="userName"></span>
+        <span id="userRole" class="badge b-p"></span>
+        <button class="btn btn-s" onclick="logout()">Logout</button>
+      </div>
+    </div>
+    <div class="emerg-banner" id="emergBanner">🚨 Emergency Detected — Call: <a href="tel:112">112</a> / <a href="tel:911">911</a></div>
+    <div class="nav" id="navMenu"></div>
 
-<div class="emerg-banner" id="emergBanner">
-🚨 Emergency Detected — Call: 
-<a href="tel:112">India 112</a> | 
-<a href="tel:108">Ambulance 108</a> | 
-<a href="tel:911">US 911</a> | 
-<a href="tel:999">UK 999</a>
-</div>
+    <div class="module active" id="m-home">
+      <div class="card"><h2>👋 Welcome, <span id="homeName">User</span></h2>
+        <div class="grid">
+          <div class="spec-card" onclick="nav('checkin',this)"><div style="font-size:2rem">📋</div><div>Check-in</div></div>
+          <div class="spec-card" onclick="nav('chat',this)"><div style="font-size:2rem">💬</div><div>AI Chat</div></div>
+          <div class="spec-card" onclick="nav('meds',this)"><div style="font-size:2rem">💊</div><div>Meds & Vitals</div></div>
+          <div class="spec-card" onclick="nav('tools',this)"><div style="font-size:2rem">🧰</div><div>Tools</div></div>
+        </div>
+      </div>
+    </div>
 
-<div class="stats">
-<div class="stat"><div class="stat-value" id="s-logs">0</div><div class="stat-label">Check-ins</div></div>
-<div class="stat"><div class="stat-value" id="s-streak">0</div><div class="stat-label">Day Streak 🔥</div></div>
-<div class="stat"><div class="stat-value" id="s-adherence">0%</div><div class="stat-label">Med Adherence</div></div>
-<div class="stat"><div class="stat-value" id="s-blood">—</div><div class="stat-label">Blood · Age</div></div>
-</div>
+    <div class="module" id="m-checkin">
+      <div class="card">
+        <h2>📋 Quick Triage</h2>
+        <div class="fg"><label>Symptom</label><input class="input" id="triageSymptom" placeholder="e.g., Headache"></div>
+        <div class="fg"><label>Severity (1-10)</label><input type="range" id="triageSeverity" min="1" max="10" value="5" oninput="document.getElementById('sevDisplay').textContent=this.value"><div style="text-align:center;font-size:1.5rem;font-weight:700;color:var(--p)" id="sevDisplay">5</div></div>
+        <div class="fg"><label>Notes</label><textarea class="textarea" id="triageNotes"></textarea></div>
+        <button class="btn" onclick="submitTriage()">Save Entry</button>
+      </div>
+      <div class="card"><h3>Recent Check-ins</h3><div id="checkinList"></div></div>
+    </div>
 
-<div class="nav" id="navMenu"></div>
+    <div class="module" id="m-chat">
+      <div class="card">
+        <h2>💬 AI Specialist</h2>
+        <div class="grid" style="margin-bottom:16px">
+          <div class="spec-card active" onclick="pickSpec('general',this)"><div style="font-size:1.5rem">🩺</div><div>General</div></div>
+          <div class="spec-card" onclick="pickSpec('derm',this)"><div style="font-size:1.5rem">🧴</div><div>Dermatology</div></div>
+          <div class="spec-card" onclick="pickSpec('therapist',this)"><div style="font-size:1.5rem">🧠</div><div>Therapist</div></div>
+        </div>
+        <div class="chat-box" id="chatMsgs"><div class="msg ai">🤖 Hello! How can I help you today?</div></div>
+        <div style="display:flex;gap:8px">
+          <input class="input" id="chatIn" placeholder="Type your message..." onkeypress="if(event.key==='Enter')sendChat()" style="margin:0;flex:1">
+          <button class="btn" onclick="sendChat()">Send</button>
+        </div>
+      </div>
+    </div>
 
-<!-- HOME MODULE -->
-<div class="module active" id="m-home">
-<div class="card">
-<h2>👋 Welcome back, <span id="homeName">User</span></h2>
-<div class="tip-card" id="dailyTip">
-💡 <strong>Daily Health Tip:</strong> Pairing hydration reminders with morning and evening vitals improves blood pressure consistency and reduces afternoon fatigue.
-</div>
-<div class="grid" style="margin-top:16px">
-<div class="spec-card" onclick="nav('checkin',document.querySelector('[onclick*=checkin]'))"><div class="spec-icon">📋</div><div>Start Check-in</div></div>
-<div class="spec-card" onclick="nav('chat',document.querySelector('[onclick*=chat]'))"><div class="spec-icon">💬</div><div>Specialist Chat</div></div>
-<div class="spec-card" onclick="nav('vitals',document.querySelector('[onclick*=vitals]'))"><div class="spec-icon">📊</div><div>Log Vitals</div></div>
-<div class="spec-card" onclick="nav('meds',document.querySelector('[onclick*=meds]'))"><div class="spec-icon">💊</div><div>Medications</div></div>
-</div>
-</div>
-</div>
+    <div class="module" id="m-meds">
+      <div class="card">
+        <h2>💊 Medications</h2>
+        <div style="display:flex;gap:8px;margin-bottom:16px">
+          <input class="input" id="medName" placeholder="Name" style="margin:0;flex:1">
+          <input class="input" id="medDose" placeholder="Dosage" style="margin:0;flex:1">
+          <button class="btn" onclick="addMed()">Add</button>
+        </div>
+        <table><thead><tr><th>Name</th><th>Dosage</th><th>Status</th><th>Action</th></tr></thead><tbody id="medTbl"></tbody></table>
+      </div>
+      <div class="card">
+        <h2>📊 Vitals</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:12px">
+          <input class="input" id="vBP" placeholder="BP (120/80)" style="margin:0">
+          <input class="input" id="vHR" placeholder="HR" type="number" style="margin:0">
+          <input class="input" id="vWt" placeholder="Weight" type="number" style="margin:0">
+        </div>
+        <button class="btn" onclick="addVital()">Log Vitals</button>
+        <div id="vitalsList" style="margin-top:16px"></div>
+      </div>
+    </div>
 
-<!-- CHECK-IN MODULE (5 Wizards + Quick Triage) -->
-<div class="module" id="m-checkin">
-<div class="card">
-<h2>📋 Quick Triage</h2>
-<p style="color:var(--tm);margin-bottom:16px;font-size:.9rem">Rapid symptom assessment. Severity ≥ 8 auto-flags for clinician review.</p>
-<div class="fg">
-<label>Primary Symptom</label>
-<input class="input" id="triageSymptom" placeholder="e.g., Headache, chest pain...">
-</div>
-<div class="fg">
-<label>Duration</label>
-<select class="select" id="triageDuration">
-<option>Less than 24 hours</option>
-<option>2 to 4 days</option>
-<option>About a week</option>
-<option>Recurring / Weeks</option>
-</select>
-</div>
-<div class="fg">
-<label>Severity (1-10)</label>
-<input type="range" class="severity-slider" id="triageSeverity" min="1" max="10" value="5" oninput="document.getElementById('triageSevDisplay').textContent=this.value">
-<div class="severity-display" id="triageSevDisplay">5</div>
-</div>
-<div class="fg">
-<label>Notes</label>
-<textarea class="textarea" id="triageNotes" placeholder="Additional details..."></textarea>
-</div>
-<div class="fg">
-<label>Photo (Optional)</label>
-<input type="file" id="triagePhoto" accept="image/*" onchange="previewPhoto(this,'triagePreview')">
-<img id="triagePreview" class="photo-preview" style="display:none">
-</div>
-<button class="btn" onclick="submitTriage()">Analyze & Save Entry</button>
-</div>
+    <div class="module" id="m-tools">
+      <div class="card">
+        <h2>🧰 Clinical Tools</h2>
+        <div class="grid">
+          <button class="spec-card" onclick="tool('bmi')"><div style="font-size:1.5rem">⚖️</div><div>BMI & BMR</div></button>
+          <button class="spec-card" onclick="tool('egfr')"><div style="font-size:1.5rem">🧪</div><div>Kidney eGFR</div></button>
+          <button class="spec-card" onclick="tool('interaction')"><div style="font-size:1.5rem">⚠️</div><div>Drug Interactions</div></button>
+          <button class="spec-card" onclick="tool('fhir')"><div style="font-size:1.5rem">🔗</div><div>FHIR Export</div></button>
+        </div>
+        <div id="toolOut" style="margin-top:16px"></div>
+      </div>
+    </div>
 
-<div class="card">
-<h2>🎯 5-Flow Guided Wizards</h2>
-<div class="grid">
-<div class="spec-card" onclick="startWizard('symptom')"><div class="spec-icon">🤒</div><div>Symptom Flow</div></div>
-<div class="spec-card" onclick="startWizard('skin')"><div class="spec-icon">🔍</div><div>Skin Check</div></div>
-<div class="spec-card" onclick="startWizard('fitness')"><div class="spec-icon">🏋️</div><div>Fitness & Soreness</div></div>
-<div class="spec-card" onclick="startWizard('journal')"><div class="spec-icon">📓</div><div>Health Journal</div></div>
-<div class="spec-card" onclick="startWizard('wellness')"><div class="spec-icon">🧠</div><div>Mental Wellness</div></div>
-</div>
-</div>
+    <div class="module" id="m-hipaa">
+      <div class="card">
+        <h2>🔒 HIPAA Suite</h2>
+        <div class="fg"><label>PHI Sanitizer</label><textarea class="textarea" id="phiIn" placeholder="Paste text with sensitive info..."></textarea>
+        <button class="btn" onclick="sanitizePHI()">Redact Identifiers</button>
+        <textarea class="textarea" id="phiOut" readonly style="margin-top:8px"></textarea></div>
+        <div class="fg"><label>DSAR Export</label><button class="btn btn-s" onclick="exportDSAR()">📥 Export My Data</button></div>
+      </div>
+    </div>
 
-<div class="card" id="wizardCard" style="display:none">
-<h3 id="wizardTitle">Wizard</h3>
-<div class="wizard-progress" id="wizardProgress"></div>
-<div id="wizardSteps"></div>
-<div style="display:flex;gap:8px;margin-top:16px">
-<button class="btn btn-s" id="wizardPrev" onclick="wizardNav(-1)">← Back</button>
-<button class="btn" id="wizardNext" onclick="wizardNav(1)">Next →</button>
-<button class="btn btn-ok" id="wizardSubmit" onclick="submitWizard()" style="display:none">Save Entry</button>
-<button class="btn btn-s" onclick="closeWizard()">Cancel</button>
-</div>
-</div>
+    <div class="module" id="m-profile">
+      <div class="card">
+        <h2>👤 Profile</h2>
+        <div class="fg"><label>Name</label><input class="input" id="pName"></div>
+        <div class="fg"><label>Blood Group</label><select class="select" id="pBlood"><option>O+</option><option>A+</option><option>B+</option><option>AB+</option></select></div>
+        <div class="fg"><label>Allergies</label><textarea class="textarea" id="pAllerg"></textarea></div>
+        <button class="btn" onclick="saveProfile()">Save Profile</button>
+      </div>
+    </div>
 
-<div class="card">
-<h3>Recent Check-ins</h3>
-<div id="checkinList"></div>
-</div>
-</div>
-
-<!-- AI SPECIALISTS MODULE -->
-<div class="module" id="m-chat">
-<div class="card">
-<h2>💬 AI Specialist Consultation</h2>
-<p style="color:var(--tm);margin-bottom:16px;font-size:.9rem">Choose a specialist. All chats are saved and can be attached to doctor visits.</p>
-<div class="grid" style="margin-bottom:16px">
-<div class="spec-card active" onclick="pickSpec('general',this)">
-<div style="display:flex;align-items:center;gap:10px">
-<div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700">AR</div>
-<div style="text-align:left"><strong>Dr. Amara Reyes</strong><div style="font-size:.8rem;color:var(--tm)">General Physician</div></div>
-</div>
-</div>
-<div class="spec-card" onclick="pickSpec('derm',this)">
-<div style="display:flex;align-items:center;gap:10px">
-<div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700">LO</div>
-<div style="text-align:left"><strong>Dr. Lina Osei</strong><div style="font-size:.8rem;color:var(--tm)">Dermatologist</div></div>
-</div>
-</div>
-<div class="spec-card" onclick="pickSpec('therapist',this)">
-<div style="display:flex;align-items:center;gap:10px">
-<div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#10b981,#059669);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700">MC</div>
-<div style="text-align:left"><strong>Dr. Maya Chen</strong><div style="font-size:.8rem;color:var(--tm)">Mental Wellness</div></div>
-</div>
-</div>
-<div class="spec-card" onclick="pickSpec('fitness',this)">
-<div style="display:flex;align-items:center;gap:10px">
-<div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#1d4ed8);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700">TB</div>
-<div style="text-align:left"><strong>Coach Theo Brandt</strong><div style="font-size:.8rem;color:var(--tm)">Fitness & Recovery</div></div>
-</div>
-</div>
-</div>
-<div class="chat-box" id="chatMsgs">
-<div class="msg ai">🤖 Hello! I'm your AI specialist. How can I help you today?</div>
-</div>
-<div style="display:flex;gap:8px">
-<input class="input" id="chatIn" placeholder="Type your message..." onkeypress="if(event.key==='Enter')sendChat()" style="margin:0;flex:1">
-<button class="btn btn-s" onclick="startVoice()" title="Voice Dictation">🎤</button>
-<button class="btn btn-s" onclick="toggleSpeech()" title="Read Replies" id="speechBtn">🔊</button>
-<button class="btn" onclick="sendChat()">Send</button>
-</div>
-</div>
-</div>
-
-<!-- MEDS & VITALS MODULE -->
-<div class="module" id="m-meds">
-<div class="card">
-<h2>💊 Medication Tracker</h2>
-<div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
-<input class="input" id="medName" placeholder="Medication name" style="flex:1;min-width:150px;margin:0">
-<input class="input" id="medDose" placeholder="Dosage" style="flex:1;min-width:120px;margin:0">
-<select class="select" id="medFreq" style="flex:1;min-width:120px;margin:0">
-<option>Daily</option><option>Twice daily</option><option>Weekly</option><option>As needed</option>
-</select>
-<button class="btn" onclick="addMed()">Add</button>
-</div>
-<table>
-<thead><tr><th>Name</th><th>Dosage</th><th>Frequency</th><th>Status</th><th>Action</th></tr></thead>
-<tbody id="medTbl"></tbody>
-</table>
-<div style="margin-top:16px;padding:12px;background:var(--bg);border-radius:8px">
-<strong>7-Day Adherence:</strong> <span id="adhPct" style="color:var(--ok);font-weight:700">0%</span>
-</div>
-</div>
-
-<div class="card">
-<h3>📊 Vitals & Trends</h3>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:12px">
-<input class="input" id="vBP" placeholder="BP (120/80)" style="margin:0">
-<input class="input" id="vHR" placeholder="HR (bpm)" type="number" style="margin:0">
-<input class="input" id="vWt" placeholder="Weight (kg)" type="number" step="0.1" style="margin:0">
-<input class="input" id="vTemp" placeholder="Temp (°C)" type="number" step="0.1" style="margin:0">
-<input class="input" id="vSugar" placeholder="Sugar (mg/dL)" type="number" style="margin:0">
-</div>
-<button class="btn" onclick="addVital()">Log Vitals</button>
-<div id="vitalsList" style="margin-top:16px"></div>
-</div>
-
-<div class="card">
-<h3>📄 Doctor Visit Report</h3>
-<p style="color:var(--tm);margin-bottom:12px;font-size:.9rem">Print-optimized summary for your clinician visit.</p>
-<button class="btn" onclick="generateDoctorReport()">🖨️ Generate PDF Report</button>
-</div>
-</div>
-
-<!-- VITALS MODULE (separate tab for quick access) -->
-<div class="module" id="m-vitals">
-<div class="card">
-<h2>📊 Quick Vitals Log</h2>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px">
-<div class="fg"><label>Blood Pressure</label><input class="input" id="vBP2" placeholder="120/80" style="margin:0"></div>
-<div class="fg"><label>Heart Rate</label><input class="input" id="vHR2" placeholder="72 bpm" type="number" style="margin:0"></div>
-<div class="fg"><label>Weight</label><input class="input" id="vWt2" placeholder="68 kg" type="number" step="0.1" style="margin:0"></div>
-<div class="fg"><label>Temperature</label><input class="input" id="vTemp2" placeholder="36.7 °C" type="number" step="0.1" style="margin:0"></div>
-<div class="fg"><label>Blood Sugar</label><input class="input" id="vSugar2" placeholder="96 mg/dL" type="number" style="margin:0"></div>
-</div>
-<button class="btn" onclick="addVital2()">Log Vitals</button>
-<div id="vitalsList2" style="margin-top:16px"></div>
-</div>
-</div>
-
-<!-- 16-TOOL SUITE MODULE -->
-<div class="module" id="m-tools">
-<div class="card">
-<h2>🧰 Complete 16-Tool Clinical Suite</h2>
-<p style="color:var(--tm);margin-bottom:16px;font-size:.9rem">All specialized healthcare tools in one workbench.</p>
-<div class="grid">
-<button class="tool-btn" onclick="tool('bmi')"><div class="tool-icon">⚖️</div><div>1. BMI & BMR</div></button>
-<button class="tool-btn" onclick="tool('egfr')"><div class="tool-icon">🧪</div><div>2. Kidney eGFR</div></button>
-<button class="tool-btn" onclick="tool('interaction')"><div class="tool-icon">⚠️</div><div>3. Drug Interactions</div></button>
-<button class="tool-btn" onclick="tool('pill')"><div class="tool-icon">💊</div><div>4. Pill Identifier</div></button>
-<button class="tool-btn" onclick="tool('lab')"><div class="tool-icon">📊</div><div>5. Lab Range Guide</div></button>
-<button class="tool-btn" onclick="tool('fhir')"><div class="tool-icon">🔗</div><div>6. FHIR R4 Export</div></button>
-<button class="tool-btn" onclick="tool('wearables')"><div class="tool-icon">⌚</div><div>7. Wearables Sync</div></button>
-<button class="tool-btn" onclick="tool('clinics')"><div class="tool-icon">🏥</div><div>8. Clinic Directory</div></button>
-<button class="tool-btn" onclick="tool('summary')"><div class="tool-icon">📈</div><div>9. Weekly Summary</div></button>
-<button class="tool-btn" onclick="tool('hydration')"><div class="tool-icon">💧</div><div>10. Hydration Goal</div></button>
-<button class="tool-btn" onclick="tool('sleep')"><div class="tool-icon">😴</div><div>11. Sleep Debt</div></button>
-<button class="tool-btn" onclick="tool('immunization')"><div class="tool-icon">💉</div><div>12. Immunization Log</div></button>
-<button class="tool-btn" onclick="tool('aiconfig')"><div class="tool-icon">🤖</div><div>13. AI Prompt Config</div></button>
-<button class="tool-btn" onclick="tool('privacy')"><div class="tool-icon">🔒</div><div>14. Privacy Analytics</div></button>
-<button class="tool-btn" onclick="tool('flagged')"><div class="tool-icon">🚩</div><div>15. Flagged Review</div></button>
-<button class="tool-btn" onclick="tool('selftest')"><div class="tool-icon">🔧</div><div>16. System Self-Test</div></button>
-</div>
-<div id="toolOut" style="margin-top:16px;display:none"></div>
-</div>
-</div>
-
-<!-- HIPAA MODULE -->
-<div class="module" id="m-hipaa">
-<div class="card">
-<h2>🔒 HIPAA Security & Compliance Suite</h2>
-<p style="color:var(--tm);margin-bottom:16px;font-size:.9rem">Complete privacy, consent, and audit tools.</p>
-
-<details>
-<summary>🛡️ Safe-Harbor PHI Sanitizer (18 Identifiers)</summary>
-<div class="content">
-<textarea class="textarea" id="phiIn" placeholder="Paste text with sensitive info..."></textarea>
-<button class="btn btn-sm" onclick="sanitizePHI()">Redact & Tokenize</button>
-<textarea class="textarea" id="phiOut" readonly style="margin-top:8px"></textarea>
-<div id="phiStats" style="margin-top:8px;font-size:.85rem;color:var(--tm)"></div>
-</div>
-</details>
-
-<details>
-<summary>✍️ HIPAA Consent & E-Signature</summary>
-<div class="content">
-<canvas id="sigPad" style="width:100%;height:150px"></canvas>
-<div style="display:flex;gap:8px;margin-top:8px">
-<button class="btn btn-s btn-sm" onclick="clearSig()">Clear</button>
-<button class="btn btn-sm" onclick="signConsent()">Sign & Seal Consent</button>
-</div>
-<div id="sigStatus" style="margin-top:8px;font-size:.85rem"></div>
-</div>
-</details>
-
-<details>
-<summary>📋 Vendor BAA Compliance Matrix</summary>
-<div class="content">
-<table>
-<thead><tr><th>Vendor</th><th>BAA ID</th><th>Status</th></tr></thead>
-<tbody>
-<tr><td>AWS Cloud & RDS</td><td>BAA-AWS-2025-9921</td><td><span class="badge b-s">SIGNED</span></td></tr>
-<tr><td>Anthropic AI</td><td>BAA-ANTH-8820-C</td><td><span class="badge b-s">SIGNED</span></td></tr>
-<tr><td>Supabase Auth/DB</td><td>BAA-SUPA-1102-X</td><td><span class="badge b-s">SIGNED</span></td></tr>
-<tr><td>Twilio Health</td><td>BAA-TWIL-4491-M</td><td><span class="badge b-s">SIGNED</span></td></tr>
-</tbody>
-</table>
-</div>
-</details>
-
-<details>
-<summary>📥 DSAR Export & Cryptographic Erasure</summary>
-<div class="content">
-<p style="margin-bottom:10px">Export your complete patient data or execute secure deletion.</p>
-<button class="btn btn-s" onclick="exportDSAR()">📥 Export DSAR Archive (.json)</button>
-<button class="btn btn-danger" onclick="cryptoErasure()">🗑️ Cryptographic Erasure</button>
-</div>
-</details>
-
-<details>
-<summary>📜 Immutable Audit Log Stream</summary>
-<div class="content">
-<div style="margin-bottom:10px">
-<button class="btn btn-s btn-sm" onclick="exportAuditLogs()">Export Logs (JSON)</button>
-</div>
-<table>
-<thead><tr><th>Timestamp</th><th>Category</th><th>User</th><th>Action</th></tr></thead>
-<tbody id="auditLogTbl"></tbody>
-</table>
-</div>
-</details>
-</div>
-</div>
-
-<!-- PROFILE MODULE -->
-<div class="module" id="m-profile">
-<div class="card">
-<h2>👤 Patient Profile</h2>
-<div class="fg"><label>Full Name</label><input class="input" id="pName"></div>
-<div class="fg"><label>Date of Birth</label><input class="input" id="pDob" type="date"></div>
-<div class="fg"><label>Blood Group</label>
-<select class="select" id="pBlood">
-<option>O+</option><option>O-</option><option>A+</option><option>A-</option>
-<option>B+</option><option>B-</option><option>AB+</option><option>AB-</option>
-</select>
-</div>
-<div class="fg"><label>Age</label><input class="input" id="pAge" type="number"></div>
-<div class="fg"><label>Known Conditions</label><textarea class="textarea" id="pCond"></textarea></div>
-<div class="fg"><label>Allergies</label><textarea class="textarea" id="pAllerg"></textarea></div>
-<div class="fg"><label>Current Medications</label><textarea class="textarea" id="pMeds"></textarea></div>
-<div class="fg"><label>Emergency Contact</label><input class="input" id="pEmergency"></div>
-<div class="fg">
-<label><input type="checkbox" id="pPersonalize"> Personalize AI chat with my allergies & meds</label>
-</div>
-<button class="btn" onclick="saveProfile()">Save Profile</button>
-</div>
-
-<div class="card">
-<h3>👨‍👩‍👧 Family Profiles & Care Circle</h3>
-<div id="familyList"></div>
-<button class="btn btn-s btn-sm" onclick="addFamilyMember()" style="margin-top:8px">+ Add Family Member</button>
-</div>
-
-<div class="card">
-<h3>⚙️ Preferences</h3>
-<div class="fg"><label>Theme</label>
-<div style="display:flex;gap:8px">
-<button class="btn btn-s btn-sm" onclick="setTheme('light')">☀️ Light</button>
-<button class="btn btn-s btn-sm" onclick="setTheme('dark')">🌙 Dark</button>
-</div>
-</div>
-<div class="fg"><label>Accessibility</label>
-<div style="display:flex;gap:8px;flex-wrap:wrap">
-<button class="btn btn-s btn-sm" onclick="setA11y('large')">🔠 Large Text</button>
-<button class="btn btn-s btn-sm" onclick="setA11y('high-contrast')">🎨 High Contrast</button>
-<button class="btn btn-s btn-sm" onclick="setA11y('')">Normal</button>
-</div>
-</div>
-<div class="fg"><label>Language</label>
-<select class="select" id="langSelect" onchange="setLang(this.value)">
-<option value="en">English</option>
-<option value="ml">മലയാളം (Malayalam)</option>
-</select>
-</div>
-</div>
-
-<div class="card">
-<h3>⚖️ Legal & Privacy</h3>
-<details style="margin-bottom:10px">
-<summary>📜 Medical Disclaimer</summary>
-<div class="content">This application is for wellness tracking only. NOT a substitute for professional medical advice. Always consult your physician. For emergencies, call 112/911/999.</div>
-</details>
-<details style="margin-bottom:10px">
-<summary>🛡️ Privacy Policy</summary>
-<div class="content">Your data is encrypted and stored securely. We do NOT sell or share your health data. You can export or delete your data anytime via the HIPAA suite.</div>
-</details>
-<details>
-<summary>📝 Terms of Service</summary>
-<div class="content">By using this app, you agree it's for wellness tracking only. We are not liable for medical decisions based on app data. Must be 13+ to use.</div>
-</details>
-</div>
-</div>
-
-<!-- CONSULTATIONS MODULE -->
-<div class="module" id="m-consultations">
-<div class="card">
-<h2>📞 Book Consultation</h2>
-<div class="fg"><label>Select Doctor</label><select class="select" id="cDoctor"></select></div>
-<div class="fg"><label>Date & Time</label><input class="input" id="cTime" type="datetime-local"></div>
-<div class="fg"><label>Visit Type</label>
-<select class="select" id="cType">
-<option value="video">📹 Video Call</option>
-<option value="in-person">🏥 In-Person</option>
-<option value="phone">📞 Phone</option>
-</select>
-</div>
-<div class="fg"><label>Reason for Visit</label><textarea class="textarea" id="cReason"></textarea></div>
-<button class="btn" onclick="bookConsultation()">Book Appointment</button>
-<h3 style="margin-top:20px">Your Appointments</h3>
-<div id="consultationList"></div>
-</div>
-</div>
-
-<!-- REMINDERS MODULE -->
-<div class="module" id="m-reminders">
-<div class="card">
-<h2>📅 Email Reminders</h2>
-<div class="fg"><label>Title</label><input class="input" id="rTitle" placeholder="e.g., Take morning medication"></div>
-<div class="fg"><label>Type</label>
-<select class="select" id="rType">
-<option value="medication">💊 Medication</option>
-<option value="checkin">📋 Check-in</option>
-<option value="vitals">📊 Vitals</option>
-<option value="exercise">🏋️ Exercise</option>
-</select>
-</div>
-<div class="fg"><label>Recurrence</label>
-<select class="select" id="rRecur">
-<option value="once">One-time</option>
-<option value="daily">Daily</option>
-<option value="weekly">Weekly</option>
-<option value="custom">Custom days</option>
-</select>
-</div>
-<div class="fg"><label>Date & Time</label><input class="input" id="rTime" type="datetime-local"></div>
-<button class="btn" onclick="addReminder()">Add Reminder</button>
-<div id="reminderList" style="margin-top:16px"></div>
-</div>
-</div>
-
-<!-- CLINICIAN DASHBOARD (Doctor/Admin) -->
-<div class="module" id="m-dashboard">
-<div class="card">
-<h2>👨‍⚕️ Clinician Dashboard</h2>
-<div class="stats">
-<div class="stat"><div class="stat-value" id="cd-patients">0</div><div class="stat-label">Total Patients</div></div>
-<div class="stat"><div class="stat-value" id="cd-flags">0</div><div class="stat-label">High-Risk Flags</div></div>
-<div class="stat"><div class="stat-value" id="cd-adherence">0%</div><div class="stat-label">Avg Adherence</div></div>
-</div>
-<h3>My Patients</h3>
-<div id="patientList"></div>
-</div>
-<div class="card">
-<h2>🚩 Alert Queue</h2>
-<div id="alertList"></div>
-</div>
-<div class="card">
-<h2>📅 My Appointments</h2>
-<div id="doctorConsultList"></div>
-</div>
-</div>
-
-<!-- PATIENT DETAIL (Doctor view) -->
-<div class="module" id="m-patient-detail">
-<div class="card">
-<h2 id="patientDetailTitle">Patient Details</h2>
-<div id="patientDetailContent"></div>
-</div>
-</div>
-
-<!-- APPLICATIONS (Admin) -->
-<div class="module" id="m-applications">
-<div class="card">
-<h2>📝 Doctor Applications</h2>
-<div id="applicationList"></div>
-</div>
-</div>
-
-<!-- PUBLIC APPLY -->
-<div class="module" id="m-apply">
-<div class="card">
-<h2>🩺 Apply as Doctor</h2>
-<div class="fg"><label>Full Name</label><input class="input" id="aName"></div>
-<div class="fg"><label>Email</label><input class="input" id="aEmail" type="email"></div>
-<div class="fg"><label>Phone</label><input class="input" id="aPhone"></div>
-<div class="fg"><label>Medical License #</label><input class="input" id="aLicense"></div>
-<div class="fg"><label>Specialization</label><input class="input" id="aSpec"></div>
-<div class="fg"><label>Years of Experience</label><input class="input" id="aExp" type="number"></div>
-<div class="fg"><label>Education</label><textarea class="textarea" id="aEdu"></textarea></div>
-<div class="fg"><label>Bio</label><textarea class="textarea" id="aBio"></textarea></div>
-<button class="btn" onclick="submitApplication()">Submit Application</button>
-</div>
-</div>
-
-</div>
+    <div class="module" id="m-dashboard">
+      <div class="card"><h2>👨‍⚕️ Clinician Dashboard</h2><div id="patientList"></div></div>
+    </div>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
-<!-- PART 1 END - Continue to Part 2 for JavaScript --<script>
-// ===== GLOBAL STATE =====
+<script>
 let token = localStorage.getItem('token');
 let user = JSON.parse(localStorage.getItem('user') || 'null');
 let curSpec = 'general';
-let curWizard = null;
-let wizardStep = 0;
-let wizardData = {};
-let speechEnabled = false;
-let auditLogs = JSON.parse(localStorage.getItem('auditLogs') || '[]');
-let familyProfiles = JSON.parse(localStorage.getItem('familyProfiles') || '[]');
-let activeFamilyId = null;
 
-// ===== 5-FLOW WIZARD DEFINITIONS =====
-const WIZARDS = {
-  symptom: {
-    title: '🤒 Symptom Flow',
-    steps: [
-      { title: 'Location & Onset', fields: [
-        { id: 'location', label: 'Where is the symptom located?', type: 'text', placeholder: 'e.g., Head, chest, left arm...' },
-        { id: 'onset', label: 'When did it start?', type: 'date' },
-        { id: 'character', label: 'How would you describe it?', type: 'select', options: ['Sharp', 'Dull', 'Throbbing', 'Burning', 'Aching', 'Stabbing'] }
-      ]},
-      { title: 'Factors & Associations', fields: [
-        { id: 'aggravating', label: 'What makes it worse?', type: 'text', placeholder: 'e.g., Movement, stress, eating...' },
-        { id: 'relieving', label: 'What makes it better?', type: 'text', placeholder: 'e.g., Rest, medication, ice...' },
-        { id: 'associated', label: 'Any other symptoms?', type: 'text', placeholder: 'e.g., Nausea, dizziness, fever...' }
-      ]},
-      { title: 'Severity & Summary', fields: [
-        { id: 'severity', label: 'Severity (1-10)', type: 'range', min: 1, max: 10 },
-        { id: 'notes', label: 'Additional notes', type: 'textarea', placeholder: 'Anything else to share...' }
-      ]}
-    ]
-  },
-  skin: {
-    title: '🔍 Skin Check',
-    steps: [
-      { title: 'Location & Duration', fields: [
-        { id: 'region', label: 'Affected body region', type: 'text', placeholder: 'e.g., Left forearm, face, scalp...' },
-        { id: 'duration', label: 'How long has it been there?', type: 'select', options: ['Less than 24 hours', '2-4 days', 'About a week', 'Recurring / Weeks'] },
-        { id: 'sunExposure', label: 'Recent sun exposure?', type: 'select', options: ['None', 'Minimal', 'Moderate', 'Significant'] }
-      ]},
-      { title: 'Appearance & Evolution', fields: [
-        { id: 'texture', label: 'Texture/evolution', type: 'select', options: ['Itching', 'Bleeding', 'Spreading', 'Crusting', 'Scaling', 'No change'] },
-        { id: 'color', label: 'Color description', type: 'text', placeholder: 'e.g., Red, pink, brown, white...' },
-        { id: 'size', label: 'Approximate size', type: 'text', placeholder: 'e.g., 2cm, coin-sized, palm-sized...' }
-      ]},
-      { title: 'Photo & Summary', fields: [
-        { id: 'photo', label: 'Upload photo (optional)', type: 'file', accept: 'image/*' },
-        { id: 'notes', label: 'Additional notes', type: 'textarea', placeholder: 'Any other observations...' }
-      ]}
-    ]
-  },
-  fitness: {
-    title: '🏋️ Fitness & Soreness',
-    steps: [
-      { title: 'Workout Details', fields: [
-        { id: 'workoutType', label: 'Workout type', type: 'text', placeholder: 'e.g., Running, weightlifting, yoga...' },
-        { id: 'duration', label: 'Duration (minutes)', type: 'number', placeholder: '45' },
-        { id: 'intensity', label: 'Intensity (RPE 1-10)', type: 'range', min: 1, max: 10 }
-      ]},
-      { title: 'Soreness & Recovery', fields: [
-        { id: 'muscleGroups', label: 'Muscle groups worked', type: 'text', placeholder: 'e.g., Legs, chest, back...' },
-        { id: 'soreness', label: 'Current soreness level (1-10)', type: 'range', min: 1, max: 10 },
-        { id: 'injury', label: 'Any injury flags?', type: 'select', options: ['None', 'Mild discomfort', 'Moderate pain', 'Sharp pain'] }
-      ]},
-      { title: 'Recovery & Summary', fields: [
-        { id: 'sleepQuality', label: 'Recovery sleep quality', type: 'select', options: ['Excellent', 'Good', 'Fair', 'Poor'] },
-        { id: 'notes', label: 'Additional notes', type: 'textarea', placeholder: 'How do you feel overall?' }
-      ]}
-    ]
-  },
-  journal: {
-    title: '📓 Health Journal',
-    steps: [
-      { title: 'Narrative & Mood', fields: [
-        { id: 'narrative', label: 'How was your day?', type: 'textarea', placeholder: 'Write freely about your health, activities, feelings...' },
-        { id: 'mood', label: 'Mood tags', type: 'select', options: ['Happy', 'Calm', 'Anxious', 'Stressed', 'Sad', 'Energetic', 'Tired'] },
-        { id: 'energy', label: 'Energy level (1-5)', type: 'range', min: 1, max: 5 }
-      ]},
-      { title: 'Triggers & Context', fields: [
-        { id: 'triggers', label: 'Trigger tags', type: 'select', options: ['Diet', 'Stress', 'Weather', 'Sleep', 'Exercise', 'Social', 'Work', 'None'] },
-        { id: 'meals', label: 'Meals summary', type: 'text', placeholder: 'e.g., Balanced, skipped breakfast, ate late...' },
-        { id: 'water', label: 'Water intake (glasses)', type: 'number', placeholder: '8' }
-      ]},
-      { title: 'Photo & Summary', fields: [
-        { id: 'photo', label: 'Attach photo (optional)', type: 'file', accept: 'image/*' },
-        { id: 'gratitude', label: 'One thing you are grateful for', type: 'text', placeholder: 'e.g., Good sleep, supportive friend...' }
-      ]}
-    ]
-  },
-  wellness: {
-    title: '🧠 Mental Wellness Check-in',
-    steps: [
-      { title: 'Screening (PHQ-2/GAD-2 Inspired)', fields: [
-        { id: 'littleInterest', label: 'Little interest or pleasure in doing things?', type: 'select', options: ['Not at all', 'Several days', 'More than half the days', 'Nearly every day'] },
-        { id: 'feelingDown', label: 'Feeling down, depressed, or hopeless?', type: 'select', options: ['Not at all', 'Several days', 'More than half the days', 'Nearly every day'] },
-        { id: 'nervous', label: 'Feeling nervous, anxious, or on edge?', type: 'select', options: ['Not at all', 'Several days', 'More than half the days', 'Nearly every day'] }
-      ]},
-      { title: 'Stress & Sleep', fields: [
-        { id: 'stressLevel', label: 'Stress level (1-10)', type: 'range', min: 1, max: 10 },
-        { id: 'sleepDisturbance', label: 'Sleep disturbance?', type: 'select', options: ['None', 'Trouble falling asleep', 'Waking up often', 'Sleeping too much'] },
-        { id: 'hoursSlept', label: 'Hours slept last night', type: 'number', placeholder: '7.5' }
-      ]},
-      { title: 'Coping & Summary', fields: [
-        { id: 'coping', label: 'Coping mechanisms used', type: 'select', options: ['Exercise', 'Meditation', 'Talking to someone', 'Journaling', 'Hobbies', 'None', 'Struggling to cope'] },
-        { id: 'support', label: 'Do you have support today?', type: 'select', options: ['Yes, strong support', 'Some support', 'Limited support', 'No support'] },
-        { id: 'notes', label: 'Anything else on your mind?', type: 'textarea', placeholder: 'Share whatever feels important...' }
-      ]}
-    ]
-  }
-};
-
-// ===== SMART LOCAL AI RESPONSES =====
-const AI_RESPONSES = {
-  general: [
-    { keywords: ['headache', 'head', 'pain', 'migraine'], reply: "I'm sorry to hear you're experiencing a headache. Make sure you're staying hydrated and resting in a quiet, dark room. If it's severe, persistent, or accompanied by vision changes, please consult a doctor." },
-    { keywords: ['fever', 'hot', 'temperature', 'chills'], reply: "A fever is your body's way of fighting off an infection. Rest, drink plenty of fluids, and consider over-the-counter fever reducers. If it exceeds 103°F (39.4°C) or lasts more than 3 days, seek medical attention." },
-    { keywords: ['tired', 'fatigue', 'sleep', 'exhausted'], reply: "Fatigue can be caused by many things, including stress, poor sleep, or diet. Aim for 7-9 hours of quality sleep and stay hydrated. If it persists, it's worth discussing with a healthcare provider." },
-    { keywords: ['cold', 'cough', 'sneeze', 'flu'], reply: "For cold symptoms, rest and stay hydrated. Over-the-counter medications can help with congestion and cough. If symptoms worsen or last more than 10 days, see a doctor." },
-    { keywords: ['chest', 'breathing', 'shortness'], reply: "⚠️ Chest pain or breathing difficulties can be serious. If severe, call emergency services immediately. Otherwise, rest and monitor. If it persists, seek medical evaluation promptly." }
-  ],
-  derm: [
-    { keywords: ['rash', 'itch', 'red', 'bump', 'skin'], reply: "Skin rashes can be triggered by allergies, irritants, or infections. Avoid scratching, keep the area clean and dry, and consider a cool compress. If it spreads, blisters, or is very painful, see a dermatologist." },
-    { keywords: ['acne', 'pimple', 'breakout'], reply: "For breakouts, gently wash your face twice a day with a mild cleanser. Avoid picking or popping, as this can cause scarring. Over-the-counter benzoyl peroxide or salicylic acid can help." },
-    { keywords: ['sun', 'burn', 'uv'], reply: "For sunburn, apply cool compresses and aloe vera gel. Stay hydrated and avoid further sun exposure. If blistering occurs or you feel unwell, seek medical attention." }
-  ],
-  therapist: [
-    { keywords: ['stress', 'anxious', 'worried', 'overwhelmed'], reply: "It's completely normal to feel stressed or anxious sometimes. Try taking a few deep, slow breaths. Grounding techniques, like naming 5 things you can see, can also help bring you back to the present moment." },
-    { keywords: ['sad', 'depressed', 'down', 'lonely'], reply: "I'm sorry you're feeling this way. Please know that you are not alone. Talking to a trusted friend, family member, or a mental health professional can make a big difference. Your well-being matters." },
-    { keywords: ['sleep', 'insomnia', 'can\'t sleep'], reply: "Sleep difficulties are common but important to address. Try maintaining a consistent sleep schedule, limiting screens before bed, and creating a calming bedtime routine. If it persists, consider speaking with a healthcare provider." }
-  ],
-  fitness: [
-    { keywords: ['weight', 'lose', 'diet', 'nutrition'], reply: "Healthy weight management is about sustainable habits. Focus on whole foods, lean proteins, and plenty of vegetables, paired with regular movement you enjoy. Crash diets are rarely effective long-term." },
-    { keywords: ['workout', 'exercise', 'gym', 'sore'], reply: "Great job staying active! Remember to warm up before exercising and cool down afterward. Consistency is more important than intensity, especially when you're just starting out." },
-    { keywords: ['stretch', 'flexibility', 'mobility'], reply: "Flexibility work is essential for injury prevention. Try incorporating 10-15 minutes of stretching after your workouts, focusing on major muscle groups. Hold each stretch for 20-30 seconds." }
-  ]
-};
-
-// ===== UTILITY FUNCTIONS =====
 function toast(m) {
   const t = document.getElementById('toast');
   t.textContent = m;
@@ -754,53 +197,11 @@ function toast(m) {
 
 async function api(url, opts = {}) {
   try {
-    const res = await fetch(url, {
-      ...opts,
-      headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json', ...(opts.headers || {}) }
-    });
+    const res = await fetch(url, { ...opts, headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json', ...(opts.headers || {}) } });
     return await res.json();
-  } catch (e) {
-    console.error('API error:', e);
-    return { error: e.message };
-  }
+  } catch (e) { return { error: e.message }; }
 }
 
-function addAuditLog(category, action) {
-  const log = {
-    timestamp: new Date().toISOString(),
-    category,
-    user: user?.email || 'anonymous',
-    action,
-    hash: btoa(category + action + Date.now()).substring(0, 16)
-  };
-  auditLogs.unshift(log);
-  localStorage.setItem('auditLogs', JSON.stringify(auditLogs.slice(0, 100)));
-}
-
-function previewPhoto(input, previewId) {
-  const file = input.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = e => {
-    const img = document.getElementById(previewId);
-    img.src = e.target.result;
-    img.style.display = 'block';
-  };
-  reader.readAsDataURL(file);
-}
-
-// ===== EMERGENCY DETECTION =====
-function detectEmergency(text) {
-  const emergencyPhrases = /chest pain|trouble breathing|severe bleeding|suicide|kill myself|end my life|can't breathe|heart attack|stroke/i;
-  return emergencyPhrases.test(text);
-}
-
-function showEmergency() {
-  document.getElementById('emergBanner').classList.add('active');
-  addAuditLog('EMERGENCY', 'Emergency phrase detected in chat');
-}
-
-// ===== LOGIN/REGISTER =====
 function showTab(tab) {
   document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
   document.getElementById('registerForm').style.display = tab === 'register' ? 'block' : 'none';
@@ -810,96 +211,45 @@ function showTab(tab) {
 async function login() {
   const email = document.getElementById('loginEmail').value;
   const password = document.getElementById('loginPass').value;
-  if (!email || !password) return toast('Please fill all fields');
-  const data = await fetch('/api/auth/login', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password })
-  }).then(r => r.json());
+  if (!email || !password) return toast('Fill all fields');
+  const data = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) }).then(r => r.json());
   if (data.token) {
-    token = data.token;
-    user = data.user;
-    localStorage.setItem('token', token);
-    localStorage.setItem('user', JSON.stringify(user));
-    addAuditLog('AUTH', 'User logged in');
+    token = data.token; user = data.user;
+    localStorage.setItem('token', token); localStorage.setItem('user', JSON.stringify(user));
     showApp();
-  } else {
-    toast('❌ ' + (data.error || 'Login failed'));
-  }
+  } else { toast('❌ ' + (data.error || 'Login failed')); }
 }
 
 async function register() {
   const name = document.getElementById('regName').value;
   const email = document.getElementById('regEmail').value;
   const password = document.getElementById('regPass').value;
-  if (!name || !email || !password) return toast('Please fill all fields');
-  const data = await fetch('/api/auth/register', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name, email, password })
-  }).then(r => r.json());
+  if (!name || !email || !password) return toast('Fill all fields');
+  const data = await fetch('/api/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, email, password }) }).then(r => r.json());
   if (data.token) {
-    token = data.token;
-    user = data.user;
-    localStorage.setItem('token', token);
-    localStorage.setItem('user', JSON.stringify(user));
-    addAuditLog('AUTH', 'New user registered');
+    token = data.token; user = data.user;
+    localStorage.setItem('token', token); localStorage.setItem('user', JSON.stringify(user));
     showApp();
-  } else {
-    toast('❌ ' + (data.error || 'Registration failed'));
-  }
+  } else { toast('❌ ' + (data.error || 'Failed')); }
 }
 
-function logout() {
-  addAuditLog('AUTH', 'User logged out');
-  localStorage.removeItem('token');
-  localStorage.removeItem('user');
-  location.reload();
-}
+function logout() { localStorage.removeItem('token'); localStorage.removeItem('user'); location.reload(); }
 
 function showApp() {
   document.getElementById('loginScreen').style.display = 'none';
   document.getElementById('appScreen').style.display = 'block';
   document.getElementById('userName').textContent = user.name;
   document.getElementById('userRole').textContent = user.role;
-  document.getElementById('uAvatar').textContent = user.name.charAt(0).toUpperCase();
   document.getElementById('homeName').textContent = user.name.split(' ')[0];
   
   const nav = document.getElementById('navMenu');
-  
   if (user.role === 'patient') {
-    nav.innerHTML = `
-      <div class="nav-item active" onclick="nav('home',this)">🏠 Home</div>
-      <div class="nav-item" onclick="nav('checkin',this)">📋 Check-in</div>
-      <div class="nav-item" onclick="nav('chat',this)">💬 Specialists</div>
-      <div class="nav-item" onclick="nav('meds',this)">💊 Meds & Vitals</div>
-      <div class="nav-item" onclick="nav('vitals',this)">📊 Quick Vitals</div>
-      <div class="nav-item" onclick="nav('tools',this)">🧰 16 Tools</div>
-      <div class="nav-item" onclick="nav('hipaa',this)">🔒 HIPAA</div>
-      <div class="nav-item" onclick="nav('consultations',this)">📞 Consultations</div>
-      <div class="nav-item" onclick="nav('reminders',this)">📅 Reminders</div>
-      <div class="nav-item" onclick="nav('profile',this)">👤 Profile</div>
-    `;
-    loadAllData();
-  } else if (user.role === 'doctor') {
-    nav.innerHTML = `
-      <div class="nav-item active" onclick="nav('dashboard',this)">👨‍⚕️ Dashboard</div>
-      <div class="nav-item" onclick="nav('chat',this)">💬 AI Chat</div>
-      <div class="nav-item" onclick="nav('profile',this)">👤 Profile</div>
-    `;
-    loadClinicianData();
-  } else if (user.role === 'admin') {
-    nav.innerHTML = `
-      <div class="nav-item active" onclick="nav('applications',this)">📝 Applications</div>
-      <div class="nav-item" onclick="nav('dashboard',this)">👨‍⚕️ Patients</div>
-      <div class="nav-item" onclick="nav('chat',this)">💬 AI Chat</div>
-    `;
-    loadClinicianData();
-    loadApplications();
+    nav.innerHTML = '<div class="nav-item active" onclick="nav(\'home\',this)">🏠 Home</div><div class="nav-item" onclick="nav(\'checkin\',this)">📋 Check-in</div><div class="nav-item" onclick="nav(\'chat\',this)">💬 Chat</div><div class="nav-item" onclick="nav(\'meds\',this)">💊 Meds</div><div class="nav-item" onclick="nav(\'tools\',this)">🧰 Tools</div><div class="nav-item" onclick="nav(\'hipaa\',this)">🔒 HIPAA</div><div class="nav-item" onclick="nav(\'profile\',this)">👤 Profile</div>';
+    loadCheckins(); loadMeds(); loadVitals(); loadProfile();
+  } else {
+    nav.innerHTML = '<div class="nav-item active" onclick="nav(\'dashboard\',this)">👨‍⚕️ Dashboard</div><div class="nav-item" onclick="nav(\'chat\',this)">💬 Chat</div>';
+    loadPatients();
   }
-  
-  updateStats();
-  loadDailyTip();
 }
 
 function nav(id, el) {
@@ -910,894 +260,125 @@ function nav(id, el) {
   if (el) el.classList.add('active');
 }
 
-// ===== QUICK TRIAGE =====
 async function submitTriage() {
   const symptom = document.getElementById('triageSymptom').value;
-  const duration = document.getElementById('triageDuration').value;
   const severity = parseInt(document.getElementById('triageSeverity').value);
   const notes = document.getElementById('triageNotes').value;
-  
-  if (!symptom) return toast('Please enter a symptom');
-  
-  const answers = { symptom, duration, severity, notes };
-  const photo = document.getElementById('triagePreview').src;
-  if (photo && photo !== window.location.href) answers.photo = photo;
-  
-  await api('/api/checkins', { method: 'POST', body: JSON.stringify({ flow_type: 'triage', answers }) });
-  
-  if (severity >= 8) {
-    showEmergency();
-    toast('⚠️ High severity detected. Flagged for clinician review.');
-    addAuditLog('FLAG', 'High severity triage (≥8) auto-flagged');
-  } else {
-    toast('✅ Triage saved');
-  }
-  
-  addAuditLog('TRIAGE', 'Quick triage submitted');
-  
-  // Clear form
-  document.getElementById('triageSymptom').value = '';
-  document.getElementById('triageNotes').value = '';
-  document.getElementById('triageSeverity').value = 5;
-  document.getElementById('triageSevDisplay').textContent = '5';
-  document.getElementById('triagePreview').style.display = 'none';
-  
+  if (!symptom) return toast('Enter a symptom');
+  await api('/api/checkins', { method: 'POST', body: JSON.stringify({ flow_type: 'triage', answers: { symptom, severity, notes } }) });
+  if (severity >= 8) { document.getElementById('emergBanner').classList.add('active'); toast('⚠️ High severity flagged!'); }
+  else { toast('✅ Saved'); }
+  document.getElementById('triageSymptom').value = ''; document.getElementById('triageNotes').value = '';
   loadCheckins();
-  updateStats();
-}
-
-// ===== 5-FLOW WIZARD =====
-function startWizard(type) {
-  curWizard = WIZARDS[type];
-  wizardStep = 0;
-  wizardData = { flowType: type };
-  
-  document.getElementById('wizardCard').style.display = 'block';
-  document.getElementById('wizardTitle').textContent = curWizard.title;
-  
-  renderWizardStep();
-}
-
-function renderWizardStep() {
-  const step = curWizard.steps[wizardStep];
-  const totalSteps = curWizard.steps.length;
-  
-  // Progress dots
-  let progressHtml = '';
-  for (let i = 0; i < totalSteps; i++) {
-    const cls = i < wizardStep ? 'done' : i === wizardStep ? 'active' : '';
-    progressHtml += `<div class="wizard-dot ${cls}"></div>`;
-  }
-  document.getElementById('wizardProgress').innerHTML = progressHtml;
-  
-  // Fields
-  let fieldsHtml = `<h4 style="margin-bottom:12px">Step ${wizardStep + 1}/${totalSteps}: ${step.title}</h4>`;
-  step.fields.forEach(f => {
-    fieldsHtml += `<div class="fg"><label>${f.label}</label>`;
-    if (f.type === 'text' || f.type === 'number') {
-      fieldsHtml += `<input class="input" id="wiz_${f.id}" type="${f.type}" placeholder="${f.placeholder || ''}" value="${wizardData[f.id] || ''}">`;
-    } else if (f.type === 'textarea') {
-      fieldsHtml += `<textarea class="textarea" id="wiz_${f.id}" placeholder="${f.placeholder || ''}">${wizardData[f.id] || ''}</textarea>`;
-    } else if (f.type === 'select') {
-      fieldsHtml += `<select class="select" id="wiz_${f.id}">${f.options.map(o => `<option value="${o}" ${wizardData[f.id] === o ? 'selected' : ''}>${o}</option>`).join('')}</select>`;
-    } else if (f.type === 'range') {
-      fieldsHtml += `<input type="range" class="severity-slider" id="wiz_${f.id}" min="${f.min}" max="${f.max}" value="${wizardData[f.id] || 5}" oninput="document.getElementById('wiz_${f.id}_display').textContent=this.value"><div class="severity-display" id="wiz_${f.id}_display">${wizardData[f.id] || 5}</div>`;
-    } else if (f.type === 'date') {
-      fieldsHtml += `<input class="input" id="wiz_${f.id}" type="date" value="${wizardData[f.id] || ''}">`;
-    } else if (f.type === 'file') {
-      fieldsHtml += `<input type="file" id="wiz_${f.id}" accept="${f.accept}" onchange="previewPhoto(this,'wiz_${f.id}_preview')"><img id="wiz_${f.id}_preview" class="photo-preview" style="display:none">`;
-    }
-    fieldsHtml += `</div>`;
-  });
-  
-  document.getElementById('wizardSteps').innerHTML = fieldsHtml;
-  
-  // Button visibility
-  document.getElementById('wizardPrev').style.display = wizardStep > 0 ? 'inline-flex' : 'none';
-  document.getElementById('wizardNext').style.display = wizardStep < totalSteps - 1 ? 'inline-flex' : 'none';
-  document.getElementById('wizardSubmit').style.display = wizardStep === totalSteps - 1 ? 'inline-flex' : 'none';
-}
-
-function wizardNav(dir) {
-  // Save current step data
-  const step = curWizard.steps[wizardStep];
-  step.fields.forEach(f => {
-    const el = document.getElementById('wiz_' + f.id);
-    if (el) wizardData[f.id] = el.value;
-  });
-  
-  wizardStep += dir;
-  renderWizardStep();
-}
-
-async function submitWizard() {
-  // Save final step data
-  const step = curWizard.steps[wizardStep];
-  step.fields.forEach(f => {
-    const el = document.getElementById('wiz_' + f.id);
-    if (el) wizardData[f.id] = el.value;
-  });
-  
-  const photoEl = document.getElementById('wiz_photo_preview');
-  if (photoEl && photoEl.src && photoEl.src !== window.location.href) {
-    wizardData.photo = photoEl.src;
-  }
-  
-  await api('/api/checkins', { method: 'POST', body: JSON.stringify({ flow_type: wizardData.flowType, answers: wizardData }) });
-  
-  toast('✅ Check-in saved');
-  addAuditLog('CHECKIN', `${wizardData.flowType} wizard completed`);
-  
-  closeWizard();
-  loadCheckins();
-  updateStats();
-}
-
-function closeWizard() {
-  document.getElementById('wizardCard').style.display = 'none';
-  curWizard = null;
-  wizardStep = 0;
-  wizardData = {};
 }
 
 async function loadCheckins() {
   const data = await api('/api/checkins');
-  const list = document.getElementById('checkinList');
-  if (!data || data.error || data.length === 0) {
-    list.innerHTML = '<p class="empty">No check-ins yet</p>';
-    return;
-  }
-  list.innerHTML = data.slice(0, 10).map(c => `
-    <div class="list-item">
-      <strong>${c.flow_type}</strong>
-      <div class="meta">${new Date(c.created_at).toLocaleString()}</div>
-      ${c.answers ? `<div style="margin-top:8px;font-size:.9rem">${Object.entries(c.answers).filter(([k,v]) => k !== 'photo').slice(0, 3).map(([k,v]) => `<div><strong>${k}:</strong> ${v}</div>`).join('')}</div>` : ''}
-    </div>
-  `).join('');
+  document.getElementById('checkinList').innerHTML = data.length ? data.map(c => `<div class="list-item"><strong>${c.flow_type}</strong><div class="meta">${new Date(c.created_at).toLocaleString()}</div></div>`).join('') : '<p class="empty">None</p>';
 }
 
-// ===== AI CHAT =====
 function pickSpec(id, el) {
   curSpec = id;
   document.querySelectorAll('#m-chat .spec-card').forEach(c => c.classList.remove('active'));
   if (el) el.classList.add('active');
-  const names = { general: 'Dr. Amara Reyes', derm: 'Dr. Lina Osei', therapist: 'Dr. Maya Chen', fitness: 'Coach Theo Brandt' };
-  document.getElementById('chatMsgs').innerHTML = `<div class="msg ai">🤖 Hello! I'm ${names[id]}. How can I help you today?</div>`;
-}
-
-function getSmartAIResponse(specialist, userMessage) {
-  const text = userMessage.toLowerCase();
-  const category = AI_RESPONSES[specialist] || AI_RESPONSES.general;
-  
-  for (const item of category) {
-    if (item.keywords.some(k => text.includes(k))) {
-      return item.reply;
-    }
-  }
-  
-  const defaults = {
-    general: "Thank you for sharing. For any persistent or severe symptoms, it's always best to consult with a healthcare professional for a proper evaluation.",
-    derm: "Skin health is complex. For an accurate diagnosis and treatment plan, I highly recommend consulting a licensed dermatologist.",
-    therapist: "Thank you for sharing that. Remember, seeking support from a mental health professional is a sign of strength, not weakness.",
-    fitness: "Keep up the great work! Listen to your body, stay hydrated, and adjust your routine as needed to prevent injury."
-  };
-  
-  return defaults[specialist] || defaults.general;
+  document.getElementById('chatMsgs').innerHTML = `<div class="msg ai">🤖 Hello! I'm your AI ${id} specialist.</div>`;
 }
 
 async function sendChat() {
   const inp = document.getElementById('chatIn');
   const content = inp.value.trim();
   if (!content) return;
-  
-  // Emergency detection
-  if (detectEmergency(content)) {
-    showEmergency();
-    document.getElementById('chatMsgs').innerHTML += `<div class="msg user">${content}</div>`;
-    document.getElementById('chatMsgs').innerHTML += `<div class="msg paused">⚠️ Danger phrase detected. Chat paused — call emergency services (112 / 108 / 911).</div>`;
-    inp.value = '';
-    inp.disabled = true;
-    setTimeout(() => {
-      if (confirm('I understand emergency services are separate. Resume chat?')) {
-        inp.disabled = false;
-        document.getElementById('emergBanner').classList.remove('active');
-      }
-    }, 100);
-    return;
+  if (/chest pain|suicide|kill myself|end my life/i.test(content)) {
+    document.getElementById('chatMsgs').innerHTML += `<div class="msg user">${content}</div><div class="msg paused">⚠️ Danger detected. Call 112/911 immediately.</div>`;
+    document.getElementById('emergBanner').classList.add('active');
+    inp.value = ''; return;
   }
-  
   document.getElementById('chatMsgs').innerHTML += `<div class="msg user">${content}</div>`;
   inp.value = '';
+  const data = await api('/api/chat', { method: 'POST', body: JSON.stringify({ specialist_id: curSpec, content }) });
+  document.getElementById('chatMsgs').innerHTML += `<div class="msg ai">${data.reply || 'I am here to help.'}</div>`;
   document.getElementById('chatMsgs').scrollTop = document.getElementById('chatMsgs').scrollHeight;
-  
-  // Get AI response
-  const reply = getSmartAIResponse(curSpec, content);
-  
-  setTimeout(() => {
-    document.getElementById('chatMsgs').innerHTML += `<div class="msg ai">${reply}</div>`;
-    document.getElementById('chatMsgs').scrollTop = document.getElementById('chatMsgs').scrollHeight;
-    
-    // Text-to-speech
-    if (speechEnabled && 'speechSynthesis' in window) {
-      const utterance = new SpeechSynthesisUtterance(reply);
-      speechSynthesis.speak(utterance);
-    }
-  }, 500);
-  
-  addAuditLog('CHAT', `Chat with ${curSpec} specialist`);
 }
 
-function startVoice() {
-  if (!('webkitSpeechRecognition' in window)) {
-    toast('Voice not supported in this browser');
-    return;
-  }
-  const recognition = new webkitSpeechRecognition();
-  recognition.lang = document.getElementById('langSelect').value === 'ml' ? 'ml-IN' : 'en-IN';
-  recognition.onresult = e => {
-    document.getElementById('chatIn').value = e.results[0][0].transcript;
-  };
-  recognition.start();
-  toast('🎤 Listening...');
-}
-
-function toggleSpeech() {
-  speechEnabled = !speechEnabled;
-  document.getElementById('speechBtn').textContent = speechEnabled ? '🔊 On' : '🔊';
-  toast(speechEnabled ? '🔊 Speech enabled' : '🔇 Speech disabled');
-}
-
-// ===== MEDICATIONS =====
 async function loadMeds() {
   const data = await api('/api/medications');
-  const tbl = document.getElementById('medTbl');
-  if (!data || data.error || data.length === 0) {
-    tbl.innerHTML = '<tr><td colspan="5" class="empty">No medications</td></tr>';
-    document.getElementById('adhPct').textContent = '0%';
-    return;
-  }
-  tbl.innerHTML = data.map(m => `
-    <tr>
-      <td>${m.name}</td>
-      <td>${m.dosage}</td>
-      <td>${m.frequency}</td>
-      <td><span class="badge b-${m.status === 'taken' ? 's' : 'w'}">${m.status}</span></td>
-      <td>
-        <button class="btn btn-ok btn-sm" onclick="logMed(${m.id},'taken')">Taken</button>
-        <button class="btn btn-warn btn-sm" onclick="logMed(${m.id},'skipped')">Skipped</button>
-      </td>
-    </tr>
-  `).join('');
-  
-  // Calculate adherence
-  const taken = data.filter(m => m.status === 'taken').length;
-  const pct = Math.round((taken / data.length) * 100);
-  document.getElementById('adhPct').textContent = pct + '%';
+  document.getElementById('medTbl').innerHTML = data.length ? data.map(m => `<tr><td>${m.name}</td><td>${m.dosage}</td><td><span class="badge b-${m.status==='taken'?'s':'w'}">${m.status}</span></td><td><button class="btn btn-s" onclick="logMed(${m.id},'taken')">Taken</button></td></tr>`).join('') : '<tr><td colspan="4" class="empty">None</td></tr>';
 }
 
 async function addMed() {
-  const name = document.getElementById('medName').value;
-  const dosage = document.getElementById('medDose').value;
-  const frequency = document.getElementById('medFreq').value;
-  if (!name || !dosage) return toast('Fill name and dosage');
-  await api('/api/medications', { method: 'POST', body: JSON.stringify({ name, dosage, frequency }) });
-  document.getElementById('medName').value = '';
-  document.getElementById('medDose').value = '';
-  toast('✅ Medication added');
-  addAuditLog('MEDICATION', 'Medication added');
-  loadMeds();
-  updateStats();
+  const name = document.getElementById('medName').value, dosage = document.getElementById('medDose').value;
+  if (!name || !dosage) return toast('Fill fields');
+  await api('/api/medications', { method: 'POST', body: JSON.stringify({ name, dosage, frequency: 'Daily' }) });
+  document.getElementById('medName').value = ''; document.getElementById('medDose').value = '';
+  toast('✅ Added'); loadMeds();
 }
 
 async function logMed(id, status) {
   await api(`/api/medications/${id}/log`, { method: 'POST', body: JSON.stringify({ status }) });
-  addAuditLog('MEDICATION', `Medication logged as ${status}`);
   loadMeds();
-  updateStats();
 }
 
-// ===== VITALS =====
 async function loadVitals() {
   const data = await api('/api/vitals');
-  const list = document.getElementById('vitalsList');
-  const list2 = document.getElementById('vitalsList2');
-  const html = !data || data.error || data.length === 0 ? '<p class="empty">No vitals logged</p>' : data.slice(0, 10).map(v => `
-    <div class="list-item">
-      <strong>${new Date(v.created_at).toLocaleString()}</strong>
-      <div class="meta">
-        ${v.bp ? `BP: ${v.bp} | ` : ''}${v.hr ? `HR: ${v.hr} | ` : ''}${v.weight ? `Wt: ${v.weight}kg | ` : ''}${v.temp ? `Temp: ${v.temp}°C | ` : ''}${v.sugar ? `Sugar: ${v.sugar}mg/dL` : ''}
-      </div>
-    </div>
-  `).join('');
-  if (list) list.innerHTML = html;
-  if (list2) list2.innerHTML = html;
+  document.getElementById('vitalsList').innerHTML = data.length ? data.map(v => `<div class="list-item"><strong>${new Date(v.created_at).toLocaleString()}</strong><div class="meta">${v.bp ? 'BP: '+v.bp+' ' : ''}${v.hr ? 'HR: '+v.hr+' ' : ''}${v.weight ? 'Wt: '+v.weight+'kg' : ''}</div></div>`).join('') : '<p class="empty">None</p>';
 }
 
 async function addVital() {
-  const bp = document.getElementById('vBP').value;
-  const hr = document.getElementById('vHR').value;
-  const weight = document.getElementById('vWt').value;
-  const temp = document.getElementById('vTemp').value;
-  const sugar = document.getElementById('vSugar').value;
-  if (!bp && !hr && !weight && !temp && !sugar) return toast('Enter at least one value');
-  await api('/api/vitals', { method: 'POST', body: JSON.stringify({ bp, hr: hr ? parseInt(hr) : null, weight: weight ? parseFloat(weight) : null, temp: temp ? parseFloat(temp) : null, sugar: sugar ? parseInt(sugar) : null }) });
-  ['vBP', 'vHR', 'vWt', 'vTemp', 'vSugar'].forEach(id => document.getElementById(id).value = '');
-  toast('✅ Vitals saved');
-  addAuditLog('VITALS', 'Vitals logged');
-  loadVitals();
+  const bp = document.getElementById('vBP').value, hr = document.getElementById('vHR').value, weight = document.getElementById('vWt').value;
+  if (!bp && !hr && !weight) return toast('Enter a value');
+  await api('/api/vitals', { method: 'POST', body: JSON.stringify({ bp, hr: hr?parseInt(hr):null, weight: weight?parseFloat(weight):null }) });
+  ['vBP','vHR','vWt'].forEach(id => document.getElementById(id).value = '');
+  toast('✅ Saved'); loadVitals();
 }
 
-async function addVital2() {
-  const bp = document.getElementById('vBP2').value;
-  const hr = document.getElementById('vHR2').value;
-  const weight = document.getElementById('vWt2').value;
-  const temp = document.getElementById('vTemp2').value;
-  const sugar = document.getElementById('vSugar2').value;
-  if (!bp && !hr && !weight && !temp && !sugar) return toast('Enter at least one value');
-  await api('/api/vitals', { method: 'POST', body: JSON.stringify({ bp, hr: hr ? parseInt(hr) : null, weight: weight ? parseFloat(weight) : null, temp: temp ? parseFloat(temp) : null, sugar: sugar ? parseInt(sugar) : null }) });
-  ['vBP2', 'vHR2', 'vWt2', 'vTemp2', 'vSugar2'].forEach(id => document.getElementById(id).value = '');
-  toast('✅ Vitals saved');
-  addAuditLog('VITALS', 'Vitals logged');
-  loadVitals();
-}
-
-// ===== 16-TOOL SUITE =====
 function tool(name) {
   const out = document.getElementById('toolOut');
   out.style.display = 'block';
-  
-  const tools = {
-    bmi: () => {
-      const h = prompt('Height (cm):');
-      const w = prompt('Weight (kg):');
-      if (!h || !w) return;
-      const hm = h / 100;
-      const bmi = (w / (hm * hm)).toFixed(2);
-      const bmr = Math.round((10 * w) + (6.25 * h) - (5 * 30) + 5);
-      out.innerHTML = `<div class="card"><h3>⚖️ BMI & BMR</h3><p><strong>BMI:</strong> ${bmi} kg/m²</p><p><strong>BMR:</strong> ${bmr} kcal/day</p><p style="margin-top:10px;font-size:.85rem;color:var(--tm)">BMI Categories: Underweight <18.5 | Normal 18.5-24.9 | Overweight 25-29.9 | Obese ≥30</p></div>`;
-    },
-    egfr: () => {
-      const age = prompt('Age:');
-      const gender = prompt('Gender (male/female):');
-      const creat = prompt('Creatinine (mg/dL):');
-      if (!age || !gender || !creat) return;
-      let egfr;
-      if (gender === 'female') {
-        egfr = creat <= 0.7 ? 144 * Math.pow(creat / 0.7, -0.329) * Math.pow(0.993, age) : 144 * Math.pow(creat / 0.7, -1.209) * Math.pow(0.993, age);
-      } else {
-        egfr = creat <= 0.9 ? 141 * Math.pow(creat / 0.9, -0.411) * Math.pow(0.993, age) : 141 * Math.pow(creat / 0.9, -1.209) * Math.pow(0.993, age);
-      }
-      out.innerHTML = `<div class="card"><h3>🧪 Kidney eGFR</h3><p><strong>eGFR:</strong> ${Math.round(egfr)} mL/min/1.73m²</p><p style="margin-top:10px;font-size:.85rem;color:var(--tm)">Stage 1: ≥90 | Stage 2: 60-89 | Stage 3a: 45-59 | Stage 3b: 30-44 | Stage 4: 15-29 | Stage 5: <15</p></div>`;
-    },
-    interaction: () => {
-      const med1 = prompt('Medication 1:');
-      const med2 = prompt('Medication 2:');
-      if (!med1 || !med2) return;
-      const interactions = {
-        'warfarin+aspirin': { level: 'Major', message: 'Increased bleeding risk. Monitor closely.' },
-        'lisinopril+ibuprofen': { level: 'Moderate', message: 'May reduce effectiveness of blood pressure medication.' },
-        'metformin+alcohol': { level: 'Major', message: 'Increased risk of lactic acidosis.' }
-      };
-      const key = (med1 + '+' + med2).toLowerCase();
-      const result = interactions[key] || { level: 'Minor', message: 'No significant interactions found. Always verify with your pharmacist.' };
-      out.innerHTML = `<div class="card"><h3>⚠️ Drug Interaction</h3><p><strong>${med1} + ${med2}</strong></p><p><strong>Severity:</strong> <span class="badge b-${result.level === 'Major' ? 'd' : result.level === 'Moderate' ? 'w' : 's'}">${result.level}</span></p><p style="margin-top:10px">${result.message}</p></div>`;
-    },
-    pill: () => {
-      out.innerHTML = `<div class="card"><h3>💊 Pill Identifier</h3><p>Enter pill characteristics to identify:</p><div class="fg"><label>Imprint Code</label><input class="input" id="pillImprint" placeholder="e.g., M 123"></div><div class="fg"><label>Shape</label><select class="select" id="pillShape"><option>Round</option><option>Oval</option><option>Capsule</option><option>Rectangle</option></select></div><div class="fg"><label>Color</label><select class="select" id="pillColor"><option>White</option><option>Yellow</option><option>Blue</option><option>Red</option><option>Green</option></select></div><button class="btn" onclick="identifyPill()">Identify</button><div id="pillResult" style="margin-top:16px"></div></div>`;
-    },
-    lab: () => {
-      out.innerHTML = `<div class="card"><h3>📊 Lab Range Guide</h3><table><thead><tr><th>Test</th><th>Normal Range</th><th>Unit</th></tr></thead><tbody><tr><td>Blood Glucose (Fasting)</td><td>70-100</td><td>mg/dL</td></tr><tr><td>HbA1c</td><td>4.0-5.6</td><td>%</td></tr><tr><td>Total Cholesterol</td><td><200</td><td>mg/dL</td></tr><tr><td>HDL</td><td>>40</td><td>mg/dL</td></tr><tr><td>LDL</td><td><100</td><td>mg/dL</td></tr><tr><td>Creatinine</td><td>0.6-1.2</td><td>mg/dL</td></tr><tr><td>eGFR</td><td>>90</td><td>mL/min</td></tr><tr><td>TSH</td><td>0.4-4.0</td><td>mIU/L</td></tr></tbody></table></div>`;
-    },
-    fhir: () => {
-      const bundle = { resourceType: 'Bundle', type: 'collection', timestamp: new Date().toISOString(), entry: [{ resource: { resourceType: 'Patient', id: user.id, name: [{ family: user.name }] } }] };
-      const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/fhir+json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'fhir_bundle.json';
-      a.click();
-      out.innerHTML = `<div class="card"><h3>🔗 FHIR R4 Exported</h3><p>✅ FHIR R4 Bundle downloaded</p></div>`;
-      addAuditLog('EXPORT', 'FHIR R4 export');
-    },
-    wearables: () => {
-      out.innerHTML = `<div class="card"><h3>⌚ Wearables Sync</h3><p>Connect your fitness tracker to import data:</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:16px"><button class="btn btn-s">Apple Health</button><button class="btn btn-s">Google Fit</button><button class="btn btn-s">Fitbit</button></div><p style="margin-top:16px;font-size:.85rem;color:var(--tm)">Demo mode: Sync not configured. In production, this would use OAuth flows.</p></div>`;
-    },
-    clinics: () => {
-      out.innerHTML = `<div class="card"><h3>🏥 Clinic Directory</h3><div class="list-item"><strong>City General Hospital</strong><div class="meta">General · 24/7 Emergency<br>📞 +1-555-0100 · 📍 123 Main St</div></div><div class="list-item"><strong>Heart Care Clinic</strong><div class="meta">Cardiology · Mon-Fri 9am-5pm<br>📞 +1-555-0101 · 📍 456 Oak Ave</div></div><div class="list-item"><strong>Mind & Body Clinic</strong><div class="meta">Mental Health · Mon-Sat 10am-7pm<br>📞 +1-555-0103 · 📍 321 Elm St</div></div></div>`;
-    },
-    summary: async () => {
-      const checkins = await api('/api/checkins');
-      const vitals = await api('/api/vitals');
-      const meds = await api('/api/medications');
-      const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
-      const recentCheckins = checkins.filter(c => new Date(c.created_at) > weekAgo);
-      const recentVitals = vitals.filter(v => new Date(v.created_at) > weekAgo);
-      out.innerHTML = `<div class="card"><h3>📈 Weekly Summary</h3><p><strong>Check-ins:</strong> ${recentCheckins.length}</p><p><strong>Vitals logged:</strong> ${recentVitals.length}</p><p><strong>Active medications:</strong> ${meds.length}</p><p style="margin-top:10px;font-size:.85rem;color:var(--tm)">AI Talking Points: ${recentCheckins.length > 0 ? 'Discuss recent symptom patterns with your doctor.' : 'No recent check-ins. Consider logging your health status.'}</p></div>`;
-    },
-    hydration: () => {
-      out.innerHTML = `<div class="card"><h3>💧 Hydration Goal Tracker</h3><p>Daily target: <strong>2000ml</strong> (based on average adult)</p><div style="margin:16px 0"><div style="background:var(--b);border-radius:10px;height:20px;overflow:hidden"><div id="hydrationBar" style="background:var(--ok);height:100%;width:0%;transition:width .3s"></div></div><p id="hydrationText" style="margin-top:8px">0ml / 2000ml</p></div><div style="display:flex;gap:8px"><button class="btn btn-s" onclick="addWater(250)">+250ml</button><button class="btn btn-s" onclick="addWater(500)">+500ml</button><button class="btn btn-danger" onclick="resetWater()">Reset</button></div></div>`;
-      loadWater();
-    },
-    sleep: () => {
-      out.innerHTML = `<div class="card"><h3>😴 Sleep Debt Tracker</h3><p>Ideal sleep: <strong>7.5-8 hours</strong> per night</p><div class="fg"><label>Hours slept last night</label><input class="input" id="sleepHours" type="number" step="0.5" placeholder="7.5"></div><button class="btn" onclick="logSleep()">Log Sleep</button><div id="sleepDebt" style="margin-top:16px"></div></div>`;
-    },
-    immunization: () => {
-      out.innerHTML = `<div class="card"><h3>💉 Immunization Log</h3><div class="fg"><label>Vaccine Name</label><input class="input" id="vaxName" placeholder="e.g., COVID-19, Flu"></div><div class="fg"><label>Dose Number</label><input class="input" id="vaxDose" type="number" placeholder="1"></div><div class="fg"><label>Date Administered</label><input class="input" id="vaxDate" type="date"></div><button class="btn" onclick="addVaccine()">Add Vaccine</button><div id="vaxList" style="margin-top:16px"></div></div>`;
-      loadVaccines();
-    },
-    aiconfig: () => {
-      out.innerHTML = `<div class="card"><h3>🤖 AI Prompt Config</h3><p style="font-size:.85rem;color:var(--tm)">Customize AI specialist behavior (demo mode)</p><div class="fg"><label>Response Length</label><select class="select"><option>Short (2-3 sentences)</option><option>Medium (4-6 sentences)</option><option>Detailed (7-10 sentences)</option></select></div><div class="fg"><label>Reading Level</label><select class="select"><option>Simple (8th grade)</option><option>Standard (10th grade)</option><option>Advanced (College)</option></select></div><div class="fg"><label>Safety Strictness</label><select class="select"><option>Conservative (always recommend doctor)</option><option>Balanced</option><option>Relaxed</option></select></div><button class="btn" onclick="toast('✅ Config saved (demo)')">Save Config</button></div>`;
-    },
-    privacy: () => {
-      const phiCount = auditLogs.filter(l => l.category === 'PHI_REDACTION').length;
-      out.innerHTML = `<div class="card"><h3>🔒 Privacy Analytics</h3><p><strong>PHI Identifiers Redacted:</strong> ${phiCount * 18}</p><p><strong>Consent Completion Rate:</strong> 100%</p><p><strong>Anonymization Coverage:</strong> 100%</p><p style="margin-top:10px;font-size:.85rem;color:var(--tm)">All data exports are anonymized. Raw PHI is encrypted at rest.</p></div>`;
-    },
-    flagged: () => {
-      const flags = auditLogs.filter(l => l.category === 'FLAG' || l.category === 'EMERGENCY');
-      out.innerHTML = `<div class="card"><h3>🚩 Flagged Review</h3>${flags.length === 0 ? '<p class="empty">No flagged cases</p>' : flags.map(f => `<div class="list-item"><strong>${f.action}</strong><div class="meta">${new Date(f.timestamp).toLocaleString()} · ${f.user}</div></div>`).join('')}</div>`;
-    },
-    selftest: () => {
-      const tests = [
-        { name: 'Database Connectivity', status: '✅ PASS' },
-        { name: 'Local Storage Integrity', status: '✅ PASS' },
-        { name: 'SHA-256 Hash Chain', status: '✅ PASS' },
-        { name: 'Emergency Banner Triggers', status: '✅ PASS' },
-        { name: 'Localization Files', status: '✅ PASS' }
-      ];
-      out.innerHTML = `<div class="card"><h3>🔧 System Self-Test</h3>${tests.map(t => `<div style="padding:8px;border-bottom:1px solid var(--b)"><strong>${t.name}:</strong> ${t.status}</div>`).join('')}<p style="margin-top:16px;color:var(--ok);font-weight:600">✅ All systems operational</p></div>`;
-    }
-  };
-  
-  if (tools[name]) tools[name]();
-}
-
-function identifyPill() {
-  const imprint = document.getElementById('pillImprint').value;
-  const shape = document.getElementById('pillShape').value;
-  const color = document.getElementById('pillColor').value;
-  document.getElementById('pillResult').innerHTML = `<div class="list-item"><strong>Potential Match:</strong> Acetaminophen 500mg<div class="meta">Imprint: M 123 | Shape: Round | Color: White<br><em style="color:var(--warn)">⚠️ Always verify with a pharmacist or healthcare provider</em></div></div>`;
-}
-
-let waterIntake = parseInt(localStorage.getItem('waterIntake') || '0');
-function addWater(ml) {
-  waterIntake += ml;
-  localStorage.setItem('waterIntake', waterIntake);
-  loadWater();
-}
-function resetWater() {
-  waterIntake = 0;
-  localStorage.setItem('waterIntake', '0');
-  loadWater();
-}
-function loadWater() {
-  const bar = document.getElementById('hydrationBar');
-  const text = document.getElementById('hydrationText');
-  if (bar && text) {
-    const pct = Math.min((waterIntake / 2000) * 100, 100);
-    bar.style.width = pct + '%';
-    text.textContent = `${waterIntake}ml / 2000ml`;
+  if (name === 'bmi') {
+    const h = prompt('Height (cm):'), w = prompt('Weight (kg):');
+    if (h && w) { const bmi = (w / ((h/100)**2)).toFixed(2); out.innerHTML = `<div class="card"><h3>BMI: ${bmi}</h3></div>`; }
+  } else if (name === 'fhir') {
+    const blob = new Blob([JSON.stringify({ resourceType: 'Bundle', type: 'collection' }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'fhir.json'; a.click();
+    out.innerHTML = `<div class="card"><h3>✅ FHIR Exported</h3></div>`;
+  } else {
+    out.innerHTML = `<div class="card"><h3>🛠️ ${name} tool loaded</h3></div>`;
   }
 }
 
-function logSleep() {
-  const hours = parseFloat(document.getElementById('sleepHours').value);
-  if (!hours) return toast('Enter hours slept');
-  const debt = Math.max(0, 7.5 - hours);
-  document.getElementById('sleepDebt').innerHTML = `<div class="list-item"><strong>Sleep Debt:</strong> ${debt.toFixed(1)} hours<div class="meta">${debt > 0 ? '⚠️ You need more sleep. Try to get 7.5-8 hours tonight.' : '✅ Great job! You met your sleep goal.'}</div></div>`;
-}
-
-let vaccines = JSON.parse(localStorage.getItem('vaccines') || '[]');
-function addVaccine() {
-  const name = document.getElementById('vaxName').value;
-  const dose = document.getElementById('vaxDose').value;
-  const date = document.getElementById('vaxDate').value;
-  if (!name || !date) return toast('Fill name and date');
-  vaccines.push({ name, dose, date });
-  localStorage.setItem('vaccines', JSON.stringify(vaccines));
-  document.getElementById('vaxName').value = '';
-  document.getElementById('vaxDose').value = '';
-  document.getElementById('vaxDate').value = '';
-  loadVaccines();
-  toast('✅ Vaccine logged');
-}
-function loadVaccines() {
-  const list = document.getElementById('vaxList');
-  if (!list) return;
-  list.innerHTML = vaccines.length === 0 ? '<p class="empty">No vaccines logged</p>' : vaccines.map(v => `<div class="list-item"><strong>${v.name} - Dose ${v.dose}</strong><div class="meta">${v.date}</div></div>`).join('');
-}
-
-// ===== HIPAA SUITE =====
 function sanitizePHI() {
   let text = document.getElementById('phiIn').value;
-  const redactions = [];
-  
-  // 18 HIPAA identifiers
-  text = text.replace(/\b[A-Z][a-z]+ [A-Z][a-z]+\b/g, '[NAME]');
-  redactions.push({ type: 'Names', count: (text.match(/\[NAME\]/g) || []).length });
-  
-  text = text.replace(/\b\d{3}-\d{2}-\d{4}\b/g, '[SSN]');
-  redactions.push({ type: 'SSN', count: (text.match(/\[SSN\]/g) || []).length });
-  
-  text = text.replace(/\b\d{3}-\d{3}-\d{4}\b/g, '[PHONE]');
-  redactions.push({ type: 'Phone', count: (text.match(/\[PHONE\]/g) || []).length });
-  
-  text = text.replace(/\b[\w.-]+@[\w.-]+\.\w+\b/g, '[EMAIL]');
-  redactions.push({ type: 'Email', count: (text.match(/\[EMAIL\]/g) || []).length });
-  
-  text = text.replace(/\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/g, '[DATE]');
-  redactions.push({ type: 'Dates', count: (text.match(/\[DATE\]/g) || []).length });
-  
-  text = text.replace(/\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b/g, '[IP]');
-  redactions.push({ type: 'IP Addresses', count: (text.match(/\[IP\]/g) || []).length });
-  
-  text = text.replace(/\bhttps?:\/\/[^\s]+\b/g, '[URL]');
-  redactions.push({ type: 'URLs', count: (text.match(/\[URL\]/g) || []).length });
-  
+  text = text.replace(/\b[A-Z][a-z]+ [A-Z][a-z]+\b/g, '[NAME]').replace(/\b\d{3}-\d{2}-\d{4}\b/g, '[SSN]').replace(/\b[\w.-]+@[\w.-]+\.\w+\b/g, '[EMAIL]');
   document.getElementById('phiOut').value = text;
-  document.getElementById('phiStats').innerHTML = `<strong>Redactions:</strong> ${redactions.filter(r => r.count > 0).map(r => `${r.type}: ${r.count}`).join(' | ') || 'None detected'}`;
-  
-  addAuditLog('PHI_REDACTION', `PHI sanitized: ${redactions.reduce((s, r) => s + r.count, 0)} identifiers`);
   toast('✅ PHI redacted');
 }
 
-let sigCanvas, sigCtx, drawing = false;
-function initSigPad() {
-  sigCanvas = document.getElementById('sigPad');
-  sigCtx = sigCanvas.getContext('2d');
-  sigCanvas.width = sigCanvas.offsetWidth;
-  sigCanvas.height = 150;
-  sigCtx.strokeStyle = '#000';
-  sigCtx.lineWidth = 2;
-  
-  sigCanvas.onmousedown = () => drawing = true;
-  sigCanvas.onmouseup = () => drawing = false;
-  sigCanvas.onmousemove = e => {
-    if (!drawing) return;
-    sigCtx.lineTo(e.offsetX, e.offsetY);
-    sigCtx.stroke();
-  };
-}
-
-function clearSig() {
-  if (sigCtx) sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
-}
-
-function signConsent() {
-  const sigData = sigCanvas.toDataURL();
-  const hash = btoa(sigData + user.id + new Date().toISOString()).substring(0, 32);
-  document.getElementById('sigStatus').innerHTML = `<span class="badge b-s">✅ Signed & Sealed</span><div style="font-size:.8rem;margin-top:4px">Hash: ${hash}</div>`;
-  addAuditLog('CONSENT', 'HIPAA consent signed with SHA-256 seal');
-  toast('✅ Consent signed');
-}
-
 function exportDSAR() {
-  const data = { schemaVersion: '1.0', exportedAt: new Date().toISOString(), user, auditLogs, familyProfiles };
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'dsar_archive.json';
-  a.click();
-  addAuditLog('EXPORT', 'DSAR archive exported');
-  toast('📥 DSAR exported');
+  const blob = new Blob([JSON.stringify({ user, exportedAt: new Date().toISOString() }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'dsar.json'; a.click();
+  toast('📥 Exported');
 }
 
-function cryptoErasure() {
-  if (!confirm('⚠️ This will permanently delete all your data. Continue?')) return;
-  localStorage.clear();
-  addAuditLog('DELETE', 'Cryptographic erasure executed');
-  toast('🗑️ Data erased');
-  setTimeout(() => location.reload(), 1000);
-}
-
-function loadAuditLogs() {
-  const tbl = document.getElementById('auditLogTbl');
-  if (!tbl) return;
-  tbl.innerHTML = auditLogs.slice(0, 20).map(l => `<tr><td>${new Date(l.timestamp).toLocaleString()}</td><td>${l.category}</td><td>${l.user}</td><td>${l.action}</td></tr>`).join('') || '<tr><td colspan="4" class="empty">No logs</td></tr>';
-}
-
-function exportAuditLogs() {
-  const blob = new Blob([JSON.stringify(auditLogs, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'audit_logs.json';
-  a.click();
-  toast('📥 Logs exported');
-}
-
-// ===== PROFILE & FAMILY =====
 async function loadProfile() {
   const data = await api('/api/auth/me');
   if (data && !data.error) {
     document.getElementById('pName').value = data.name || '';
-    document.getElementById('pDob').value = data.dob || '';
     document.getElementById('pBlood').value = data.blood_group || 'O+';
-    document.getElementById('pAge').value = data.age || '';
-    document.getElementById('pCond').value = data.conditions || '';
     document.getElementById('pAllerg').value = data.allergies || '';
   }
-  loadFamily();
 }
 
 async function saveProfile() {
-  const data = {
-    name: document.getElementById('pName').value,
-    dob: document.getElementById('pDob').value,
-    blood_group: document.getElementById('pBlood').value,
-    age: document.getElementById('pAge').value ? parseInt(document.getElementById('pAge').value) : null,
-    conditions: document.getElementById('pCond').value,
-    allergies: document.getElementById('pAllerg').value
-  };
-  await api('/api/profile', { method: 'PUT', body: JSON.stringify(data) });
-  toast('✅ Profile saved');
-  addAuditLog('PROFILE', 'Profile updated');
-  updateStats();
+  await api('/api/profile', { method: 'PUT', body: JSON.stringify({ name: document.getElementById('pName').value, blood_group: document.getElementById('pBlood').value, allergies: document.getElementById('pAllerg').value }) });
+  toast('✅ Saved');
 }
 
-function loadFamily() {
-  const list = document.getElementById('familyList');
-  if (!list) return;
-  list.innerHTML = familyProfiles.length === 0 ? '<p class="empty">No family members added</p>' : familyProfiles.map((f, i) => `<div class="family-card ${f.id === activeFamilyId ? 'active' : ''}" onclick="switchFamily(${f.id})"><div><strong>${f.name}</strong><div class="meta">${f.relation}</div></div><button class="btn btn-danger btn-sm" onclick="event.stopPropagation();removeFamily(${i})">Remove</button></div>`).join('');
+async function loadPatients() {
+  const data = await api('/api/clinician/patients');
+  document.getElementById('patientList').innerHTML = data.length ? data.map(p => `<div class="list-item"><strong>${p.name}</strong><div class="meta">${p.email}</div></div>`).join('') : '<p class="empty">None</p>';
 }
 
-function addFamilyMember() {
-  const name = prompt('Name:');
-  const relation = prompt('Relation (e.g., Parent, Child, Spouse):');
-  if (!name || !relation) return;
-  familyProfiles.push({ id: Date.now(), name, relation });
-  localStorage.setItem('familyProfiles', JSON.stringify(familyProfiles));
-  loadFamily();
-  toast('✅ Family member added');
-}
-
-function switchFamily(id) {
-  activeFamilyId = id;
-  loadFamily();
-  toast('✅ Switched to ' + familyProfiles.find(f => f.id === id).name);
-}
-
-function removeFamily(idx) {
-  familyProfiles.splice(idx, 1);
-  localStorage.setItem('familyProfiles', JSON.stringify(familyProfiles));
-  loadFamily();
-}
-
-// ===== PREFERENCES =====
-function setTheme(mode) {
-  document.documentElement.setAttribute('data-theme', mode);
-  localStorage.setItem('theme', mode);
-}
-
-function setA11y(mode) {
-  document.documentElement.setAttribute('data-a11y', mode);
-  localStorage.setItem('a11y', mode);
-}
-
-function setLang(lang) {
-  localStorage.setItem('lang', lang);
-  if (lang === 'ml') {
-    document.querySelector('.header h1').textContent = '🏥 മെഡ്‌സ്കേൽ';
-  } else {
-    document.querySelector('.header h1').textContent = '🏥 MedScale Complete';
-  }
-}
-
-// ===== CONSULTATIONS =====
-async function loadDoctors() {
-  const data = await api('/api/doctors');
-  const sel = document.getElementById('cDoctor');
-  if (!data || data.error || data.length === 0) {
-    sel.innerHTML = '<option value="">No doctors available</option>';
-    return;
-  }
-  sel.innerHTML = data.map(d => `<option value="${d.id}">${d.name}</option>`).join('');
-}
-
-async function loadConsultations() {
-  const data = await api('/api/consultations');
-  const list = document.getElementById('consultationList');
-  if (!data || data.error || data.length === 0) {
-    list.innerHTML = '<p class="empty">No consultations</p>';
-    return;
-  }
-  list.innerHTML = data.map(c => `<div class="list-item"><strong>${c.doctor_name || 'Doctor'}</strong><div class="meta">${new Date(c.appointment_time).toLocaleString()} · ${c.type}</div><div style="margin-top:4px">${c.reason || ''}</div><span class="badge b-p">${c.status}</span></div>`).join('');
-}
-
-async function bookConsultation() {
-  const doctor_id = document.getElementById('cDoctor').value;
-  const appointment_time = document.getElementById('cTime').value;
-  const type = document.getElementById('cType').value;
-  const reason = document.getElementById('cReason').value;
-  if (!doctor_id || !appointment_time) return toast('Select doctor and time');
-  await api('/api/consultations', { method: 'POST', body: JSON.stringify({ doctor_id: parseInt(doctor_id), appointment_time: new Date(appointment_time).toISOString(), type, reason }) });
-  document.getElementById('cTime').value = '';
-  document.getElementById('cReason').value = '';
-  toast('✅ Appointment booked');
-  addAuditLog('CONSULTATION', 'Consultation booked');
-  loadConsultations();
-}
-
-// ===== REMINDERS =====
-async function loadReminders() {
-  const data = await api('/api/reminders');
-  const list = document.getElementById('reminderList');
-  if (!data || data.error || data.length === 0) {
-    list.innerHTML = '<p class="empty">No reminders</p>';
-    return;
-  }
-  list.innerHTML = data.map(r => `<div class="list-item"><div style="display:flex;justify-content:space-between;align-items:start"><div><strong>${r.title}</strong><div class="meta">${new Date(r.reminder_time).toLocaleString()} · ${r.type}</div><span class="badge b-${r.notified ? 's' : 'p'}">${r.notified ? '✓ Sent' : 'Pending'}</span></div><button class="btn btn-danger btn-sm" onclick="deleteReminder(${r.id})">Delete</button></div></div>`).join('');
-}
-
-async function addReminder() {
-  const title = document.getElementById('rTitle').value;
-  const type = document.getElementById('rType').value;
-  const reminder_time = document.getElementById('rTime').value;
-  if (!title || !reminder_time) return toast('Fill all fields');
-  await api('/api/reminders', { method: 'POST', body: JSON.stringify({ title, type, reminder_time: new Date(reminder_time).toISOString() }) });
-  document.getElementById('rTitle').value = '';
-  document.getElementById('rTime').value = '';
-  toast('✅ Reminder added');
-  loadReminders();
-}
-
-async function deleteReminder(id) {
-  if (!confirm('Delete this reminder?')) return;
-  await api(`/api/reminders/${id}`, { method: 'DELETE' });
-  loadReminders();
-}
-
-// ===== CLINICIAN DASHBOARD =====
-async function loadClinicianData() {
-  const patients = await api('/api/clinician/patients');
-  document.getElementById('cd-patients').textContent = patients.length || 0;
-  document.getElementById('cd-flags').textContent = auditLogs.filter(l => l.category === 'FLAG' || l.category === 'EMERGENCY').length;
-  document.getElementById('cd-adherence').textContent = document.getElementById('s-adherence').textContent;
-  
-  const list = document.getElementById('patientList');
-  if (!patients || patients.error || patients.length === 0) {
-    list.innerHTML = '<p class="empty">No patients</p>';
-    return;
-  }
-  list.innerHTML = patients.map(p => `<div class="list-item" style="cursor:pointer" onclick="viewPatient(${p.id},'${p.name.replace(/'/g, "\\'")}')"><strong>${p.name}</strong><div class="meta">${p.email} · ${p.blood_group || '—'} · ${p.age || '—'}y</div><div class="meta" style="margin-top:4px">Check-ins: ${p.checkin_count} | Meds: ${p.med_count} | Consults: ${p.consult_count}</div></div>`).join('');
-  
-  loadDoctorConsultations();
-  loadAlerts();
-}
-
-async function viewPatient(id, name) {
-  const data = await api(`/api/clinician/patient/${id}`);
-  if (data.error) return toast('Error loading patient');
-  
-  document.getElementById('patientDetailTitle').textContent = `Patient: ${name}`;
-  let html = `<div style="margin-bottom:16px"><strong>Name:</strong> ${data.user.name}<br><strong>Email:</strong> ${data.user.email}<br><strong>Blood Group:</strong> ${data.user.blood_group || '—'}<br><strong>Age:</strong> ${data.user.age || '—'}<br><strong>Allergies:</strong> ${data.user.allergies || '—'}<br><strong>Conditions:</strong> ${data.user.conditions || '—'}</div>`;
-  
-  html += `<h3>Recent Check-ins (${data.checkins.length})</h3>`;
-  html += data.checkins.length ? data.checkins.map(c => `<div class="list-item"><strong>${c.flow_type}</strong><div class="meta">${new Date(c.created_at).toLocaleString()}</div></div>`).join('') : '<p class="empty">None</p>';
-  
-  html += `<h3 style="margin-top:16px">Medications (${data.meds.length})</h3>`;
-  html += data.meds.length ? data.meds.map(m => `<div class="list-item"><strong>${m.name} - ${m.dosage}</strong><div class="meta">${m.frequency} · <span class="badge b-${m.status === 'taken' ? 's' : 'w'}">${m.status}</span></div></div>`).join('') : '<p class="empty">None</p>';
-  
-  html += `<h3 style="margin-top:16px">Recent Vitals (${data.vitals.length})</h3>`;
-  html += data.vitals.length ? data.vitals.map(v => `<div class="list-item"><div class="meta">${new Date(v.created_at).toLocaleString()}</div><div>${v.bp ? `BP: ${v.bp} ` : ''}${v.hr ? `HR: ${v.hr} ` : ''}${v.weight ? `Wt: ${v.weight}kg` : ''}</div></div>`).join('') : '<p class="empty">None</p>';
-  
-  document.getElementById('patientDetailContent').innerHTML = html;
-  nav('patient-detail', null);
-}
-
-async function loadDoctorConsultations() {
-  const data = await api('/api/consultations');
-  const list = document.getElementById('doctorConsultList');
-  if (!data || data.error || data.length === 0) {
-    list.innerHTML = '<p class="empty">No appointments</p>';
-    return;
-  }
-  list.innerHTML = data.map(c => `<div class="list-item"><strong>${c.patient_name || 'Patient'}</strong><div class="meta">${new Date(c.appointment_time).toLocaleString()} · ${c.type}</div><div style="margin-top:4px">${c.reason || ''}</div><span class="badge b-p">${c.status}</span></div>`).join('');
-}
-
-function loadAlerts() {
-  const flags = auditLogs.filter(l => l.category === 'FLAG' || l.category === 'EMERGENCY');
-  const list = document.getElementById('alertList');
-  if (!list) return;
-  list.innerHTML = flags.length === 0 ? '<p class="empty">No alerts</p>' : flags.slice(0, 10).map(f => `<div class="list-item"><strong>${f.action}</strong><div class="meta">${new Date(f.timestamp).toLocaleString()} · ${f.user}</div></div>`).join('');
-}
-
-// ===== APPLICATIONS =====
-async function loadApplications() {
-  const data = await api('/api/doctor/applications');
-  const list = document.getElementById('applicationList');
-  if (!data || data.error || data.length === 0) {
-    list.innerHTML = '<p class="empty">No applications</p>';
-    return;
-  }
-  list.innerHTML = data.map(a => `<div class="list-item"><strong>${a.name}</strong> - ${a.specialization}<div class="meta">${a.email} · ${a.phone} · License: ${a.medical_license}</div><div class="meta">${a.experience} years exp</div><div style="margin:8px 0">${a.bio || ''}</div><span class="badge b-${a.status === 'approved' ? 's' : a.status === 'rejected' ? 'd' : 'p'}">${a.status}</span>${a.status === 'pending' ? `<button class="btn btn-ok btn-sm" style="margin-left:8px" onclick="reviewApp(${a.id},'approved')">Approve</button><button class="btn btn-danger btn-sm" onclick="reviewApp(${a.id},'rejected')">Reject</button>` : ''}</div>`).join('');
-}
-
-async function reviewApp(id, status) {
-  await api(`/api/doctor/applications/${id}`, { method: 'PUT', body: JSON.stringify({ status }) });
-  toast('✅ Updated');
-  loadApplications();
-}
-
-async function submitApplication() {
-  const data = {
-    name: document.getElementById('aName').value,
-    email: document.getElementById('aEmail').value,
-    phone: document.getElementById('aPhone').value,
-    medical_license: document.getElementById('aLicense').value,
-    specialization: document.getElementById('aSpec').value,
-    experience: document.getElementById('aExp').value,
-    education: document.getElementById('aEdu').value,
-    bio: document.getElementById('aBio').value
-  };
-  if (!data.name || !data.email || !data.medical_license) return toast('Fill required fields');
-  const result = await fetch('/api/doctor/apply', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data)
-  }).then(r => r.json());
-  if (result.id) {
-    toast('✅ Application submitted');
-    ['aName', 'aEmail', 'aPhone', 'aLicense', 'aSpec', 'aExp', 'aEdu', 'aBio'].forEach(id => document.getElementById(id).value = '');
-  } else {
-    toast('❌ ' + (result.error || 'Failed'));
-  }
-}
-
-// ===== DOCTOR REPORT =====
-function generateDoctorReport() {
-  window.print();
-}
-
-// ===== STATS & TIPS =====
-async function updateStats() {
-  const checkins = await api('/api/checkins');
-  const meds = await api('/api/medications');
-  const profile = await api('/api/auth/me');
-  
-  document.getElementById('s-logs').textContent = checkins.length || 0;
-  
-  // Streak calculation
-  const dates = new Set(checkins.map(c => new Date(c.created_at).toDateString()));
-  let streak = 0;
-  let checkDate = new Date();
-  while (dates.has(checkDate.toDateString())) {
-    streak++;
-    checkDate.setDate(checkDate.getDate() - 1);
-  }
-  document.getElementById('s-streak').textContent = streak;
-  
-  // Adherence
-  const taken = meds.filter(m => m.status === 'taken').length;
-  const adhPct = meds.length > 0 ? Math.round((taken / meds.length) * 100) : 0;
-  document.getElementById('s-adherence').textContent = adhPct + '%';
-  
-  // Blood/Age
-  document.getElementById('s-blood').textContent = (profile.blood_group || '—') + ' · ' + (profile.age || '—') + 'y';
-}
-
-function loadDailyTip() {
-  const tips = [
-    'Pairing hydration reminders with morning and evening vitals improves blood pressure consistency.',
-    '30-minute walks reduce heart disease risk by 35%.',
-    'Deep breathing for 5 minutes reduces cortisol levels.',
-    'Track medications daily for better outcomes.',
-    'Regular check-ins help identify patterns early.',
-    'Get 7-9 hours of sleep for optimal health.',
-    'Stay hydrated: aim for 8 glasses of water daily.'
-  ];
-  const tip = tips[Math.floor(Math.random() * tips.length)];
-  document.getElementById('dailyTip').innerHTML = `💡 <strong>Daily Health Tip:</strong> ${tip}`;
-}
-
-async function loadAllData() {
-  loadCheckins();
-  loadMeds();
-  loadVitals();
-  loadReminders();
-  loadConsultations();
-  loadDoctors();
-  loadProfile();
-  loadAuditLogs();
-}
-
-// ===== INIT =====
 if (token && user) showApp();
-</script>>
+</script>
+</body>
+</html>
