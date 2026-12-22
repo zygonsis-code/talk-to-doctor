@@ -4,10 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MedScale Complete</title>
-<!-- Clerk JS SDK -->
-<script>
-  window.Clerk = { publishableKey:"pk_test_bmV4dC1tYXlmbHktNjE0OC5jbGVyay5hY2NvdW50cy5kZXYk"};
-</script>
 <script src="https://cdn.jsdelivr.net/npm/@clerk/clerk-js@5/dist/clerk.browser.js" crossorigin="anonymous"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
@@ -172,6 +168,7 @@ th{background:var(--bg);font-weight:600;color:var(--tm)}
 <script>
 let currentUser = null;
 let curSpec = 'general';
+let clerk;
 
 function toast(m) {
   const t = document.getElementById('toast');
@@ -182,7 +179,7 @@ function toast(m) {
 
 async function api(url, opts = {}) {
   try {
-    const token = await Clerk.session.getToken();
+    const token = await clerk.session.getToken();
     const res = await fetch(url, { 
       ...opts, 
       headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json', ...(opts.headers || {}) } 
@@ -198,7 +195,6 @@ function showApp() {
   document.getElementById('homeName').textContent = currentUser.firstName || 'User';
   
   const nav = document.getElementById('navMenu');
-  // Simple role check (in production, use Clerk metadata or webhooks)
   const isDoctor = currentUser.emailAddresses[0].emailAddress.includes('doctor');
   
   if (!isDoctor) {
@@ -337,18 +333,17 @@ async function loadPatients() {
 }
 
 // ===== CLERK INITIALIZATION =====
-Clerk.load().then(() => {
-  // Mount the sign-in component
-  Clerk.mountSignIn(document.getElementById('clerk-sign-in'), {
+clerk = new Clerk("pk_test_bmV4dC1tYXlmbHktNjE0OC5jbGVyay5hY2NvdW50cy5kZXYk");
+
+clerk.load().then(() => {
+  clerk.mountSignIn(document.getElementById('clerk-sign-in'), {
     afterSignInUrl: '/',
     afterSignUpUrl: '/'
   });
 
-  // Listen for auth state changes
-  Clerk.addListener(({ user }) => {
+  clerk.addListener(({ user }) => {
     if (user) {
       currentUser = user;
-      // Sync user to our database on first login
       api('/api/auth/sync', { method: 'POST' }).then(() => {
         showApp();
       });
@@ -358,9 +353,8 @@ Clerk.load().then(() => {
     }
   });
 
-  // Handle sign out
   document.getElementById('signOutBtn').addEventListener('click', () => {
-    Clerk.signOut().then(() => {
+    clerk.signOut().then(() => {
       currentUser = null;
       location.reload();
     });
