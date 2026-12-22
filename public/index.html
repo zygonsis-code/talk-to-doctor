@@ -332,34 +332,43 @@ async function loadPatients() {
   document.getElementById('patientList').innerHTML = data.length ? data.map(p => `<div class="list-item"><strong>${p.name}</strong><div class="meta">${p.email}</div></div>`).join('') : '<p class="empty">None</p>';
 }
 
-// ===== CLERK INITIALIZATION =====
-clerk = new Clerk("pk_test_bmV4dC1tYXlmbHktNjE0OC5jbGVyay5hY2NvdW50cy5kZXYk");
+// ==========================================
+// ⚠️ CRITICAL STEP: PASTE YOUR REAL CLERK KEY BELOW
+// Get it from: https://dashboard.clerk.com/last-active?path=api-keys
+// ==========================================
+const CLERK_PUBLISHABLE_KEY = "pk_test_YOUR_REAL_KEY_HERE"; 
 
-clerk.load().then(() => {
-  clerk.mountSignIn(document.getElementById('clerk-sign-in'), {
-    afterSignInUrl: '/',
-    afterSignUpUrl: '/'
-  });
+if (!CLERK_PUBLISHABLE_KEY || CLERK_PUBLISHABLE_KEY.includes("YOUR_REAL_KEY")) {
+  document.body.innerHTML = "<div style='padding:40px; text-align:center; font-family:sans-serif;'><h1 style='color:red'>⚠️ Configuration Error</h1><p>You must replace <code>pk_test_YOUR_REAL_KEY_HERE</code> with your actual Clerk Publishable Key in <code>index.html</code>.</p><p>1. Go to <a href='https://dashboard.clerk.com/last-active?path=api-keys' target='_blank'>Clerk Dashboard</a><br>2. Copy your Publishable Key<br>3. Open index.html in GitHub, find this line, and paste it.</p></div>";
+} else {
+  clerk = new Clerk(CLERK_PUBLISHABLE_KEY);
 
-  clerk.addListener(({ user }) => {
-    if (user) {
-      currentUser = user;
-      api('/api/auth/sync', { method: 'POST' }).then(() => {
-        showApp();
+  clerk.load().then(() => {
+    clerk.mountSignIn(document.getElementById('clerk-sign-in'), {
+      afterSignInUrl: '/',
+      afterSignUpUrl: '/'
+    });
+
+    clerk.addListener(({ user }) => {
+      if (user) {
+        currentUser = user;
+        api('/api/auth/sync', { method: 'POST' }).then(() => {
+          showApp();
+        });
+      } else {
+        document.getElementById('loginScreen').style.display = 'block';
+        document.getElementById('appScreen').style.display = 'none';
+      }
+    });
+
+    document.getElementById('signOutBtn').addEventListener('click', () => {
+      clerk.signOut().then(() => {
+        currentUser = null;
+        location.reload();
       });
-    } else {
-      document.getElementById('loginScreen').style.display = 'block';
-      document.getElementById('appScreen').style.display = 'none';
-    }
-  });
-
-  document.getElementById('signOutBtn').addEventListener('click', () => {
-    clerk.signOut().then(() => {
-      currentUser = null;
-      location.reload();
     });
   });
-});
+}
 </script>
 </body>
 </html>
