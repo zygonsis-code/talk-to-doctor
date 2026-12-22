@@ -6,99 +6,379 @@
 <title>MedScale Complete</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
-body{background:#f8fafc;color:#1f2937;min-height:100vh;display:flex;align-items:center;justify-content:center}
-.container{max-width:500px;width:100%;padding:20px}
-.card{background:#fff;padding:40px;border-radius:12px;box-shadow:0 4px 6px rgba(0,0,0,.1)}
-h1{color:#667eea;margin-bottom:20px;text-align:center}
-.status{padding:16px;border-radius:8px;margin:16px 0;font-family:monospace;font-size:.85rem;white-space:pre-wrap;word-break:break-all}
-.status.error{background:#fee2e2;color:#991b1b;border:1px solid #fecaca}
-.status.success{background:#d1fae5;color:#065f46;border:1px solid #a7f3d0}
-.status.info{background:#dbeafe;color:#1e40af;border:1px solid #bfdbfe}
-.btn{display:block;width:100%;padding:12px;background:#667eea;color:#fff;border:none;border-radius:8px;font-weight:600;cursor:pointer;margin-top:16px}
-.btn:hover{opacity:.9}
-#clerk-sign-in{margin-top:20px}
+:root{--p:#667eea;--s:#764ba2;--bg:#f8fafc;--c:#fff;--t:#1f2937;--tm:#6b7280;--b:#e5e7eb;--ok:#10b981;--err:#ef4444}
+body{background:var(--bg);color:var(--t);min-height:100vh}
+.container{max-width:1000px;margin:0 auto;padding:20px}
+.header{background:linear-gradient(135deg,var(--p),var(--s));color:#fff;padding:20px;border-radius:12px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center}
+.nav{display:flex;gap:8px;margin-bottom:20px;overflow-x:auto;padding-bottom:8px}
+.nav-item{padding:10px 16px;background:var(--c);border:1px solid var(--b);border-radius:8px;cursor:pointer;font-size:.9rem;font-weight:500;white-space:nowrap}
+.nav-item.active{background:var(--p);color:#fff;border-color:var(--p)}
+.module{display:none}.module.active{display:block}
+.card{background:var(--c);padding:20px;border-radius:12px;box-shadow:0 2px 4px rgba(0,0,0,.05);margin-bottom:16px;border:1px solid var(--b)}
+.card h2{margin-bottom:16px;color:var(--p);font-size:1.2rem}
+.btn{padding:10px 18px;border:none;border-radius:8px;cursor:pointer;font-weight:600;font-size:.9rem;background:var(--p);color:#fff}
+.btn-s{background:var(--c);color:var(--t);border:1px solid var(--b)}
+.input,.select,.textarea{width:100%;padding:10px;border:1px solid var(--b);border-radius:8px;background:var(--c);color:var(--t);font-size:.9rem;margin-bottom:10px}
+.fg{margin-bottom:14px}.fg label{display:block;margin-bottom:6px;font-weight:600;font-size:.9rem}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--t);color:var(--c);padding:12px 20px;border-radius:8px;opacity:0;transition:opacity .3s;z-index:2000}
+.toast.show{opacity:1}
+.login-container{max-width:400px;margin:80px auto;padding:40px;background:var(--c);border-radius:12px;box-shadow:0 4px 6px rgba(0,0,0,.1)}
+.login-container h2{text-align:center;margin-bottom:24px;color:var(--p)}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tab{flex:1;padding:10px;text-align:center;cursor:pointer;border:1px solid var(--b);border-radius:8px}
+.tab.active{background:var(--p);color:#fff;border-color:var(--p)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.spec-card{padding:16px;border:2px solid var(--b);border-radius:10px;cursor:pointer;text-align:center;transition:all .2s}
+.spec-card:hover,.spec-card.active{border-color:var(--p);background:rgba(102,126,234,.05)}
+.chat-box{height:350px;overflow-y:auto;border:1px solid var(--b);border-radius:8px;padding:16px;background:var(--bg);margin-bottom:12px}
+.msg{padding:10px 14px;border-radius:12px;margin-bottom:10px;max-width:80%;line-height:1.5}
+.msg.user{background:var(--p);color:#fff;margin-left:auto}
+.msg.ai{background:var(--c);border:1px solid var(--b);margin-right:auto}
+.msg.paused{background:#fef3c7;color:#92400e;border:1px solid #fde68a;margin:10px 0;max-width:100%;text-align:center;font-weight:600}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px;text-align:left;border-bottom:1px solid var(--b);font-size:.85rem}
+th{background:var(--bg);font-weight:600;color:var(--tm)}
+.badge{display:inline-block;padding:4px 10px;border-radius:12px;font-size:.75rem;font-weight:600}
+.b-s{background:#d1fae5;color:#065f46}.b-w{background:#fef3c7;color:#92400e}.b-p{background:#dbeafe;color:#1e40af}
+.list-item{padding:12px;border:1px solid var(--b);border-radius:8px;margin-bottom:10px}
+.list-item strong{display:block;margin-bottom:4px}.list-item .meta{font-size:.85rem;color:var(--tm)}
+.empty{text-align:center;color:var(--tm);padding:20px}
+.emerg-banner{display:none;background:#fee2e2;border:2px solid #ef4444;color:#991b1b;padding:16px;border-radius:10px;margin-bottom:16px;text-align:center;font-weight:600}
+.emerg-banner.active{display:block}
 </style>
 </head>
 <body>
-<div class="container">
-  <div class="card">
-    <h1>🏥 MedScale Complete</h1>
-    <div id="status" class="status info">🔄 Initializing Clerk...</div>
-    <div id="clerk-sign-in"></div>
+
+<div id="loginScreen" class="login-container">
+  <h2>🏥 MedScale Complete</h2>
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('login')">Login</div>
+    <div class="tab" onclick="showTab('register')">Register</div>
+  </div>
+  <div id="loginForm">
+    <div class="fg"><label>Email</label><input class="input" id="loginEmail" type="email" value="patient@demo.com"></div>
+    <div class="fg"><label>Password</label><input class="input" id="loginPass" type="password" value="patient123"></div>
+    <button class="btn" onclick="login()" style="width:100%">Login</button>
+    <p style="text-align:center;margin-top:16px;font-size:.8rem;color:var(--tm)">Demo: patient@demo.com / patient123</p>
+  </div>
+  <div id="registerForm" style="display:none">
+    <div class="fg"><label>Name</label><input class="input" id="regName"></div>
+    <div class="fg"><label>Email</label><input class="input" id="regEmail" type="email"></div>
+    <div class="fg"><label>Password</label><input class="input" id="regPass" type="password"></div>
+    <button class="btn" onclick="register()" style="width:100%">Register</button>
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@clerk/clerk-js@5/dist/clerk.browser.js" crossorigin="anonymous"></script>
-<script>
-const statusEl = document.getElementById('status');
-const clerkSignInEl = document.getElementById('clerk-sign-in');
+<div id="appScreen" style="display:none">
+  <div class="container">
+    <div class="header">
+      <h1>🏥 MedScale Complete</h1>
+      <div style="display:flex;gap:10px;align-items:center">
+        <span id="userName"></span>
+        <span id="userRole" class="badge b-p"></span>
+        <button class="btn btn-s" onclick="logout()">Logout</button>
+      </div>
+    </div>
+    <div class="emerg-banner" id="emergBanner">🚨 Emergency Detected — Call: <a href="tel:112">112</a> / <a href="tel:911">911</a></div>
+    <div class="nav" id="navMenu"></div>
 
-function log(msg, type = 'info') {
-  console.log('[Clerk Debug]', msg);
-  statusEl.textContent += '\n' + msg;
-  statusEl.className = 'status ' + type;
+    <div class="module active" id="m-home">
+      <div class="card"><h2>👋 Welcome, <span id="homeName">User</span></h2>
+        <div class="grid">
+          <div class="spec-card" onclick="nav('checkin',this)"><div style="font-size:2rem">📋</div><div>Check-in</div></div>
+          <div class="spec-card" onclick="nav('chat',this)"><div style="font-size:2rem">💬</div><div>AI Chat</div></div>
+          <div class="spec-card" onclick="nav('meds',this)"><div style="font-size:2rem">💊</div><div>Meds & Vitals</div></div>
+          <div class="spec-card" onclick="nav('tools',this)"><div style="font-size:2rem">🧰</div><div>Tools</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="module" id="m-checkin">
+      <div class="card">
+        <h2>📋 Quick Triage</h2>
+        <div class="fg"><label>Symptom</label><input class="input" id="triageSymptom" placeholder="e.g., Headache"></div>
+        <div class="fg"><label>Severity (1-10)</label><input type="range" id="triageSeverity" min="1" max="10" value="5" oninput="document.getElementById('sevDisplay').textContent=this.value"><div style="text-align:center;font-size:1.5rem;font-weight:700;color:var(--p)" id="sevDisplay">5</div></div>
+        <div class="fg"><label>Notes</label><textarea class="textarea" id="triageNotes"></textarea></div>
+        <button class="btn" onclick="submitTriage()">Save Entry</button>
+      </div>
+      <div class="card"><h3>Recent Check-ins</h3><div id="checkinList"></div></div>
+    </div>
+
+    <div class="module" id="m-chat">
+      <div class="card">
+        <h2>💬 AI Specialist</h2>
+        <div class="grid" style="margin-bottom:16px">
+          <div class="spec-card active" onclick="pickSpec('general',this)"><div style="font-size:1.5rem">🩺</div><div>General</div></div>
+          <div class="spec-card" onclick="pickSpec('derm',this)"><div style="font-size:1.5rem">🧴</div><div>Dermatology</div></div>
+          <div class="spec-card" onclick="pickSpec('therapist',this)"><div style="font-size:1.5rem">🧠</div><div>Therapist</div></div>
+        </div>
+        <div class="chat-box" id="chatMsgs"><div class="msg ai">🤖 Hello! How can I help you today?</div></div>
+        <div style="display:flex;gap:8px">
+          <input class="input" id="chatIn" placeholder="Type your message..." onkeypress="if(event.key==='Enter')sendChat()" style="margin:0;flex:1">
+          <button class="btn" onclick="sendChat()">Send</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="module" id="m-meds">
+      <div class="card">
+        <h2>💊 Medications</h2>
+        <div style="display:flex;gap:8px;margin-bottom:16px">
+          <input class="input" id="medName" placeholder="Name" style="margin:0;flex:1">
+          <input class="input" id="medDose" placeholder="Dosage" style="margin:0;flex:1">
+          <button class="btn" onclick="addMed()">Add</button>
+        </div>
+        <table><thead><tr><th>Name</th><th>Dosage</th><th>Status</th><th>Action</th></tr></thead><tbody id="medTbl"></tbody></table>
+      </div>
+      <div class="card">
+        <h2>📊 Vitals</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:12px">
+          <input class="input" id="vBP" placeholder="BP (120/80)" style="margin:0">
+          <input class="input" id="vHR" placeholder="HR" type="number" style="margin:0">
+          <input class="input" id="vWt" placeholder="Weight" type="number" style="margin:0">
+        </div>
+        <button class="btn" onclick="addVital()">Log Vitals</button>
+        <div id="vitalsList" style="margin-top:16px"></div>
+      </div>
+    </div>
+
+    <div class="module" id="m-tools">
+      <div class="card">
+        <h2>🧰 Clinical Tools</h2>
+        <div class="grid">
+          <button class="spec-card" onclick="tool('bmi')"><div style="font-size:1.5rem">⚖️</div><div>BMI & BMR</div></button>
+          <button class="spec-card" onclick="tool('egfr')"><div style="font-size:1.5rem">🧪</div><div>Kidney eGFR</div></button>
+          <button class="spec-card" onclick="tool('interaction')"><div style="font-size:1.5rem">⚠️</div><div>Drug Interactions</div></button>
+          <button class="spec-card" onclick="tool('fhir')"><div style="font-size:1.5rem">🔗</div><div>FHIR Export</div></button>
+        </div>
+        <div id="toolOut" style="margin-top:16px"></div>
+      </div>
+    </div>
+
+    <div class="module" id="m-hipaa">
+      <div class="card">
+        <h2>🔒 HIPAA Suite</h2>
+        <div class="fg"><label>PHI Sanitizer</label><textarea class="textarea" id="phiIn" placeholder="Paste text with sensitive info..."></textarea>
+        <button class="btn" onclick="sanitizePHI()">Redact Identifiers</button>
+        <textarea class="textarea" id="phiOut" readonly style="margin-top:8px"></textarea></div>
+        <div class="fg"><label>DSAR Export</label><button class="btn btn-s" onclick="exportDSAR()">📥 Export My Data</button></div>
+      </div>
+    </div>
+
+    <div class="module" id="m-profile">
+      <div class="card">
+        <h2>👤 Profile</h2>
+        <div class="fg"><label>Name</label><input class="input" id="pName"></div>
+        <div class="fg"><label>Blood Group</label><select class="select" id="pBlood"><option>O+</option><option>A+</option><option>B+</option><option>AB+</option></select></div>
+        <div class="fg"><label>Allergies</label><textarea class="textarea" id="pAllerg"></textarea></div>
+        <button class="btn" onclick="saveProfile()">Save Profile</button>
+      </div>
+    </div>
+
+    <div class="module" id="m-dashboard">
+      <div class="card"><h2>👨‍⚕️ Clinician Dashboard</h2><div id="patientList"></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let token = localStorage.getItem('token');
+let user = JSON.parse(localStorage.getItem('user') || 'null');
+let curSpec = 'general';
+
+function toast(m) {
+  const t = document.getElementById('toast');
+  t.textContent = m;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
 }
 
-// ==========================================
-// ⚠️ PASTE YOUR REAL CLERK KEY HERE
-// ==========================================
-const CLERK_PUBLISHABLE_KEY = "pk_test_bmV4dC1tYXlmbHktNjE0OC5jbGVyay5hY2NvdW50cy5kZXYk";
-
-// Check if key is set
-if (!CLERK_PUBLISHABLE_KEY || CLERK_PUBLISHABLE_KEY.includes("YOUR_REAL_KEY")) {
-  log('❌ ERROR: Clerk Publishable Key is not set!\n\nPlease edit index.html and replace "pk_test_YOUR_REAL_KEY_HERE" with your actual key from https://dashboard.clerk.com/last-active?path=api-keys', 'error');
-} 
-// Check if Clerk SDK loaded
-else if (typeof Clerk === 'undefined') {
-  log('❌ ERROR: Clerk SDK failed to load!\n\nThis could be due to:\n1. Network issues\n2. Ad blocker\n3. CDN blocked\n\nTry hard refreshing (Ctrl+F5) or check your internet connection.', 'error');
-} 
-// Check if key format is valid
-else if (!CLERK_PUBLISHABLE_KEY.startsWith('pk_')) {
-  log('❌ ERROR: Invalid Clerk Publishable Key format!\n\nYour key should start with "pk_test_" or "pk_live_"\n\nCurrent key: ' + CLERK_PUBLISHABLE_KEY.substring(0, 20) + '...', 'error');
-} 
-else {
-  log('✅ Clerk SDK loaded successfully\n✅ Publishable key detected: ' + CLERK_PUBLISHABLE_KEY.substring(0, 30) + '...\n\n🔄 Loading Clerk instance...', 'info');
-  
+async function api(url, opts = {}) {
   try {
-    // Create Clerk instance
-    const clerk = new Clerk(CLERK_PUBLISHABLE_KEY);
-    
-    // Load Clerk
-    clerk.load().then(() => {
-      log('✅ Clerk loaded successfully!\n\n🔄 Mounting sign-in component...', 'info');
-      
-      try {
-        // Mount sign-in component
-        clerk.mountSignIn(clerkSignInEl, {
-          afterSignInUrl: '/',
-          afterSignUpUrl: '/'
-        });
-        
-        log('✅ Sign-in component mounted!\n\n🎉 You should see the Clerk login form below.\n\nIf you don\'t see it, check:\n1. Is the div #clerk-sign-in visible?\n2. Are there any CSS issues?\n3. Try hard refreshing (Ctrl+F5)', 'success');
-        
-        // Listen for auth state changes
-        clerk.addListener(({ user }) => {
-          if (user) {
-            log('✅ User signed in: ' + user.emailAddresses[0].emailAddress, 'success');
-            // Redirect to app after successful login
-            setTimeout(() => {
-              window.location.href = '/app';
-            }, 1000);
-          }
-        });
-        
-      } catch (mountError) {
-        log('❌ ERROR mounting sign-in component:\n\n' + mountError.message + '\n\nStack: ' + mountError.stack, 'error');
-      }
-      
-    }).catch((loadError) => {
-      log('❌ ERROR loading Clerk:\n\n' + loadError.message + '\n\nPossible causes:\n1. Invalid publishable key\n2. Clerk account not activated\n3. Network issues\n\nFull error: ' + JSON.stringify(loadError, null, 2), 'error');
-    });
-    
-  } catch (initError) {
-    log('❌ ERROR creating Clerk instance:\n\n' + initError.message + '\n\nStack: ' + initError.stack, 'error');
+    const res = await fetch(url, { ...opts, headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json', ...(opts.headers || {}) } });
+    return await res.json();
+  } catch (e) { return { error: e.message }; }
+}
+
+function showTab(tab) {
+  document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
+  document.getElementById('registerForm').style.display = tab === 'register' ? 'block' : 'none';
+  document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', (i === 0 && tab === 'login') || (i === 1 && tab === 'register')));
+}
+
+async function login() {
+  const email = document.getElementById('loginEmail').value;
+  const password = document.getElementById('loginPass').value;
+  if (!email || !password) return toast('Fill all fields');
+  const data = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) }).then(r => r.json());
+  if (data.token) {
+    token = data.token; user = data.user;
+    localStorage.setItem('token', token); localStorage.setItem('user', JSON.stringify(user));
+    showApp();
+  } else { toast('❌ ' + (data.error || 'Login failed')); }
+}
+
+async function register() {
+  const name = document.getElementById('regName').value;
+  const email = document.getElementById('regEmail').value;
+  const password = document.getElementById('regPass').value;
+  if (!name || !email || !password) return toast('Fill all fields');
+  const data = await fetch('/api/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, email, password }) }).then(r => r.json());
+  if (data.token) {
+    token = data.token; user = data.user;
+    localStorage.setItem('token', token); localStorage.setItem('user', JSON.stringify(user));
+    showApp();
+  } else { toast('❌ ' + (data.error || 'Failed')); }
+}
+
+function logout() { localStorage.removeItem('token'); localStorage.removeItem('user'); location.reload(); }
+
+function showApp() {
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('appScreen').style.display = 'block';
+  document.getElementById('userName').textContent = user.name;
+  document.getElementById('userRole').textContent = user.role;
+  document.getElementById('homeName').textContent = user.name.split(' ')[0];
+  
+  const nav = document.getElementById('navMenu');
+  if (user.role === 'patient') {
+    nav.innerHTML = '<div class="nav-item active" onclick="nav(\'home\',this)">🏠 Home</div><div class="nav-item" onclick="nav(\'checkin\',this)">📋 Check-in</div><div class="nav-item" onclick="nav(\'chat\',this)">💬 Chat</div><div class="nav-item" onclick="nav(\'meds\',this)">💊 Meds</div><div class="nav-item" onclick="nav(\'tools\',this)">🧰 Tools</div><div class="nav-item" onclick="nav(\'hipaa\',this)">🔒 HIPAA</div><div class="nav-item" onclick="nav(\'profile\',this)">👤 Profile</div>';
+    loadCheckins(); loadMeds(); loadVitals(); loadProfile();
+  } else {
+    nav.innerHTML = '<div class="nav-item active" onclick="nav(\'dashboard\',this)">👨‍⚕️ Dashboard</div><div class="nav-item" onclick="nav(\'chat\',this)">💬 Chat</div>';
+    loadPatients();
   }
 }
+
+function nav(id, el) {
+  document.querySelectorAll('.module').forEach(m => m.classList.remove('active'));
+  const target = document.getElementById('m-' + id);
+  if (target) target.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (el) el.classList.add('active');
+}
+
+async function submitTriage() {
+  const symptom = document.getElementById('triageSymptom').value;
+  const severity = parseInt(document.getElementById('triageSeverity').value);
+  const notes = document.getElementById('triageNotes').value;
+  if (!symptom) return toast('Enter a symptom');
+  await api('/api/checkins', { method: 'POST', body: JSON.stringify({ flow_type: 'triage', answers: { symptom, severity, notes } }) });
+  if (severity >= 8) { document.getElementById('emergBanner').classList.add('active'); toast('⚠️ High severity flagged!'); }
+  else { toast('✅ Saved'); }
+  document.getElementById('triageSymptom').value = ''; document.getElementById('triageNotes').value = '';
+  loadCheckins();
+}
+
+async function loadCheckins() {
+  const data = await api('/api/checkins');
+  document.getElementById('checkinList').innerHTML = data.length ? data.map(c => `<div class="list-item"><strong>${c.flow_type}</strong><div class="meta">${new Date(c.created_at).toLocaleString()}</div></div>`).join('') : '<p class="empty">None</p>';
+}
+
+function pickSpec(id, el) {
+  curSpec = id;
+  document.querySelectorAll('#m-chat .spec-card').forEach(c => c.classList.remove('active'));
+  if (el) el.classList.add('active');
+  document.getElementById('chatMsgs').innerHTML = `<div class="msg ai">🤖 Hello! I'm your AI ${id} specialist.</div>`;
+}
+
+async function sendChat() {
+  const inp = document.getElementById('chatIn');
+  const content = inp.value.trim();
+  if (!content) return;
+  if (/chest pain|suicide|kill myself|end my life/i.test(content)) {
+    document.getElementById('chatMsgs').innerHTML += `<div class="msg user">${content}</div><div class="msg paused">⚠️ Danger detected. Call 112/911 immediately.</div>`;
+    document.getElementById('emergBanner').classList.add('active');
+    inp.value = ''; return;
+  }
+  document.getElementById('chatMsgs').innerHTML += `<div class="msg user">${content}</div>`;
+  inp.value = '';
+  const data = await api('/api/chat', { method: 'POST', body: JSON.stringify({ specialist_id: curSpec, content }) });
+  document.getElementById('chatMsgs').innerHTML += `<div class="msg ai">${data.reply || 'I am here to help.'}</div>`;
+  document.getElementById('chatMsgs').scrollTop = document.getElementById('chatMsgs').scrollHeight;
+}
+
+async function loadMeds() {
+  const data = await api('/api/medications');
+  document.getElementById('medTbl').innerHTML = data.length ? data.map(m => `<tr><td>${m.name}</td><td>${m.dosage}</td><td><span class="badge b-${m.status==='taken'?'s':'w'}">${m.status}</span></td><td><button class="btn btn-s" onclick="logMed(${m.id},'taken')">Taken</button></td></tr>`).join('') : '<tr><td colspan="4" class="empty">None</td></tr>';
+}
+
+async function addMed() {
+  const name = document.getElementById('medName').value, dosage = document.getElementById('medDose').value;
+  if (!name || !dosage) return toast('Fill fields');
+  await api('/api/medications', { method: 'POST', body: JSON.stringify({ name, dosage, frequency: 'Daily' }) });
+  document.getElementById('medName').value = ''; document.getElementById('medDose').value = '';
+  toast('✅ Added'); loadMeds();
+}
+
+async function logMed(id, status) {
+  await api(`/api/medications/${id}/log`, { method: 'POST', body: JSON.stringify({ status }) });
+  loadMeds();
+}
+
+async function loadVitals() {
+  const data = await api('/api/vitals');
+  document.getElementById('vitalsList').innerHTML = data.length ? data.map(v => `<div class="list-item"><strong>${new Date(v.created_at).toLocaleString()}</strong><div class="meta">${v.bp ? 'BP: '+v.bp+' ' : ''}${v.hr ? 'HR: '+v.hr+' ' : ''}${v.weight ? 'Wt: '+v.weight+'kg' : ''}</div></div>`).join('') : '<p class="empty">None</p>';
+}
+
+async function addVital() {
+  const bp = document.getElementById('vBP').value, hr = document.getElementById('vHR').value, weight = document.getElementById('vWt').value;
+  if (!bp && !hr && !weight) return toast('Enter a value');
+  await api('/api/vitals', { method: 'POST', body: JSON.stringify({ bp, hr: hr?parseInt(hr):null, weight: weight?parseFloat(weight):null }) });
+  ['vBP','vHR','vWt'].forEach(id => document.getElementById(id).value = '');
+  toast('✅ Saved'); loadVitals();
+}
+
+function tool(name) {
+  const out = document.getElementById('toolOut');
+  out.style.display = 'block';
+  if (name === 'bmi') {
+    const h = prompt('Height (cm):'), w = prompt('Weight (kg):');
+    if (h && w) { const bmi = (w / ((h/100)**2)).toFixed(2); out.innerHTML = `<div class="card"><h3>BMI: ${bmi}</h3></div>`; }
+  } else if (name === 'fhir') {
+    const blob = new Blob([JSON.stringify({ resourceType: 'Bundle', type: 'collection' }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'fhir.json'; a.click();
+    out.innerHTML = `<div class="card"><h3>✅ FHIR Exported</h3></div>`;
+  } else {
+    out.innerHTML = `<div class="card"><h3>🛠️ ${name} tool loaded</h3></div>`;
+  }
+}
+
+function sanitizePHI() {
+  let text = document.getElementById('phiIn').value;
+  text = text.replace(/\b[A-Z][a-z]+ [A-Z][a-z]+\b/g, '[NAME]').replace(/\b\d{3}-\d{2}-\d{4}\b/g, '[SSN]').replace(/\b[\w.-]+@[\w.-]+\.\w+\b/g, '[EMAIL]');
+  document.getElementById('phiOut').value = text;
+  toast('✅ PHI redacted');
+}
+
+function exportDSAR() {
+  const blob = new Blob([JSON.stringify({ user, exportedAt: new Date().toISOString() }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'dsar.json'; a.click();
+  toast('📥 Exported');
+}
+
+async function loadProfile() {
+  const data = await api('/api/auth/me');
+  if (data && !data.error) {
+    document.getElementById('pName').value = data.name || '';
+    document.getElementById('pBlood').value = data.blood_group || 'O+';
+    document.getElementById('pAllerg').value = data.allergies || '';
+  }
+}
+
+async function saveProfile() {
+  await api('/api/profile', { method: 'PUT', body: JSON.stringify({ name: document.getElementById('pName').value, blood_group: document.getElementById('pBlood').value, allergies: document.getElementById('pAllerg').value }) });
+  toast('✅ Saved');
+}
+
+async function loadPatients() {
+  const data = await api('/api/clinician/patients');
+  document.getElementById('patientList').innerHTML = data.length ? data.map(p => `<div class="list-item"><strong>${p.name}</strong><div class="meta">${p.email}</div></div>`).join('') : '<p class="empty">None</p>';
+}
+
+if (token && user) showApp();
 </script>
 </body>
 </html>
