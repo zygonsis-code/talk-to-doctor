@@ -336,7 +336,7 @@ async function loadPatients() {
 // ⚠️ CRITICAL STEP: PASTE YOUR REAL CLERK KEY BELOW
 // Get it from: https://dashboard.clerk.com/last-active?path=api-keys
 // ==========================================
-const CLERK_PUBLISHABLE_KEY = "pk_test_YOUR_REAL_KEY_HERE"; 
+const CLERK_PUBLISHABLE_KEY = "pk_test_bmV4dC1tYXlmbHktNjE0OC5jbGVyay5hY2NvdW50cy5kZXYk"; 
 
 if (!CLERK_PUBLISHABLE_KEY || CLERK_PUBLISHABLE_KEY.includes("YOUR_REAL_KEY")) {
   document.body.innerHTML = "<div style='padding:40px; text-align:center; font-family:sans-serif;'><h1 style='color:red'>⚠️ Configuration Error</h1><p>You must replace <code>pk_test_YOUR_REAL_KEY_HERE</code> with your actual Clerk Publishable Key in <code>index.html</code>.</p><p>1. Go to <a href='https://dashboard.clerk.com/last-active?path=api-keys' target='_blank'>Clerk Dashboard</a><br>2. Copy your Publishable Key<br>3. Open index.html in GitHub, find this line, and paste it.</p></div>";
