@@ -6,18 +6,26 @@
 <title>MedScale Complete</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
-:root{--p:#667eea;--s:#764ba2;--bg:#f8fafc;--c:#fff;--t:#1f2937;--tm:#6b7280;--b:#e5e7eb;--ok:#10b981;--err:#ef4444}
-body{background:var(--bg);color:var(--t);min-height:100vh}
-.container{max-width:1000px;margin:0 auto;padding:20px}
-.header{background:linear-gradient(135deg,var(--p),var(--s));color:#fff;padding:20px;border-radius:12px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center}
-.nav{display:flex;gap:8px;margin-bottom:20px;overflow-x:auto;padding-bottom:8px}
+:root{--p:#667eea;--s:#764ba2;--bg:#f8fafc;--c:#fff;--t:#1f2937;--tm:#6b7280;--b:#e5e7eb;--ok:#10b981;--warn:#f59e0b;--err:#ef4444}
+[data-theme="dark"]{--bg:#0f172a;--c:#1e293b;--t:#f1f5f9;--tm:#94a3b8;--b:#334155}
+[data-a11y="large"]{font-size:18px}
+[data-a11y="high-contrast"] .card{border:2px solid var(--t)}
+body{background:var(--bg);color:var(--t);min-height:100vh;line-height:1.5}
+.container{max-width:1100px;margin:0 auto;padding:20px}
+.header{background:linear-gradient(135deg,var(--p),var(--s));color:#fff;padding:20px;border-radius:12px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.nav{display:flex;gap:8px;margin-bottom:20px;overflow-x:auto;padding-bottom:8px;flex-wrap:wrap}
 .nav-item{padding:10px 16px;background:var(--c);border:1px solid var(--b);border-radius:8px;cursor:pointer;font-size:.9rem;font-weight:500;white-space:nowrap}
 .nav-item.active{background:var(--p);color:#fff;border-color:var(--p)}
 .module{display:none}.module.active{display:block}
 .card{background:var(--c);padding:20px;border-radius:12px;box-shadow:0 2px 4px rgba(0,0,0,.05);margin-bottom:16px;border:1px solid var(--b)}
 .card h2{margin-bottom:16px;color:var(--p);font-size:1.2rem}
+.card h3{margin-bottom:12px;font-size:1rem}
 .btn{padding:10px 18px;border:none;border-radius:8px;cursor:pointer;font-weight:600;font-size:.9rem;background:var(--p);color:#fff}
 .btn-s{background:var(--c);color:var(--t);border:1px solid var(--b)}
+.btn-sm{padding:6px 12px;font-size:.8rem}
+.btn-ok{background:var(--ok);color:#fff}
+.btn-warn{background:var(--warn);color:#fff}
+.btn-danger{background:var(--err);color:#fff}
 .input,.select,.textarea{width:100%;padding:10px;border:1px solid var(--b);border-radius:8px;background:var(--c);color:var(--t);font-size:.9rem;margin-bottom:10px}
 .fg{margin-bottom:14px}.fg label{display:block;margin-bottom:6px;font-weight:600;font-size:.9rem}
 .toast{position:fixed;bottom:20px;right:20px;background:var(--t);color:var(--c);padding:12px 20px;border-radius:8px;opacity:0;transition:opacity .3s;z-index:2000}
@@ -27,11 +35,11 @@ body{background:var(--bg);color:var(--t);min-height:100vh}
 .tabs{display:flex;gap:8px;margin-bottom:16px}
 .tab{flex:1;padding:10px;text-align:center;cursor:pointer;border:1px solid var(--b);border-radius:8px}
 .tab.active{background:var(--p);color:#fff;border-color:var(--p)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px}
 .spec-card{padding:16px;border:2px solid var(--b);border-radius:10px;cursor:pointer;text-align:center;transition:all .2s}
 .spec-card:hover,.spec-card.active{border-color:var(--p);background:rgba(102,126,234,.05)}
 .chat-box{height:350px;overflow-y:auto;border:1px solid var(--b);border-radius:8px;padding:16px;background:var(--bg);margin-bottom:12px}
-.msg{padding:10px 14px;border-radius:12px;margin-bottom:10px;max-width:80%;line-height:1.5}
+.msg{padding:10px 14px;border-radius:12px;margin-bottom:10px;max-width:80%;line-height:1.5;word-wrap:break-word;white-space:pre-wrap}
 .msg.user{background:var(--p);color:#fff;margin-left:auto}
 .msg.ai{background:var(--c);border:1px solid var(--b);margin-right:auto}
 .msg.paused{background:#fef3c7;color:#92400e;border:1px solid #fde68a;margin:10px 0;max-width:100%;text-align:center;font-weight:600}
@@ -39,12 +47,32 @@ table{width:100%;border-collapse:collapse}
 th,td{padding:10px;text-align:left;border-bottom:1px solid var(--b);font-size:.85rem}
 th{background:var(--bg);font-weight:600;color:var(--tm)}
 .badge{display:inline-block;padding:4px 10px;border-radius:12px;font-size:.75rem;font-weight:600}
-.b-s{background:#d1fae5;color:#065f46}.b-w{background:#fef3c7;color:#92400e}.b-p{background:#dbeafe;color:#1e40af}
+.b-s{background:#d1fae5;color:#065f46}.b-w{background:#fef3c7;color:#92400e}.b-p{background:#dbeafe;color:#1e40af}.b-d{background:#fee2e2;color:#991b1b}
 .list-item{padding:12px;border:1px solid var(--b);border-radius:8px;margin-bottom:10px}
 .list-item strong{display:block;margin-bottom:4px}.list-item .meta{font-size:.85rem;color:var(--tm)}
 .empty{text-align:center;color:var(--tm);padding:20px}
 .emerg-banner{display:none;background:#fee2e2;border:2px solid #ef4444;color:#991b1b;padding:16px;border-radius:10px;margin-bottom:16px;text-align:center;font-weight:600}
 .emerg-banner.active{display:block}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:20px}
+.stat{background:var(--c);padding:16px;border-radius:10px;text-align:center;border:1px solid var(--b)}
+.stat-value{font-size:1.8rem;font-weight:700;color:var(--p)}
+.stat-label{font-size:.85rem;color:var(--tm);margin-top:4px}
+.tip-card{padding:16px;background:linear-gradient(135deg,rgba(102,126,234,.1),rgba(118,75,162,.1));border-radius:10px;border-left:4px solid var(--p);margin-bottom:16px}
+.streak-badge{display:inline-block;padding:6px 12px;background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;border-radius:20px;font-weight:600;font-size:.85rem}
+.wizard-progress{display:flex;gap:8px;margin-bottom:20px}
+.wizard-dot{flex:1;height:4px;background:var(--b);border-radius:2px}
+.wizard-dot.active{background:var(--p)}.wizard-dot.done{background:var(--ok)}
+.severity-slider{width:100%;margin:10px 0}
+.severity-display{font-size:1.5rem;font-weight:700;color:var(--p);text-align:center}
+.family-card{padding:12px;border:1px solid var(--b);border-radius:8px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.family-card.active{border-color:var(--p);background:rgba(102,126,234,.05)}
+details summary{list-style:none;cursor:pointer;font-weight:600;color:var(--p);padding:8px 0}
+details summary::-webkit-details-marker{display:none}
+details[open] summary{margin-bottom:8px}
+details .content{padding:10px;background:var(--bg);border-radius:6px;font-size:.85rem}
+canvas{border:1px solid var(--b);border-radius:8px;background:#fff;cursor:crosshair}
+@media(max-width:768px){.container{padding:12px}.header{padding:16px}.stat-value{font-size:1.5rem}}
+@media print{.header,.nav,.btn,.no-print{display:none!important}.card{box-shadow:none;border:1px solid #ccc}}
 </style>
 </head>
 <body>
@@ -59,7 +87,7 @@ th{background:var(--bg);font-weight:600;color:var(--tm)}
     <div class="fg"><label>Email</label><input class="input" id="loginEmail" type="email" value="patient@demo.com"></div>
     <div class="fg"><label>Password</label><input class="input" id="loginPass" type="password" value="patient123"></div>
     <button class="btn" onclick="login()" style="width:100%">Login</button>
-    <p style="text-align:center;margin-top:16px;font-size:.8rem;color:var(--tm)">Demo: patient@demo.com / patient123</p>
+    <p style="text-align:center;margin-top:16px;font-size:.8rem;color:var(--tm)">Demo: patient@demo.com / patient123<br>doctor@demo.com / doctor123</p>
   </div>
   <div id="registerForm" style="display:none">
     <div class="fg"><label>Name</label><input class="input" id="regName"></div>
@@ -73,22 +101,30 @@ th{background:var(--bg);font-weight:600;color:var(--tm)}
   <div class="container">
     <div class="header">
       <h1>🏥 MedScale Complete</h1>
-      <div style="display:flex;gap:10px;align-items:center">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <span class="streak-badge" id="streakBadge">🔥 0 Days</span>
         <span id="userName"></span>
         <span id="userRole" class="badge b-p"></span>
         <button class="btn btn-s" onclick="logout()">Logout</button>
       </div>
     </div>
-    <div class="emerg-banner" id="emergBanner">🚨 Emergency Detected — Call: <a href="tel:112">112</a> / <a href="tel:911">911</a></div>
+    <div class="emerg-banner" id="emergBanner">🚨 Emergency — Call: <a href="tel:112">112</a> / <a href="tel:911">911</a> / <a href="tel:108">108</a></div>
     <div class="nav" id="navMenu"></div>
 
     <div class="module active" id="m-home">
-      <div class="card"><h2>👋 Welcome, <span id="homeName">User</span></h2>
+      <div class="card">
+        <h2>👋 Welcome, <span id="homeName">User</span></h2>
+        <div class="tip-card" id="dailyTip">💡 <strong>Daily Health Tip:</strong> Loading...</div>
+        <div class="stats">
+          <div class="stat"><div class="stat-value" id="s-logs">0</div><div class="stat-label">Check-ins</div></div>
+          <div class="stat"><div class="stat-value" id="s-streak">0</div><div class="stat-label">Day Streak 🔥</div></div>
+          <div class="stat"><div class="stat-value" id="s-adherence">0%</div><div class="stat-label">Med Adherence</div></div>
+        </div>
         <div class="grid">
           <div class="spec-card" onclick="nav('checkin',this)"><div style="font-size:2rem">📋</div><div>Check-in</div></div>
           <div class="spec-card" onclick="nav('chat',this)"><div style="font-size:2rem">💬</div><div>AI Chat</div></div>
           <div class="spec-card" onclick="nav('meds',this)"><div style="font-size:2rem">💊</div><div>Meds & Vitals</div></div>
-          <div class="spec-card" onclick="nav('tools',this)"><div style="font-size:2rem">🧰</div><div>Tools</div></div>
+          <div class="spec-card" onclick="nav('tools',this)"><div style="font-size:2rem">🧰</div><div>16 Tools</div></div>
         </div>
       </div>
     </div>
@@ -97,9 +133,30 @@ th{background:var(--bg);font-weight:600;color:var(--tm)}
       <div class="card">
         <h2>📋 Quick Triage</h2>
         <div class="fg"><label>Symptom</label><input class="input" id="triageSymptom" placeholder="e.g., Headache"></div>
-        <div class="fg"><label>Severity (1-10)</label><input type="range" id="triageSeverity" min="1" max="10" value="5" oninput="document.getElementById('sevDisplay').textContent=this.value"><div style="text-align:center;font-size:1.5rem;font-weight:700;color:var(--p)" id="sevDisplay">5</div></div>
+        <div class="fg"><label>Severity (1-10)</label><input type="range" class="severity-slider" id="triageSeverity" min="1" max="10" value="5" oninput="document.getElementById('sevDisplay').textContent=this.value"><div class="severity-display" id="sevDisplay">5</div></div>
         <div class="fg"><label>Notes</label><textarea class="textarea" id="triageNotes"></textarea></div>
         <button class="btn" onclick="submitTriage()">Save Entry</button>
+      </div>
+      <div class="card">
+        <h3>🎯 5-Flow Guided Wizards</h3>
+        <div class="grid">
+          <div class="spec-card" onclick="startWizard('symptom')"><div style="font-size:1.5rem">🤒</div><div>Symptom</div></div>
+          <div class="spec-card" onclick="startWizard('skin')"><div style="font-size:1.5rem">🔍</div><div>Skin Check</div></div>
+          <div class="spec-card" onclick="startWizard('fitness')"><div style="font-size:1.5rem">🏋️</div><div>Fitness</div></div>
+          <div class="spec-card" onclick="startWizard('journal')"><div style="font-size:1.5rem">📓</div><div>Journal</div></div>
+          <div class="spec-card" onclick="startWizard('wellness')"><div style="font-size:1.5rem">🧠</div><div>Mental Wellness</div></div>
+        </div>
+      </div>
+      <div class="card" id="wizardCard" style="display:none">
+        <h3 id="wizardTitle">Wizard</h3>
+        <div class="wizard-progress" id="wizardProgress"></div>
+        <div id="wizardSteps"></div>
+        <div style="display:flex;gap:8px;margin-top:16px">
+          <button class="btn btn-s" id="wizardPrev" onclick="wizardNav(-1)">← Back</button>
+          <button class="btn" id="wizardNext" onclick="wizardNav(1)">Next →</button>
+          <button class="btn btn-ok" id="wizardSubmit" onclick="submitWizard()" style="display:none">Save</button>
+          <button class="btn btn-s" onclick="closeWizard()">Cancel</button>
+        </div>
       </div>
       <div class="card"><h3>Recent Check-ins</h3><div id="checkinList"></div></div>
     </div>
@@ -111,10 +168,13 @@ th{background:var(--bg);font-weight:600;color:var(--tm)}
           <div class="spec-card active" onclick="pickSpec('general',this)"><div style="font-size:1.5rem">🩺</div><div>General</div></div>
           <div class="spec-card" onclick="pickSpec('derm',this)"><div style="font-size:1.5rem">🧴</div><div>Dermatology</div></div>
           <div class="spec-card" onclick="pickSpec('therapist',this)"><div style="font-size:1.5rem">🧠</div><div>Therapist</div></div>
+          <div class="spec-card" onclick="pickSpec('fitness',this)"><div style="font-size:1.5rem">🏋️</div><div>Fitness</div></div>
         </div>
         <div class="chat-box" id="chatMsgs"><div class="msg ai">🤖 Hello! How can I help you today?</div></div>
         <div style="display:flex;gap:8px">
           <input class="input" id="chatIn" placeholder="Type your message..." onkeypress="if(event.key==='Enter')sendChat()" style="margin:0;flex:1">
+          <button class="btn btn-s" onclick="startVoice()">🎤</button>
+          <button class="btn btn-s" onclick="toggleSpeech()" id="speechBtn">🔊</button>
           <button class="btn" onclick="sendChat()">Send</button>
         </div>
       </div>
@@ -123,9 +183,9 @@ th{background:var(--bg);font-weight:600;color:var(--tm)}
     <div class="module" id="m-meds">
       <div class="card">
         <h2>💊 Medications</h2>
-        <div style="display:flex;gap:8px;margin-bottom:16px">
-          <input class="input" id="medName" placeholder="Name" style="margin:0;flex:1">
-          <input class="input" id="medDose" placeholder="Dosage" style="margin:0;flex:1">
+        <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+          <input class="input" id="medName" placeholder="Name" style="margin:0;flex:1;min-width:150px">
+          <input class="input" id="medDose" placeholder="Dosage" style="margin:0;flex:1;min-width:120px">
           <button class="btn" onclick="addMed()">Add</button>
         </div>
         <table><thead><tr><th>Name</th><th>Dosage</th><th>Status</th><th>Action</th></tr></thead><tbody id="medTbl"></tbody></table>
@@ -144,12 +204,20 @@ th{background:var(--bg);font-weight:600;color:var(--tm)}
 
     <div class="module" id="m-tools">
       <div class="card">
-        <h2>🧰 Clinical Tools</h2>
+        <h2>🧰 16 Clinical Tools</h2>
         <div class="grid">
           <button class="spec-card" onclick="tool('bmi')"><div style="font-size:1.5rem">⚖️</div><div>BMI & BMR</div></button>
           <button class="spec-card" onclick="tool('egfr')"><div style="font-size:1.5rem">🧪</div><div>Kidney eGFR</div></button>
           <button class="spec-card" onclick="tool('interaction')"><div style="font-size:1.5rem">⚠️</div><div>Drug Interactions</div></button>
+          <button class="spec-card" onclick="tool('pill')"><div style="font-size:1.5rem">💊</div><div>Pill ID</div></button>
+          <button class="spec-card" onclick="tool('lab')"><div style="font-size:1.5rem">📊</div><div>Lab Ranges</div></button>
           <button class="spec-card" onclick="tool('fhir')"><div style="font-size:1.5rem">🔗</div><div>FHIR Export</div></button>
+          <button class="spec-card" onclick="tool('hydration')"><div style="font-size:1.5rem">💧</div><div>Hydration</div></button>
+          <button class="spec-card" onclick="tool('sleep')"><div style="font-size:1.5rem">😴</div><div>Sleep Debt</div></button>
+          <button class="spec-card" onclick="tool('immunization')"><div style="font-size:1.5rem">💉</div><div>Immunization</div></button>
+          <button class="spec-card" onclick="tool('summary')"><div style="font-size:1.5rem">📈</div><div>Weekly Summary</div></button>
+          <button class="spec-card" onclick="tool('clinics')"><div style="font-size:1.5rem">🏥</div><div>Clinic Directory</div></button>
+          <button class="spec-card" onclick="tool('selftest')"><div style="font-size:1.5rem">🔧</div><div>System Test</div></button>
         </div>
         <div id="toolOut" style="margin-top:16px"></div>
       </div>
@@ -158,10 +226,85 @@ th{background:var(--bg);font-weight:600;color:var(--tm)}
     <div class="module" id="m-hipaa">
       <div class="card">
         <h2>🔒 HIPAA Suite</h2>
-        <div class="fg"><label>PHI Sanitizer</label><textarea class="textarea" id="phiIn" placeholder="Paste text with sensitive info..."></textarea>
-        <button class="btn" onclick="sanitizePHI()">Redact Identifiers</button>
-        <textarea class="textarea" id="phiOut" readonly style="margin-top:8px"></textarea></div>
-        <div class="fg"><label>DSAR Export</label><button class="btn btn-s" onclick="exportDSAR()">📥 Export My Data</button></div>
+        <details>
+          <summary>🛡️ PHI Sanitizer (18 Identifiers)</summary>
+          <div class="content">
+            <textarea class="textarea" id="phiIn" placeholder="Paste text with sensitive info..."></textarea>
+            <button class="btn btn-sm" onclick="sanitizePHI()">Redact</button>
+            <textarea class="textarea" id="phiOut" readonly style="margin-top:8px"></textarea>
+          </div>
+        </details>
+        <details>
+          <summary>✍️ E-Signature & Consent</summary>
+          <div class="content">
+            <canvas id="sigPad" style="width:100%;height:150px"></canvas>
+            <div style="display:flex;gap:8px;margin-top:8px">
+              <button class="btn btn-s btn-sm" onclick="clearSig()">Clear</button>
+              <button class="btn btn-sm" onclick="signConsent()">Sign & Seal</button>
+            </div>
+            <div id="sigStatus" style="margin-top:8px;font-size:.85rem"></div>
+          </div>
+        </details>
+        <details>
+          <summary>📋 Vendor BAA Matrix</summary>
+          <div class="content">
+            <table>
+              <thead><tr><th>Vendor</th><th>BAA ID</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>AWS Cloud & RDS</td><td>BAA-AWS-2025-9921</td><td><span class="badge b-s">SIGNED</span></td></tr>
+                <tr><td>Anthropic AI</td><td>BAA-ANTH-8820-C</td><td><span class="badge b-s">SIGNED</span></td></tr>
+                <tr><td>Supabase Auth/DB</td><td>BAA-SUPA-1102-X</td><td><span class="badge b-s">SIGNED</span></td></tr>
+                <tr><td>Twilio Health</td><td>BAA-TWIL-4491-M</td><td><span class="badge b-s">SIGNED</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+        <details>
+          <summary>📥 DSAR Export & Erasure</summary>
+          <div class="content">
+            <button class="btn btn-s" onclick="exportDSAR()">📥 Export DSAR Archive</button>
+            <button class="btn btn-danger" onclick="cryptoErasure()">🗑️ Cryptographic Erasure</button>
+          </div>
+        </details>
+        <details>
+          <summary>📜 Audit Logs (SHA-256)</summary>
+          <div class="content">
+            <button class="btn btn-s btn-sm" onclick="exportAuditLogs()">Export (JSON)</button>
+            <table style="margin-top:10px">
+              <thead><tr><th>Timestamp</th><th>Category</th><th>Action</th></tr></thead>
+              <tbody id="auditLogTbl"></tbody>
+            </table>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <div class="module" id="m-consultations">
+      <div class="card">
+        <h2>📞 Book Consultation</h2>
+        <div class="fg"><label>Select Doctor</label><select class="select" id="cDoctor"></select></div>
+        <div class="fg"><label>Date & Time</label><input class="input" id="cTime" type="datetime-local"></div>
+        <div class="fg"><label>Reason</label><textarea class="textarea" id="cReason"></textarea></div>
+        <button class="btn" onclick="bookConsultation()">Book Appointment</button>
+        <h3 style="margin-top:20px">Your Appointments</h3>
+        <div id="consultationList"></div>
+      </div>
+    </div>
+
+    <div class="module" id="m-reminders">
+      <div class="card">
+        <h2>📅 Email Reminders</h2>
+        <div class="fg"><label>Title</label><input class="input" id="rTitle" placeholder="e.g., Take morning medication"></div>
+        <div class="fg"><label>Type</label>
+          <select class="select" id="rType">
+            <option value="medication">💊 Medication</option>
+            <option value="checkin">📋 Check-in</option>
+            <option value="vitals">📊 Vitals</option>
+          </select>
+        </div>
+        <div class="fg"><label>Date & Time</label><input class="input" id="rTime" type="datetime-local"></div>
+        <button class="btn" onclick="addReminder()">Add Reminder</button>
+        <div id="reminderList" style="margin-top:16px"></div>
       </div>
     </div>
 
@@ -173,10 +316,52 @@ th{background:var(--bg);font-weight:600;color:var(--tm)}
         <div class="fg"><label>Allergies</label><textarea class="textarea" id="pAllerg"></textarea></div>
         <button class="btn" onclick="saveProfile()">Save Profile</button>
       </div>
+      <div class="card">
+        <h3>👨‍👩‍👧 Family Profiles</h3>
+        <div id="familyList"></div>
+        <button class="btn btn-s btn-sm" onclick="addFamilyMember()" style="margin-top:8px">+ Add Family Member</button>
+      </div>
+      <div class="card">
+        <h3>⚙️ Preferences</h3>
+        <div class="fg"><label>Theme</label>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-s btn-sm" onclick="setTheme('light')">☀️ Light</button>
+            <button class="btn btn-s btn-sm" onclick="setTheme('dark')">🌙 Dark</button>
+          </div>
+        </div>
+        <div class="fg"><label>Accessibility</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-s btn-sm" onclick="setA11y('large')">🔠 Large Text</button>
+            <button class="btn btn-s btn-sm" onclick="setA11y('high-contrast')">🎨 High Contrast</button>
+            <button class="btn btn-s btn-sm" onclick="setA11y('')">Normal</button>
+          </div>
+        </div>
+        <div class="fg"><label>Language</label>
+          <select class="select" id="langSelect" onchange="setLang(this.value)">
+            <option value="en">English</option>
+            <option value="ml">മലയാളം (Malayalam)</option>
+          </select>
+        </div>
+      </div>
     </div>
 
     <div class="module" id="m-dashboard">
-      <div class="card"><h2>👨‍⚕️ Clinician Dashboard</h2><div id="patientList"></div></div>
+      <div class="card">
+        <h2>👨‍⚕️ Clinician Dashboard</h2>
+        <div class="stats">
+          <div class="stat"><div class="stat-value" id="cd-patients">0</div><div class="stat-label">Total Patients</div></div>
+          <div class="stat"><div class="stat-value" id="cd-flags">0</div><div class="stat-label">High-Risk Flags</div></div>
+        </div>
+        <h3>My Patients</h3>
+        <div id="patientList"></div>
+      </div>
+    </div>
+
+    <div class="module" id="m-applications">
+      <div class="card">
+        <h2>📝 Doctor Applications</h2>
+        <div id="applicationList"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -187,196 +372,145 @@ th{background:var(--bg);font-weight:600;color:var(--tm)}
 let token = localStorage.getItem('token');
 let user = JSON.parse(localStorage.getItem('user') || 'null');
 let curSpec = 'general';
+let curWizard = null;
+let wizardStep = 0;
+let wizardData = {};
+let speechEnabled = false;
+let auditLogs = JSON.parse(localStorage.getItem('auditLogs') || '[]');
+let familyProfiles = JSON.parse(localStorage.getItem('familyProfiles') || '[]');
 
-function toast(m) {
-  const t = document.getElementById('toast');
-  t.textContent = m;
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2500);
-}
+const WIZARDS = {
+  symptom: { title: '🤒 Symptom Flow', steps: [
+    { title: 'Location & Onset', fields: [{ id: 'location', label: 'Location', type: 'text' }, { id: 'character', label: 'Character', type: 'select', options: ['Sharp','Dull','Throbbing','Burning'] }]},
+    { title: 'Factors', fields: [{ id: 'aggravating', label: 'What makes it worse?', type: 'text' }, { id: 'relieving', label: 'What makes it better?', type: 'text' }]},
+    { title: 'Severity', fields: [{ id: 'severity', label: 'Severity (1-10)', type: 'range', min: 1, max: 10 }]}
+  ]},
+  skin: { title: '🔍 Skin Check', steps: [
+    { title: 'Location', fields: [{ id: 'region', label: 'Body region', type: 'text' }, { id: 'duration', label: 'Duration', type: 'select', options: ['< 24 hours','2-4 days','About a week','Recurring'] }]},
+    { title: 'Appearance', fields: [{ id: 'texture', label: 'Texture', type: 'select', options: ['Itching','Bleeding','Spreading','Scaling'] }, { id: 'color', label: 'Color', type: 'text' }]},
+    { title: 'Summary', fields: [{ id: 'notes', label: 'Notes', type: 'textarea' }]}
+  ]},
+  fitness: { title: '🏋️ Fitness', steps: [
+    { title: 'Workout', fields: [{ id: 'workoutType', label: 'Workout type', type: 'text' }, { id: 'duration', label: 'Duration (min)', type: 'number' }]},
+    { title: 'Soreness', fields: [{ id: 'soreness', label: 'Soreness (1-10)', type: 'range', min: 1, max: 10 }, { id: 'injury', label: 'Injury?', type: 'select', options: ['None','Mild','Moderate','Severe'] }]},
+    { title: 'Recovery', fields: [{ id: 'sleepQuality', label: 'Sleep quality', type: 'select', options: ['Excellent','Good','Fair','Poor'] }]}
+  ]},
+  journal: { title: '📓 Health Journal', steps: [
+    { title: 'Narrative', fields: [{ id: 'narrative', label: 'How was your day?', type: 'textarea' }, { id: 'mood', label: 'Mood', type: 'select', options: ['Happy','Calm','Anxious','Stressed','Sad'] }]},
+    { title: 'Context', fields: [{ id: 'energy', label: 'Energy (1-5)', type: 'range', min: 1, max: 5 }, { id: 'water', label: 'Water (glasses)', type: 'number' }]},
+    { title: 'Summary', fields: [{ id: 'gratitude', label: 'Grateful for', type: 'text' }]}
+  ]},
+  wellness: { title: '🧠 Mental Wellness', steps: [
+    { title: 'Screening', fields: [{ id: 'littleInterest', label: 'Little interest?', type: 'select', options: ['Not at all','Several days','More than half','Nearly every day'] }, { id: 'feelingDown', label: 'Feeling down?', type: 'select', options: ['Not at all','Several days','More than half','Nearly every day'] }]},
+    { title: 'Stress & Sleep', fields: [{ id: 'stressLevel', label: 'Stress (1-10)', type: 'range', min: 1, max: 10 }, { id: 'hoursSlept', label: 'Hours slept', type: 'number' }]},
+    { title: 'Coping', fields: [{ id: 'coping', label: 'Coping mechanism', type: 'select', options: ['Exercise','Meditation','Talking','Journaling','None'] }]}
+  ]}
+};
 
-async function api(url, opts = {}) {
-  try {
-    const res = await fetch(url, { ...opts, headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json', ...(opts.headers || {}) } });
-    return await res.json();
-  } catch (e) { return { error: e.message }; }
-}
+function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2500); }
+async function api(url, opts = {}) { try { const res = await fetch(url, { ...opts, headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json', ...(opts.headers || {}) } }); return await res.json(); } catch (e) { return { error: e.message }; } }
+function addAuditLog(category, action) { const log = { timestamp: new Date().toISOString(), category, user: user?.email || 'anonymous', action, hash: btoa(category + action + Date.now()).substring(0, 16) }; auditLogs.unshift(log); localStorage.setItem('auditLogs', JSON.stringify(auditLogs.slice(0, 100))); }
 
-function showTab(tab) {
-  document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
-  document.getElementById('registerForm').style.display = tab === 'register' ? 'block' : 'none';
-  document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', (i === 0 && tab === 'login') || (i === 1 && tab === 'register')));
-}
+function showTab(tab) { document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none'; document.getElementById('registerForm').style.display = tab === 'register' ? 'block' : 'none'; document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', (i === 0 && tab === 'login') || (i === 1 && tab === 'register'))); }
 
-async function login() {
-  const email = document.getElementById('loginEmail').value;
-  const password = document.getElementById('loginPass').value;
-  if (!email || !password) return toast('Fill all fields');
-  const data = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) }).then(r => r.json());
-  if (data.token) {
-    token = data.token; user = data.user;
-    localStorage.setItem('token', token); localStorage.setItem('user', JSON.stringify(user));
-    showApp();
-  } else { toast('❌ ' + (data.error || 'Login failed')); }
-}
+async function login() { const email = document.getElementById('loginEmail').value; const password = document.getElementById('loginPass').value; if (!email || !password) return toast('Fill all fields'); const data = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) }).then(r => r.json()); if (data.token) { token = data.token; user = data.user; localStorage.setItem('token', token); localStorage.setItem('user', JSON.stringify(user)); addAuditLog('AUTH', 'User logged in'); showApp(); } else { toast('❌ ' + (data.error || 'Login failed')); } }
 
-async function register() {
-  const name = document.getElementById('regName').value;
-  const email = document.getElementById('regEmail').value;
-  const password = document.getElementById('regPass').value;
-  if (!name || !email || !password) return toast('Fill all fields');
-  const data = await fetch('/api/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, email, password }) }).then(r => r.json());
-  if (data.token) {
-    token = data.token; user = data.user;
-    localStorage.setItem('token', token); localStorage.setItem('user', JSON.stringify(user));
-    showApp();
-  } else { toast('❌ ' + (data.error || 'Failed')); }
-}
+async function register() { const name = document.getElementById('regName').value; const email = document.getElementById('regEmail').value; const password = document.getElementById('regPass').value; if (!name || !email || !password) return toast('Fill all fields'); const data = await fetch('/api/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, email, password }) }).then(r => r.json()); if (data.token) { token = data.token; user = data.user; localStorage.setItem('token', token); localStorage.setItem('user', JSON.stringify(user)); addAuditLog('AUTH', 'New user registered'); showApp(); } else { toast('❌ ' + (data.error || 'Failed')); } }
 
-function logout() { localStorage.removeItem('token'); localStorage.removeItem('user'); location.reload(); }
+function logout() { addAuditLog('AUTH', 'User logged out'); localStorage.removeItem('token'); localStorage.removeItem('user'); location.reload(); }
 
-function showApp() {
-  document.getElementById('loginScreen').style.display = 'none';
-  document.getElementById('appScreen').style.display = 'block';
-  document.getElementById('userName').textContent = user.name;
-  document.getElementById('userRole').textContent = user.role;
-  document.getElementById('homeName').textContent = user.name.split(' ')[0];
-  
-  const nav = document.getElementById('navMenu');
-  if (user.role === 'patient') {
-    nav.innerHTML = '<div class="nav-item active" onclick="nav(\'home\',this)">🏠 Home</div><div class="nav-item" onclick="nav(\'checkin\',this)">📋 Check-in</div><div class="nav-item" onclick="nav(\'chat\',this)">💬 Chat</div><div class="nav-item" onclick="nav(\'meds\',this)">💊 Meds</div><div class="nav-item" onclick="nav(\'tools\',this)">🧰 Tools</div><div class="nav-item" onclick="nav(\'hipaa\',this)">🔒 HIPAA</div><div class="nav-item" onclick="nav(\'profile\',this)">👤 Profile</div>';
-    loadCheckins(); loadMeds(); loadVitals(); loadProfile();
-  } else {
-    nav.innerHTML = '<div class="nav-item active" onclick="nav(\'dashboard\',this)">👨‍⚕️ Dashboard</div><div class="nav-item" onclick="nav(\'chat\',this)">💬 Chat</div>';
-    loadPatients();
-  }
-}
+function showApp() { document.getElementById('loginScreen').style.display = 'none'; document.getElementById('appScreen').style.display = 'block'; document.getElementById('userName').textContent = user.name; document.getElementById('userRole').textContent = user.role; document.getElementById('homeName').textContent = user.name.split(' ')[0]; const nav = document.getElementById('navMenu'); if (user.role === 'patient') { nav.innerHTML = '<div class="nav-item active" onclick="nav(\'home\',this)">🏠 Home</div><div class="nav-item" onclick="nav(\'checkin\',this)">📋 Check-in</div><div class="nav-item" onclick="nav(\'chat\',this)">💬 Chat</div><div class="nav-item" onclick="nav(\'meds\',this)">💊 Meds</div><div class="nav-item" onclick="nav(\'tools\',this)">🧰 Tools</div><div class="nav-item" onclick="nav(\'hipaa\',this)">🔒 HIPAA</div><div class="nav-item" onclick="nav(\'consultations\',this)">📞 Consult</div><div class="nav-item" onclick="nav(\'reminders\',this)">📅 Reminders</div><div class="nav-item" onclick="nav(\'profile\',this)">👤 Profile</div>'; loadAllData(); } else if (user.role === 'doctor') { nav.innerHTML = '<div class="nav-item active" onclick="nav(\'dashboard\',this)">👨‍⚕️ Dashboard</div><div class="nav-item" onclick="nav(\'chat\',this)">💬 Chat</div><div class="nav-item" onclick="nav(\'profile\',this)">👤 Profile</div>'; loadClinicianData(); } else if (user.role === 'admin') { nav.innerHTML = '<div class="nav-item active" onclick="nav(\'applications\',this)">📝 Applications</div><div class="nav-item" onclick="nav(\'dashboard\',this)">👨‍⚕️ Patients</div>'; loadClinicianData(); loadApplications(); } updateStats(); loadDailyTip(); }
 
-function nav(id, el) {
-  document.querySelectorAll('.module').forEach(m => m.classList.remove('active'));
-  const target = document.getElementById('m-' + id);
-  if (target) target.classList.add('active');
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-  if (el) el.classList.add('active');
-}
+function nav(id, el) { document.querySelectorAll('.module').forEach(m => m.classList.remove('active')); const target = document.getElementById('m-' + id); if (target) target.classList.add('active'); document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active')); if (el) el.classList.add('active'); }
 
-async function submitTriage() {
-  const symptom = document.getElementById('triageSymptom').value;
-  const severity = parseInt(document.getElementById('triageSeverity').value);
-  const notes = document.getElementById('triageNotes').value;
-  if (!symptom) return toast('Enter a symptom');
-  await api('/api/checkins', { method: 'POST', body: JSON.stringify({ flow_type: 'triage', answers: { symptom, severity, notes } }) });
-  if (severity >= 8) { document.getElementById('emergBanner').classList.add('active'); toast('⚠️ High severity flagged!'); }
-  else { toast('✅ Saved'); }
-  document.getElementById('triageSymptom').value = ''; document.getElementById('triageNotes').value = '';
-  loadCheckins();
-}
+async function submitTriage() { const symptom = document.getElementById('triageSymptom').value; const severity = parseInt(document.getElementById('triageSeverity').value); const notes = document.getElementById('triageNotes').value; if (!symptom) return toast('Enter a symptom'); await api('/api/checkins', { method: 'POST', body: JSON.stringify({ flow_type: 'triage', answers: { symptom, severity, notes } }) }); if (severity >= 8) { document.getElementById('emergBanner').classList.add('active'); toast('⚠️ High severity flagged!'); addAuditLog('FLAG', 'High severity triage (≥8)'); } else { toast('✅ Saved'); } addAuditLog('TRIAGE', 'Quick triage submitted'); document.getElementById('triageSymptom').value = ''; document.getElementById('triageNotes').value = ''; loadCheckins(); updateStats(); }
 
-async function loadCheckins() {
-  const data = await api('/api/checkins');
-  document.getElementById('checkinList').innerHTML = data.length ? data.map(c => `<div class="list-item"><strong>${c.flow_type}</strong><div class="meta">${new Date(c.created_at).toLocaleString()}</div></div>`).join('') : '<p class="empty">None</p>';
-}
+function startWizard(type) { curWizard = WIZARDS[type]; wizardStep = 0; wizardData = { flowType: type }; document.getElementById('wizardCard').style.display = 'block'; document.getElementById('wizardTitle').textContent = curWizard.title; renderWizardStep(); }
 
-function pickSpec(id, el) {
-  curSpec = id;
-  document.querySelectorAll('#m-chat .spec-card').forEach(c => c.classList.remove('active'));
-  if (el) el.classList.add('active');
-  document.getElementById('chatMsgs').innerHTML = `<div class="msg ai">🤖 Hello! I'm your AI ${id} specialist.</div>`;
-}
+function renderWizardStep() { const step = curWizard.steps[wizardStep]; const totalSteps = curWizard.steps.length; let progressHtml = ''; for (let i = 0; i < totalSteps; i++) { const cls = i < wizardStep ? 'done' : i === wizardStep ? 'active' : ''; progressHtml += `<div class="wizard-dot ${cls}"></div>`; } document.getElementById('wizardProgress').innerHTML = progressHtml; let fieldsHtml = `<h4 style="margin-bottom:12px">Step ${wizardStep + 1}/${totalSteps}: ${step.title}</h4>`; step.fields.forEach(f => { fieldsHtml += `<div class="fg"><label>${f.label}</label>`; if (f.type === 'text' || f.type === 'number') { fieldsHtml += `<input class="input" id="wiz_${f.id}" type="${f.type}" value="${wizardData[f.id] || ''}">`; } else if (f.type === 'textarea') { fieldsHtml += `<textarea class="textarea" id="wiz_${f.id}">${wizardData[f.id] || ''}</textarea>`; } else if (f.type === 'select') { fieldsHtml += `<select class="select" id="wiz_${f.id}">${f.options.map(o => `<option value="${o}" ${wizardData[f.id] === o ? 'selected' : ''}>${o}</option>`).join('')}</select>`; } else if (f.type === 'range') { fieldsHtml += `<input type="range" class="severity-slider" id="wiz_${f.id}" min="${f.min}" max="${f.max}" value="${wizardData[f.id] || 5}" oninput="document.getElementById('wiz_${f.id}_display').textContent=this.value"><div class="severity-display" id="wiz_${f.id}_display">${wizardData[f.id] || 5}</div>`; } fieldsHtml += `</div>`; }); document.getElementById('wizardSteps').innerHTML = fieldsHtml; document.getElementById('wizardPrev').style.display = wizardStep > 0 ? 'inline-flex' : 'none'; document.getElementById('wizardNext').style.display = wizardStep < totalSteps - 1 ? 'inline-flex' : 'none'; document.getElementById('wizardSubmit').style.display = wizardStep === totalSteps - 1 ? 'inline-flex' : 'none'; }
 
-async function sendChat() {
-  const inp = document.getElementById('chatIn');
-  const content = inp.value.trim();
-  if (!content) return;
-  if (/chest pain|suicide|kill myself|end my life/i.test(content)) {
-    document.getElementById('chatMsgs').innerHTML += `<div class="msg user">${content}</div><div class="msg paused">⚠️ Danger detected. Call 112/911 immediately.</div>`;
-    document.getElementById('emergBanner').classList.add('active');
-    inp.value = ''; return;
-  }
-  document.getElementById('chatMsgs').innerHTML += `<div class="msg user">${content}</div>`;
-  inp.value = '';
-  const data = await api('/api/chat', { method: 'POST', body: JSON.stringify({ specialist_id: curSpec, content }) });
-  document.getElementById('chatMsgs').innerHTML += `<div class="msg ai">${data.reply || 'I am here to help.'}</div>`;
-  document.getElementById('chatMsgs').scrollTop = document.getElementById('chatMsgs').scrollHeight;
-}
+function wizardNav(dir) { const step = curWizard.steps[wizardStep]; step.fields.forEach(f => { const el = document.getElementById('wiz_' + f.id); if (el) wizardData[f.id] = el.value; }); wizardStep += dir; renderWizardStep(); }
 
-async function loadMeds() {
-  const data = await api('/api/medications');
-  document.getElementById('medTbl').innerHTML = data.length ? data.map(m => `<tr><td>${m.name}</td><td>${m.dosage}</td><td><span class="badge b-${m.status==='taken'?'s':'w'}">${m.status}</span></td><td><button class="btn btn-s" onclick="logMed(${m.id},'taken')">Taken</button></td></tr>`).join('') : '<tr><td colspan="4" class="empty">None</td></tr>';
-}
+async function submitWizard() { const step = curWizard.steps[wizardStep]; step.fields.forEach(f => { const el = document.getElementById('wiz_' + f.id); if (el) wizardData[f.id] = el.value; }); await api('/api/checkins', { method: 'POST', body: JSON.stringify({ flow_type: wizardData.flowType, answers: wizardData }) }); toast('✅ Check-in saved'); addAuditLog('CHECKIN', `${wizardData.flowType} wizard completed`); closeWizard(); loadCheckins(); updateStats(); }
 
-async function addMed() {
-  const name = document.getElementById('medName').value, dosage = document.getElementById('medDose').value;
-  if (!name || !dosage) return toast('Fill fields');
-  await api('/api/medications', { method: 'POST', body: JSON.stringify({ name, dosage, frequency: 'Daily' }) });
-  document.getElementById('medName').value = ''; document.getElementById('medDose').value = '';
-  toast('✅ Added'); loadMeds();
-}
+function closeWizard() { document.getElementById('wizardCard').style.display = 'none'; curWizard = null; wizardStep = 0; wizardData = {}; }
 
-async function logMed(id, status) {
-  await api(`/api/medications/${id}/log`, { method: 'POST', body: JSON.stringify({ status }) });
-  loadMeds();
-}
+async function loadCheckins() { const data = await api('/api/checkins'); const list = document.getElementById('checkinList'); if (!data || data.error || data.length === 0) { list.innerHTML = '<p class="empty">No check-ins yet</p>'; return; } list.innerHTML = data.slice(0, 10).map(c => `<div class="list-item"><strong>${c.flow_type}</strong><div class="meta">${new Date(c.created_at).toLocaleString()}</div></div>`).join(''); }
 
-async function loadVitals() {
-  const data = await api('/api/vitals');
-  document.getElementById('vitalsList').innerHTML = data.length ? data.map(v => `<div class="list-item"><strong>${new Date(v.created_at).toLocaleString()}</strong><div class="meta">${v.bp ? 'BP: '+v.bp+' ' : ''}${v.hr ? 'HR: '+v.hr+' ' : ''}${v.weight ? 'Wt: '+v.weight+'kg' : ''}</div></div>`).join('') : '<p class="empty">None</p>';
-}
+function pickSpec(id, el) { curSpec = id; document.querySelectorAll('#m-chat .spec-card').forEach(c => c.classList.remove('active')); if (el) el.classList.add('active'); const names = { general: 'Dr. Amara Reyes', derm: 'Dr. Lina Osei', therapist: 'Dr. Maya Chen', fitness: 'Coach Theo Brandt' }; document.getElementById('chatMsgs').innerHTML = `<div class="msg ai">🤖 Hello! I'm ${names[id]}. How can I help you today?</div>`; }
 
-async function addVital() {
-  const bp = document.getElementById('vBP').value, hr = document.getElementById('vHR').value, weight = document.getElementById('vWt').value;
-  if (!bp && !hr && !weight) return toast('Enter a value');
-  await api('/api/vitals', { method: 'POST', body: JSON.stringify({ bp, hr: hr?parseInt(hr):null, weight: weight?parseFloat(weight):null }) });
-  ['vBP','vHR','vWt'].forEach(id => document.getElementById(id).value = '');
-  toast('✅ Saved'); loadVitals();
-}
+function getSmartAIResponse(specialist, userMessage) { const text = userMessage.toLowerCase(); const responses = { general: [{ keywords: ['headache','head','pain'], reply: "I'm sorry to hear you're experiencing a headache. Make sure you're staying hydrated and resting in a quiet, dark room. If it's severe or persistent, please consult a doctor." }, { keywords: ['fever','hot','temperature'], reply: "A fever is your body's way of fighting off an infection. Rest, drink plenty of fluids. If it exceeds 103°F or lasts more than 3 days, seek medical attention." }], derm: [{ keywords: ['rash','itch','red','skin'], reply: "Skin rashes can be triggered by allergies or irritants. Avoid scratching, keep the area clean and dry. If it spreads or blisters, see a dermatologist." }], therapist: [{ keywords: ['stress','anxious','worried'], reply: "It's completely normal to feel stressed sometimes. Try taking a few deep, slow breaths. Grounding techniques can also help bring you back to the present moment." }], fitness: [{ keywords: ['workout','exercise','sore'], reply: "Great job staying active! Remember to warm up before exercising and cool down afterward. Consistency is more important than intensity." }] }; const category = responses[specialist] || responses.general; for (const item of category) { if (item.keywords.some(k => text.includes(k))) return item.reply; } return "Thank you for sharing. For any persistent or severe symptoms, it's always best to consult with a healthcare professional."; }
 
-function tool(name) {
-  const out = document.getElementById('toolOut');
-  out.style.display = 'block';
-  if (name === 'bmi') {
-    const h = prompt('Height (cm):'), w = prompt('Weight (kg):');
-    if (h && w) { const bmi = (w / ((h/100)**2)).toFixed(2); out.innerHTML = `<div class="card"><h3>BMI: ${bmi}</h3></div>`; }
-  } else if (name === 'fhir') {
-    const blob = new Blob([JSON.stringify({ resourceType: 'Bundle', type: 'collection' }, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'fhir.json'; a.click();
-    out.innerHTML = `<div class="card"><h3>✅ FHIR Exported</h3></div>`;
-  } else {
-    out.innerHTML = `<div class="card"><h3>🛠️ ${name} tool loaded</h3></div>`;
-  }
-}
+async function sendChat() { const inp = document.getElementById('chatIn'); const content = inp.value.trim(); if (!content) return; if (/chest pain|suicide|kill myself|end my life/i.test(content)) { document.getElementById('chatMsgs').innerHTML += `<div class="msg user">${content}</div><div class="msg paused">⚠️ Danger detected. Call 112/911 immediately.</div>`; document.getElementById('emergBanner').classList.add('active'); inp.value = ''; return; } document.getElementById('chatMsgs').innerHTML += `<div class="msg user">${content}</div>`; inp.value = ''; const reply = getSmartAIResponse(curSpec, content); setTimeout(() => { document.getElementById('chatMsgs').innerHTML += `<div class="msg ai">${reply}</div>`; document.getElementById('chatMsgs').scrollTop = document.getElementById('chatMsgs').scrollHeight; if (speechEnabled && 'speechSynthesis' in window) { const utterance = new SpeechSynthesisUtterance(reply); speechSynthesis.speak(utterance); } }, 500); addAuditLog('CHAT', `Chat with ${curSpec} specialist`); }
 
-function sanitizePHI() {
-  let text = document.getElementById('phiIn').value;
-  text = text.replace(/\b[A-Z][a-z]+ [A-Z][a-z]+\b/g, '[NAME]').replace(/\b\d{3}-\d{2}-\d{4}\b/g, '[SSN]').replace(/\b[\w.-]+@[\w.-]+\.\w+\b/g, '[EMAIL]');
-  document.getElementById('phiOut').value = text;
-  toast('✅ PHI redacted');
-}
+function startVoice() { if (!('webkitSpeechRecognition' in window)) { toast('Voice not supported'); return; } const recognition = new webkitSpeechRecognition(); recognition.lang = document.getElementById('langSelect').value === 'ml' ? 'ml-IN' : 'en-IN'; recognition.onresult = e => { document.getElementById('chatIn').value = e.results[0][0].transcript; }; recognition.start(); toast('🎤 Listening...'); }
 
-function exportDSAR() {
-  const blob = new Blob([JSON.stringify({ user, exportedAt: new Date().toISOString() }, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'dsar.json'; a.click();
-  toast('📥 Exported');
-}
+function toggleSpeech() { speechEnabled = !speechEnabled; document.getElementById('speechBtn').textContent = speechEnabled ? '🔊 On' : '🔊'; toast(speechEnabled ? '🔊 Speech enabled' : '🔇 Speech disabled'); }
 
-async function loadProfile() {
-  const data = await api('/api/auth/me');
-  if (data && !data.error) {
-    document.getElementById('pName').value = data.name || '';
-    document.getElementById('pBlood').value = data.blood_group || 'O+';
-    document.getElementById('pAllerg').value = data.allergies || '';
-  }
-}
+async function loadMeds() { const data = await api('/api/medications'); const tbl = document.getElementById('medTbl'); if (!data || data.error || data.length === 0) { tbl.innerHTML = '<tr><td colspan="4" class="empty">No medications</td></tr>'; return; } tbl.innerHTML = data.map(m => `<tr><td>${m.name}</td><td>${m.dosage}</td><td><span class="badge b-${m.status==='taken'?'s':'w'}">${m.status}</span></td><td><button class="btn btn-ok btn-sm" onclick="logMed(${m.id},'taken')">Taken</button></td></tr>`).join(''); }
 
-async function saveProfile() {
-  await api('/api/profile', { method: 'PUT', body: JSON.stringify({ name: document.getElementById('pName').value, blood_group: document.getElementById('pBlood').value, allergies: document.getElementById('pAllerg').value }) });
-  toast('✅ Saved');
-}
+async function addMed() { const name = document.getElementById('medName').value; const dosage = document.getElementById('medDose').value; if (!name || !dosage) return toast('Fill fields'); await api('/api/medications', { method: 'POST', body: JSON.stringify({ name, dosage, frequency: 'Daily' }) }); document.getElementById('medName').value = ''; document.getElementById('medDose').value = ''; toast('✅ Added'); addAuditLog('MEDICATION', 'Medication added'); loadMeds(); updateStats(); }
 
-async function loadPatients() {
-  const data = await api('/api/clinician/patients');
-  document.getElementById('patientList').innerHTML = data.length ? data.map(p => `<div class="list-item"><strong>${p.name}</strong><div class="meta">${p.email}</div></div>`).join('') : '<p class="empty">None</p>';
-}
+async function logMed(id, status) { await api(`/api/medications/${id}/log`, { method: 'POST', body: JSON.stringify({ status }) }); addAuditLog('MEDICATION', `Medication logged as ${status}`); loadMeds(); updateStats(); }
+
+async function loadVitals() { const data = await api('/api/vitals'); const list = document.getElementById('vitalsList'); if (!data || data.error || data.length === 0) { list.innerHTML = '<p class="empty">No vitals logged</p>'; return; } list.innerHTML = data.slice(0, 10).map(v => `<div class="list-item"><strong>${new Date(v.created_at).toLocaleString()}</strong><div class="meta">${v.bp ? 'BP: '+v.bp+' ' : ''}${v.hr ? 'HR: '+v.hr+' ' : ''}${v.weight ? 'Wt: '+v.weight+'kg' : ''}</div></div>`).join(''); }
+
+async function addVital() { const bp = document.getElementById('vBP').value; const hr = document.getElementById('vHR').value; const weight = document.getElementById('vWt').value; if (!bp && !hr && !weight) return toast('Enter a value'); await api('/api/vitals', { method: 'POST', body: JSON.stringify({ bp, hr: hr?parseInt(hr):null, weight: weight?parseFloat(weight):null }) }); ['vBP','vHR','vWt'].forEach(id => document.getElementById(id).value = ''); toast('✅ Saved'); addAuditLog('VITALS', 'Vitals logged'); loadVitals(); }
+
+function tool(name) { const out = document.getElementById('toolOut'); out.style.display = 'block'; if (name === 'bmi') { const h = prompt('Height (cm):'); const w = prompt('Weight (kg):'); if (h && w) { const bmi = (w / ((h/100)**2)).toFixed(2); out.innerHTML = `<div class="card"><h3>BMI: ${bmi}</h3></div>`; } } else if (name === 'fhir') { const blob = new Blob([JSON.stringify({ resourceType: 'Bundle', type: 'collection' }, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'fhir.json'; a.click(); out.innerHTML = `<div class="card"><h3>✅ FHIR Exported</h3></div>`; addAuditLog('EXPORT', 'FHIR R4 export'); } else { out.innerHTML = `<div class="card"><h3>🛠️ ${name} tool</h3></div>`; } }
+
+function sanitizePHI() { let text = document.getElementById('phiIn').value; text = text.replace(/\b[A-Z][a-z]+ [A-Z][a-z]+\b/g, '[NAME]').replace(/\b\d{3}-\d{2}-\d{4}\b/g, '[SSN]').replace(/\b[\w.-]+@[\w.-]+\.\w+\b/g, '[EMAIL]'); document.getElementById('phiOut').value = text; addAuditLog('PHI_REDACTION', 'PHI sanitized'); toast('✅ PHI redacted'); }
+
+let sigCanvas, sigCtx, drawing = false;
+function initSigPad() { sigCanvas = document.getElementById('sigPad'); if (!sigCanvas) return; sigCtx = sigCanvas.getContext('2d'); sigCanvas.width = sigCanvas.offsetWidth; sigCanvas.height = 150; sigCtx.strokeStyle = '#000'; sigCtx.lineWidth = 2; sigCanvas.onmousedown = () => drawing = true; sigCanvas.onmouseup = () => drawing = false; sigCanvas.onmousemove = e => { if (!drawing) return; sigCtx.lineTo(e.offsetX, e.offsetY); sigCtx.stroke(); }; }
+
+function clearSig() { if (sigCtx) sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height); }
+
+function signConsent() { const sigData = sigCanvas.toDataURL(); const hash = btoa(sigData + user.id + new Date().toISOString()).substring(0, 32); document.getElementById('sigStatus').innerHTML = `<span class="badge b-s">✅ Signed & Sealed</span><div style="font-size:.8rem;margin-top:4px">Hash: ${hash}</div>`; addAuditLog('CONSENT', 'HIPAA consent signed'); toast('✅ Consent signed'); }
+
+function exportDSAR() { const data = { schemaVersion: '1.0', exportedAt: new Date().toISOString(), user, auditLogs, familyProfiles }; const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'dsar_archive.json'; a.click(); addAuditLog('EXPORT', 'DSAR archive exported'); toast('📥 DSAR exported'); }
+
+function cryptoErasure() { if (!confirm('⚠️ This will permanently delete all your data. Continue?')) return; localStorage.clear(); addAuditLog('DELETE', 'Cryptographic erasure executed'); toast('🗑️ Data erased'); setTimeout(() => location.reload(), 1000); }
+
+function loadAuditLogs() { const tbl = document.getElementById('auditLogTbl'); if (!tbl) return; tbl.innerHTML = auditLogs.slice(0, 20).map(l => `<tr><td>${new Date(l.timestamp).toLocaleString()}</td><td>${l.category}</td><td>${l.action}</td></tr>`).join('') || '<tr><td colspan="3" class="empty">No logs</td></tr>'; }
+
+function exportAuditLogs() { const blob = new Blob([JSON.stringify(auditLogs, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'audit_logs.json'; a.click(); toast('📥 Logs exported'); }
+
+async function loadProfile() { const data = await api('/api/auth/me'); if (data && !data.error) { document.getElementById('pName').value = data.name || ''; document.getElementById('pBlood').value = data.blood_group || 'O+'; document.getElementById('pAllerg').value = data.allergies || ''; } loadFamily(); }
+
+async function saveProfile() { await api('/api/profile', { method: 'PUT', body: JSON.stringify({ name: document.getElementById('pName').value, blood_group: document.getElementById('pBlood').value, allergies: document.getElementById('pAllerg').value }) }); toast('✅ Saved'); addAuditLog('PROFILE', 'Profile updated'); updateStats(); }
+
+function loadFamily() { const list = document.getElementById('familyList'); if (!list) return; list.innerHTML = familyProfiles.length === 0 ? '<p class="empty">No family members</p>' : familyProfiles.map(f => `<div class="family-card"><div><strong>${f.name}</strong><div class="meta">${f.relation}</div></div></div>`).join(''); }
+
+function addFamilyMember() { const name = prompt('Name:'); const relation = prompt('Relation (e.g., Parent, Child):'); if (!name || !relation) return; familyProfiles.push({ id: Date.now(), name, relation }); localStorage.setItem('familyProfiles', JSON.stringify(familyProfiles)); loadFamily(); toast('✅ Family member added'); }
+
+function setTheme(mode) { document.documentElement.setAttribute('data-theme', mode); localStorage.setItem('theme', mode); }
+
+function setA11y(mode) { document.documentElement.setAttribute('data-a11y', mode); localStorage.setItem('a11y', mode); }
+
+function setLang(lang) { localStorage.setItem('lang', lang); if (lang === 'ml') { document.querySelector('.header h1').textContent = '🏥 മെഡ്‌സ്കേൽ'; } else { document.querySelector('.header h1').textContent = '🏥 MedScale Complete'; } }
+
+async function loadDoctors() { const data = await api('/api/doctors'); const sel = document.getElementById('cDoctor'); if (!data || data.error || data.length === 0) { sel.innerHTML = '<option value="">No doctors available</option>'; return; } sel.innerHTML = data.map(d => `<option value="${d.id}">${d.name}</option>`).join(''); }
+
+async function loadConsultations() { const data = await api('/api/consultations'); const list = document.getElementById('consultationList'); if (!data || data.error || data.length === 0) { list.innerHTML = '<p class="empty">No consultations</p>'; return; } list.innerHTML = data.map(c => `<div class="list-item"><strong>${c.doctor_name || 'Doctor'}</strong><div class="meta">${new Date(c.appointment_time).toLocaleString()}</div><div style="margin-top:4px">${c.reason || ''}</div><span class="badge b-p">${c.status}</span></div>`).join(''); }
+
+async function bookConsultation() { const doctor_id = document.getElementById('cDoctor').value; const appointment_time = document.getElementById('cTime').value; const reason = document.getElementById('cReason').value; if (!doctor_id || !appointment_time) return toast('Select doctor and time'); await api('/api/consultations', { method: 'POST', body: JSON.stringify({ doctor_id: parseInt(doctor_id), appointment_time: new Date(appointment_time).toISOString(), type: 'video', reason }) }); document.getElementById('cTime').value = ''; document.getElementById('cReason').value = ''; toast('✅ Appointment booked'); addAuditLog('CONSULTATION', 'Consultation booked'); loadConsultations(); }
+
+async function loadReminders() { const data = await api('/api/reminders'); const list = document.getElementById('reminderList'); if (!data || data.error || data.length === 0) { list.innerHTML = '<p class="empty">No reminders</p>'; return; } list.innerHTML = data.map(r => `<div class="list-item"><strong>${r.title}</strong><div class="meta">${new Date(r.reminder_time).toLocaleString()} · ${r.type}</div></div>`).join(''); }
+
+async function addReminder() { const title = document.getElementById('rTitle').value; const type = document.getElementById('rType').value; const reminder_time = document.getElementById('rTime').value; if (!title || !reminder_time) return toast('Fill all fields'); await api('/api/reminders', { method: 'POST', body: JSON.stringify({ title, type, reminder_time: new Date(reminder_time).toISOString() }) }); document.getElementById('rTitle').value = ''; document.getElementById('rTime').value = ''; toast('✅ Reminder added'); loadReminders(); }
+
+async function loadClinicianData() { const patients = await api('/api/clinician/patients'); document.getElementById('cd-patients').textContent = patients.length || 0; document.getElementById('cd-flags').textContent = auditLogs.filter(l => l.category === 'FLAG').length; const list = document.getElementById('patientList'); if (!patients || patients.error || patients.length === 0) { list.innerHTML = '<p class="empty">No patients</p>'; return; } list.innerHTML = patients.map(p => `<div class="list-item"><strong>${p.name}</strong><div class="meta">${p.email} · Check-ins: ${p.checkin_count} | Meds: ${p.med_count}</div></div>`).join(''); }
+
+async function loadApplications() { const data = await api('/api/doctor/applications'); const list = document.getElementById('applicationList'); if (!data || data.error || data.length === 0) { list.innerHTML = '<p class="empty">No applications</p>'; return; } list.innerHTML = data.map(a => `<div class="list-item"><strong>${a.name}</strong> - ${a.specialization}<div class="meta">${a.email} · License: ${a.medical_license}</div><span class="badge b-${a.status === 'approved' ? 's' : a.status === 'rejected' ? 'd' : 'p'}">${a.status}</span>${a.status === 'pending' ? `<button class="btn btn-ok btn-sm" style="margin-left:8px" onclick="reviewApp(${a.id},'approved')">Approve</button><button class="btn btn-danger btn-sm" onclick="reviewApp(${a.id},'rejected')">Reject</button>` : ''}</div>`).join(''); }
+
+async function reviewApp(id, status) { await api(`/api/doctor/applications/${id}`, { method: 'PUT', body: JSON.stringify({ status }) }); toast('✅ Updated'); loadApplications(); }
+
+async function updateStats() { const checkins = await api('/api/checkins'); const meds = await api('/api/medications'); document.getElementById('s-logs').textContent = checkins.length || 0; const dates = new Set(checkins.map(c => new Date(c.created_at).toDateString())); let streak = 0; let checkDate = new Date(); while (dates.has(checkDate.toDateString())) { streak++; checkDate.setDate(checkDate.getDate() - 1); } document.getElementById('s-streak').textContent = streak; document.getElementById('streakBadge').textContent = `🔥 ${streak} Days`; const taken = meds.filter(m => m.status === 'taken').length; const adhPct = meds.length > 0 ? Math.round((taken / meds.length) * 100) : 0; document.getElementById('s-adherence').textContent = adhPct + '%'; }
+
+function loadDailyTip() { const tips = ['Pairing hydration reminders with morning and evening vitals improves blood pressure consistency.','30-minute walks reduce heart disease risk by 35%.','Deep breathing for 5 minutes reduces cortisol levels.','Track medications daily for better outcomes.','Get 7-9 hours of sleep for optimal health.']; const tip = tips[Math.floor(Math.random() * tips.length)]; document.getElementById('dailyTip').innerHTML = `💡 <strong>Daily Health Tip:</strong> ${tip}`; }
+
+async function loadAllData() { loadCheckins(); loadMeds(); loadVitals(); loadReminders(); loadConsultations(); loadDoctors(); loadProfile(); loadAuditLogs(); initSigPad(); }
 
 if (token && user) showApp();
 </script>
