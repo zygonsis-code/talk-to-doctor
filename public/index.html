@@ -3,53 +3,58 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MedScale Complete</title>
+<title>MedScale Complete - Unified Health Platform</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
-:root{--p:#667eea;--s:#764ba2;--bg:#f8fafc;--c:#fff;--t:#1f2937;--tm:#6b7280;--b:#e5e7eb;--ok:#10b981;--warn:#f59e0b;--err:#ef4444}
+:root{--p:#667eea;--s:#764ba2;--bg:#f8fafc;--c:#fff;--t:#1f2937;--tm:#6b7280;--b:#e5e7eb;--ok:#10b981;--warn:#f59e0b;--err:#ef4444;--sh:0 2px 4px rgba(0,0,0,.05)}
 [data-theme="dark"]{--bg:#0f172a;--c:#1e293b;--t:#f1f5f9;--tm:#94a3b8;--b:#334155}
 [data-a11y="large"]{font-size:18px}
 [data-a11y="high-contrast"] .card{border:2px solid var(--t)}
-body{background:var(--bg);color:var(--t);min-height:100vh;line-height:1.5}
-.container{max-width:1100px;margin:0 auto;padding:20px}
+body{background:var(--bg);color:var(--t);min-height:100vh;line-height:1.6}
+.container{max-width:1200px;margin:0 auto;padding:20px}
 .header{background:linear-gradient(135deg,var(--p),var(--s));color:#fff;padding:20px;border-radius:12px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
 .nav{display:flex;gap:8px;margin-bottom:20px;overflow-x:auto;padding-bottom:8px;flex-wrap:wrap}
-.nav-item{padding:10px 16px;background:var(--c);border:1px solid var(--b);border-radius:8px;cursor:pointer;font-size:.9rem;font-weight:500;white-space:nowrap}
+.nav-item{padding:10px 16px;background:var(--c);border:1px solid var(--b);border-radius:8px;cursor:pointer;font-size:.9rem;font-weight:500;white-space:nowrap;transition:all .2s}
+.nav-item:hover{border-color:var(--p);transform:translateY(-1px)}
 .nav-item.active{background:var(--p);color:#fff;border-color:var(--p)}
 .module{display:none}.module.active{display:block}
-.card{background:var(--c);padding:20px;border-radius:12px;box-shadow:0 2px 4px rgba(0,0,0,.05);margin-bottom:16px;border:1px solid var(--b)}
-.card h2{margin-bottom:16px;color:var(--p);font-size:1.2rem}
-.card h3{margin-bottom:12px;font-size:1rem}
-.btn{padding:10px 18px;border:none;border-radius:8px;cursor:pointer;font-weight:600;font-size:.9rem;background:var(--p);color:#fff}
+.card{background:var(--c);padding:24px;border-radius:12px;box-shadow:var(--sh);margin-bottom:20px;border:1px solid var(--b)}
+.card h2{margin-bottom:20px;color:var(--p);font-size:1.3rem;border-bottom:2px solid var(--b);padding-bottom:10px}
+.card h3{margin-bottom:16px;font-size:1.1rem;color:var(--t)}
+.btn{padding:12px 20px;border:none;border-radius:8px;cursor:pointer;font-weight:600;font-size:.9rem;background:var(--p);color:#fff;transition:all .2s;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{opacity:.9;transform:translateY(-1px)}
 .btn-s{background:var(--c);color:var(--t);border:1px solid var(--b)}
-.btn-sm{padding:6px 12px;font-size:.8rem}
+.btn-sm{padding:8px 14px;font-size:.85rem}
 .btn-ok{background:var(--ok);color:#fff}
 .btn-warn{background:var(--warn);color:#fff}
 .btn-danger{background:var(--err);color:#fff}
-.input,.select,.textarea{width:100%;padding:10px;border:1px solid var(--b);border-radius:8px;background:var(--c);color:var(--t);font-size:.9rem;margin-bottom:10px}
-.fg{margin-bottom:14px}.fg label{display:block;margin-bottom:6px;font-weight:600;font-size:.9rem}
-.toast{position:fixed;bottom:20px;right:20px;background:var(--t);color:var(--c);padding:12px 20px;border-radius:8px;opacity:0;transition:opacity .3s;z-index:2000}
+.input,.select,.textarea{width:100%;padding:12px;border:1px solid var(--b);border-radius:8px;background:var(--c);color:var(--t);font-size:.9rem;margin-bottom:12px;transition:border .2s}
+.input:focus,.select:focus,.textarea:focus{outline:none;border-color:var(--p)}
+.textarea{resize:vertical;min-height:100px;font-family:inherit}
+.fg{margin-bottom:16px}.fg label{display:block;margin-bottom:8px;font-weight:600;font-size:.9rem}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--t);color:var(--c);padding:14px 24px;border-radius:8px;opacity:0;transition:opacity .3s;z-index:2000;font-weight:500}
 .toast.show{opacity:1}
-.login-container{max-width:400px;margin:80px auto;padding:40px;background:var(--c);border-radius:12px;box-shadow:0 4px 6px rgba(0,0,0,.1)}
-.login-container h2{text-align:center;margin-bottom:24px;color:var(--p)}
-.tabs{display:flex;gap:8px;margin-bottom:16px}
-.tab{flex:1;padding:10px;text-align:center;cursor:pointer;border:1px solid var(--b);border-radius:8px}
+.login-container{max-width:420px;margin:80px auto;padding:40px;background:var(--c);border-radius:12px;box-shadow:0 4px 6px rgba(0,0,0,.1)}
+.login-container h2{text-align:center;margin-bottom:28px;color:var(--p)}
+.tabs{display:flex;gap:8px;margin-bottom:20px}
+.tab{flex:1;padding:12px;text-align:center;cursor:pointer;border:1px solid var(--b);border-radius:8px;transition:all .2s}
 .tab.active{background:var(--p);color:#fff;border-color:var(--p)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px}
-.spec-card{padding:16px;border:2px solid var(--b);border-radius:10px;cursor:pointer;text-align:center;transition:all .2s}
-.spec-card:hover,.spec-card.active{border-color:var(--p);background:rgba(102,126,234,.05)}
-.chat-box{height:350px;overflow-y:auto;border:1px solid var(--b);border-radius:8px;padding:16px;background:var(--bg);margin-bottom:12px}
-.msg{padding:10px 14px;border-radius:12px;margin-bottom:10px;max-width:80%;line-height:1.5;word-wrap:break-word;white-space:pre-wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.spec-card{padding:20px;border:2px solid var(--b);border-radius:10px;cursor:pointer;text-align:center;transition:all .2s}
+.spec-card:hover,.spec-card.active{border-color:var(--p);background:rgba(102,126,234,.05);transform:translateY(-2px)}
+.chat-box{height:400px;overflow-y:auto;border:1px solid var(--b);border-radius:8px;padding:16px;background:var(--bg);margin-bottom:12px}
+.msg{padding:12px 16px;border-radius:12px;margin-bottom:12px;max-width:80%;line-height:1.6;word-wrap:break-word;white-space:pre-wrap}
 .msg.user{background:var(--p);color:#fff;margin-left:auto}
 .msg.ai{background:var(--c);border:1px solid var(--b);margin-right:auto}
 .msg.paused{background:#fef3c7;color:#92400e;border:1px solid #fde68a;margin:10px 0;max-width:100%;text-align:center;font-weight:600}
-table{width:100%;border-collapse:collapse}
-th,td{padding:10px;text-align:left;border-bottom:1px solid var(--b);font-size:.85rem}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{padding:12px;text-align:left;border-bottom:1px solid var(--b);font-size:.85rem}
 th{background:var(--bg);font-weight:600;color:var(--tm)}
-.badge{display:inline-block;padding:4px 10px;border-radius:12px;font-size:.75rem;font-weight:600}
+.badge{display:inline-block;padding:4px 12px;border-radius:12px;font-size:.75rem;font-weight:600}
 .b-s{background:#d1fae5;color:#065f46}.b-w{background:#fef3c7;color:#92400e}.b-p{background:#dbeafe;color:#1e40af}.b-d{background:#fee2e2;color:#991b1b}
-.list-item{padding:12px;border:1px solid var(--b);border-radius:8px;margin-bottom:10px}
-.list-item strong{display:block;margin-bottom:4px}.list-item .meta{font-size:.85rem;color:var(--tm)}
+.list-item{padding:14px;border:1px solid var(--b);border-radius:8px;margin-bottom:12px}
+.list-item strong{display:block;margin-bottom:6px;font-size:1rem}
+.list-item .meta{font-size:.85rem;color:var(--tm)}
 .empty{text-align:center;color:var(--tm);padding:20px}
 .emerg-banner{display:none;background:#fee2e2;border:2px solid #ef4444;color:#991b1b;padding:16px;border-radius:10px;margin-bottom:16px;text-align:center;font-weight:600}
 .emerg-banner.active{display:block}
@@ -206,18 +211,18 @@ canvas{border:1px solid var(--b);border-radius:8px;background:#fff;cursor:crossh
       <div class="card">
         <h2>🧰 16 Clinical Tools</h2>
         <div class="grid">
-          <button class="spec-card" onclick="tool('bmi')"><div style="font-size:1.5rem">⚖️</div><div>BMI & BMR</div></button>
-          <button class="spec-card" onclick="tool('egfr')"><div style="font-size:1.5rem">🧪</div><div>Kidney eGFR</div></button>
-          <button class="spec-card" onclick="tool('interaction')"><div style="font-size:1.5rem">⚠️</div><div>Drug Interactions</div></button>
-          <button class="spec-card" onclick="tool('pill')"><div style="font-size:1.5rem">💊</div><div>Pill ID</div></button>
-          <button class="spec-card" onclick="tool('lab')"><div style="font-size:1.5rem">📊</div><div>Lab Ranges</div></button>
-          <button class="spec-card" onclick="tool('fhir')"><div style="font-size:1.5rem">🔗</div><div>FHIR Export</div></button>
-          <button class="spec-card" onclick="tool('hydration')"><div style="font-size:1.5rem">💧</div><div>Hydration</div></button>
-          <button class="spec-card" onclick="tool('sleep')"><div style="font-size:1.5rem">😴</div><div>Sleep Debt</div></button>
-          <button class="spec-card" onclick="tool('immunization')"><div style="font-size:1.5rem">💉</div><div>Immunization</div></button>
-          <button class="spec-card" onclick="tool('summary')"><div style="font-size:1.5rem">📈</div><div>Weekly Summary</div></button>
-          <button class="spec-card" onclick="tool('clinics')"><div style="font-size:1.5rem">🏥</div><div>Clinic Directory</div></button>
-          <button class="spec-card" onclick="tool('selftest')"><div style="font-size:1.5rem">🔧</div><div>System Test</div></button>
+          <button class="spec-card" onclick="toolBMI()"><div style="font-size:1.5rem">⚖️</div><div>BMI & BMR</div></button>
+          <button class="spec-card" onclick="toolEGFR()"><div style="font-size:1.5rem">🧪</div><div>Kidney eGFR</div></button>
+          <button class="spec-card" onclick="toolInteraction()"><div style="font-size:1.5rem">⚠️</div><div>Drug Interactions</div></button>
+          <button class="spec-card" onclick="toolPill()"><div style="font-size:1.5rem">💊</div><div>Pill ID</div></button>
+          <button class="spec-card" onclick="toolLab()"><div style="font-size:1.5rem">📊</div><div>Lab Ranges</div></button>
+          <button class="spec-card" onclick="toolFHIR()"><div style="font-size:1.5rem">🔗</div><div>FHIR Export</div></button>
+          <button class="spec-card" onclick="toolHydration()"><div style="font-size:1.5rem">💧</div><div>Hydration</div></button>
+          <button class="spec-card" onclick="toolSleep()"><div style="font-size:1.5rem">😴</div><div>Sleep Debt</div></button>
+          <button class="spec-card" onclick="toolImmunization()"><div style="font-size:1.5rem">💉</div><div>Immunization</div></button>
+          <button class="spec-card" onclick="toolSummary()"><div style="font-size:1.5rem">📈</div><div>Weekly Summary</div></button>
+          <button class="spec-card" onclick="toolClinics()"><div style="font-size:1.5rem">🏥</div><div>Clinic Directory</div></button>
+          <button class="spec-card" onclick="toolSelfTest()"><div style="font-size:1.5rem">🔧</div><div>System Test</div></button>
         </div>
         <div id="toolOut" style="margin-top:16px"></div>
       </div>
@@ -368,6 +373,7 @@ canvas{border:1px solid var(--b);border-radius:8px;background:#fff;cursor:crossh
 
 <div class="toast" id="toast"></div>
 
+<script src="/tools.js"></script>
 <script>
 let token = localStorage.getItem('token');
 let user = JSON.parse(localStorage.getItem('user') || 'null');
@@ -456,8 +462,6 @@ async function logMed(id, status) { await api(`/api/medications/${id}/log`, { me
 async function loadVitals() { const data = await api('/api/vitals'); const list = document.getElementById('vitalsList'); if (!data || data.error || data.length === 0) { list.innerHTML = '<p class="empty">No vitals logged</p>'; return; } list.innerHTML = data.slice(0, 10).map(v => `<div class="list-item"><strong>${new Date(v.created_at).toLocaleString()}</strong><div class="meta">${v.bp ? 'BP: '+v.bp+' ' : ''}${v.hr ? 'HR: '+v.hr+' ' : ''}${v.weight ? 'Wt: '+v.weight+'kg' : ''}</div></div>`).join(''); }
 
 async function addVital() { const bp = document.getElementById('vBP').value; const hr = document.getElementById('vHR').value; const weight = document.getElementById('vWt').value; if (!bp && !hr && !weight) return toast('Enter a value'); await api('/api/vitals', { method: 'POST', body: JSON.stringify({ bp, hr: hr?parseInt(hr):null, weight: weight?parseFloat(weight):null }) }); ['vBP','vHR','vWt'].forEach(id => document.getElementById(id).value = ''); toast('✅ Saved'); addAuditLog('VITALS', 'Vitals logged'); loadVitals(); }
-
-function tool(name) { const out = document.getElementById('toolOut'); out.style.display = 'block'; if (name === 'bmi') { const h = prompt('Height (cm):'); const w = prompt('Weight (kg):'); if (h && w) { const bmi = (w / ((h/100)**2)).toFixed(2); out.innerHTML = `<div class="card"><h3>BMI: ${bmi}</h3></div>`; } } else if (name === 'fhir') { const blob = new Blob([JSON.stringify({ resourceType: 'Bundle', type: 'collection' }, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'fhir.json'; a.click(); out.innerHTML = `<div class="card"><h3>✅ FHIR Exported</h3></div>`; addAuditLog('EXPORT', 'FHIR R4 export'); } else { out.innerHTML = `<div class="card"><h3>🛠️ ${name} tool</h3></div>`; } }
 
 function sanitizePHI() { let text = document.getElementById('phiIn').value; text = text.replace(/\b[A-Z][a-z]+ [A-Z][a-z]+\b/g, '[NAME]').replace(/\b\d{3}-\d{2}-\d{4}\b/g, '[SSN]').replace(/\b[\w.-]+@[\w.-]+\.\w+\b/g, '[EMAIL]'); document.getElementById('phiOut').value = text; addAuditLog('PHI_REDACTION', 'PHI sanitized'); toast('✅ PHI redacted'); }
 
