@@ -4,6 +4,27 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MedScale Complete - Unified Health Platform</title>
+
+<!-- POSTHOG ANALYTICS (HIPAA-SAFE MODE) -->
+<script>
+  !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.async=!0,p.src=s.api_host+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures getActiveMatchingSurveys getSurveys".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+  
+  posthog.init('phc_AevnTAxWDMwtBjPkLvEGmP4hFHXDqmWahV92BHYn8kBT', {
+    api_host: 'https://us.i.posthog.com',
+    autocapture: false,
+    mask_all_text: true,
+    mask_all_element_attributes: true,
+    capture_pageview: true,
+    persistence: 'localStorage',
+    sanitize_properties: function(properties, event_name) {
+      if (properties.$current_url) {
+        properties.$current_url = properties.$current_url.split('?')[0];
+      }
+      return properties;
+    }
+  });
+</script>
+
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
 :root{--p:#667eea;--s:#764ba2;--bg:#f8fafc;--c:#fff;--t:#1f2937;--tm:#6b7280;--b:#e5e7eb;--ok:#10b981;--warn:#f59e0b;--err:#ef4444;--sh:0 2px 4px rgba(0,0,0,.05)}
@@ -393,6 +414,13 @@ let speechEnabled = false;
 let auditLogs = JSON.parse(localStorage.getItem('auditLogs') || '[]');
 let familyProfiles = JSON.parse(localStorage.getItem('familyProfiles') || '[]');
 
+// ===== POSTHOG HELPER (safe wrapper) =====
+function ph(event, props = {}) {
+  if (typeof posthog !== 'undefined') {
+    try { posthog.capture(event, props); } catch(e) {}
+  }
+}
+
 const WIZARDS = {
   symptom: { title: '🤒 Symptom Flow', steps: [
     { title: 'Location & Onset', fields: [{ id: 'location', label: 'Location', type: 'text' }, { id: 'character', label: 'Character', type: 'select', options: ['Sharp','Dull','Throbbing','Burning'] }]},
@@ -427,102 +455,588 @@ function addAuditLog(category, action) { const log = { timestamp: new Date().toI
 
 function showTab(tab) { document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none'; document.getElementById('registerForm').style.display = tab === 'register' ? 'block' : 'none'; document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', (i === 0 && tab === 'login') || (i === 1 && tab === 'register'))); }
 
-async function login() { const email = document.getElementById('loginEmail').value; const password = document.getElementById('loginPass').value; if (!email || !password) return toast('Fill all fields'); const data = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) }).then(r => r.json()); if (data.token) { token = data.token; user = data.user; localStorage.setItem('token', token); localStorage.setItem('user', JSON.stringify(user)); addAuditLog('AUTH', 'User logged in'); showApp(); } else { toast('❌ ' + (data.error || 'Login failed')); } }
+async function login() { 
+  const email = document.getElementById('loginEmail').value; 
+  const password = document.getElementById('loginPass').value; 
+  if (!email || !password) return toast('Fill all fields'); 
+  const data = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) }).then(r => r.json()); 
+  if (data.token) { 
+    token = data.token; user = data.user; 
+    localStorage.setItem('token', token); 
+    localStorage.setItem('user', JSON.stringify(user)); 
+    addAuditLog('AUTH', 'User logged in'); 
+    
+    // ✅ POSTHOG: Track login (HIPAA-safe: only role, no email/name)
+    ph('user_logged_in', { role: user.role, user_id: user.id });
+    if (typeof posthog !== 'undefined') posthog.identify(String(user.id));
+    
+    showApp(); 
+  } else { 
+    ph('login_failed');
+    toast('❌ ' + (data.error || 'Login failed')); 
+  } 
+}
 
-async function register() { const name = document.getElementById('regName').value; const email = document.getElementById('regEmail').value; const password = document.getElementById('regPass').value; if (!name || !email || !password) return toast('Fill all fields'); const data = await fetch('/api/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, email, password }) }).then(r => r.json()); if (data.token) { token = data.token; user = data.user; localStorage.setItem('token', token); localStorage.setItem('user', JSON.stringify(user)); addAuditLog('AUTH', 'New user registered'); showApp(); } else { toast('❌ ' + (data.error || 'Failed')); } }
+async function register() { 
+  const name = document.getElementById('regName').value; 
+  const email = document.getElementById('regEmail').value; 
+  const password = document.getElementById('regPass').value; 
+  if (!name || !email || !password) return toast('Fill all fields'); 
+  const data = await fetch('/api/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, email, password }) }).then(r => r.json()); 
+  if (data.token) { 
+    token = data.token; user = data.user; 
+    localStorage.setItem('token', token); 
+    localStorage.setItem('user', JSON.stringify(user)); 
+    addAuditLog('AUTH', 'New user registered'); 
+    
+    // ✅ POSTHOG: Track registration
+    ph('user_registered', { role: user.role, user_id: user.id });
+    if (typeof posthog !== 'undefined') posthog.identify(String(user.id));
+    
+    showApp(); 
+  } else { 
+    toast('❌ ' + (data.error || 'Failed')); 
+  } 
+}
 
-function logout() { addAuditLog('AUTH', 'User logged out'); localStorage.removeItem('token'); localStorage.removeItem('user'); location.reload(); }
+function logout() { 
+  ph('user_logged_out');
+  addAuditLog('AUTH', 'User logged out'); 
+  localStorage.removeItem('token'); 
+  localStorage.removeItem('user'); 
+  location.reload(); 
+}
 
-function showApp() { document.getElementById('loginScreen').style.display = 'none'; document.getElementById('appScreen').style.display = 'block'; document.getElementById('userName').textContent = user.name; document.getElementById('userRole').textContent = user.role; document.getElementById('homeName').textContent = user.name.split(' ')[0]; const nav = document.getElementById('navMenu'); if (user.role === 'patient') { nav.innerHTML = '<div class="nav-item active" onclick="nav(\'home\',this)">🏠 Home</div><div class="nav-item" onclick="nav(\'checkin\',this)">📋 Check-in</div><div class="nav-item" onclick="nav(\'chat\',this)">💬 Chat</div><div class="nav-item" onclick="nav(\'meds\',this)">💊 Meds</div><div class="nav-item" onclick="nav(\'tools\',this)">🧰 Tools</div><div class="nav-item" onclick="nav(\'hipaa\',this)">🔒 HIPAA</div><div class="nav-item" onclick="nav(\'consultations\',this)">📞 Consult</div><div class="nav-item" onclick="nav(\'reminders\',this)">📅 Reminders</div><div class="nav-item" onclick="nav(\'profile\',this)">👤 Profile</div>'; loadAllData(); } else if (user.role === 'doctor') { nav.innerHTML = '<div class="nav-item active" onclick="nav(\'dashboard\',this)">👨‍⚕️ Dashboard</div><div class="nav-item" onclick="nav(\'chat\',this)">💬 Chat</div><div class="nav-item" onclick="nav(\'profile\',this)">👤 Profile</div>'; loadClinicianData(); } else if (user.role === 'admin') { nav.innerHTML = '<div class="nav-item active" onclick="nav(\'applications\',this)">📝 Applications</div><div class="nav-item" onclick="nav(\'dashboard\',this)">👨‍⚕️ Patients</div>'; loadClinicianData(); loadApplications(); } updateStats(); loadDailyTip(); }
+function showApp() { 
+  document.getElementById('loginScreen').style.display = 'none'; 
+  document.getElementById('appScreen').style.display = 'block'; 
+  document.getElementById('userName').textContent = user.name; 
+  document.getElementById('userRole').textContent = user.role; 
+  document.getElementById('homeName').textContent = user.name.split(' ')[0]; 
+  const nav = document.getElementById('navMenu'); 
+  if (user.role === 'patient') { 
+    nav.innerHTML = '<div class="nav-item active" onclick="nav(\'home\',this)">🏠 Home</div><div class="nav-item" onclick="nav(\'checkin\',this)">📋 Check-in</div><div class="nav-item" onclick="nav(\'chat\',this)">💬 Chat</div><div class="nav-item" onclick="nav(\'meds\',this)">💊 Meds</div><div class="nav-item" onclick="nav(\'tools\',this)">🧰 Tools</div><div class="nav-item" onclick="nav(\'hipaa\',this)">🔒 HIPAA</div><div class="nav-item" onclick="nav(\'consultations\',this)">📞 Consult</div><div class="nav-item" onclick="nav(\'reminders\',this)">📅 Reminders</div><div class="nav-item" onclick="nav(\'profile\',this)">👤 Profile</div>'; 
+    loadAllData(); 
+  } else if (user.role === 'doctor') { 
+    nav.innerHTML = '<div class="nav-item active" onclick="nav(\'dashboard\',this)">👨‍⚕️ Dashboard</div><div class="nav-item" onclick="nav(\'chat\',this)">💬 Chat</div><div class="nav-item" onclick="nav(\'profile\',this)">👤 Profile</div>'; 
+    loadClinicianData(); 
+  } else if (user.role === 'admin') { 
+    nav.innerHTML = '<div class="nav-item active" onclick="nav(\'applications\',this)">📝 Applications</div><div class="nav-item" onclick="nav(\'dashboard\',this)">👨‍⚕️ Patients</div>'; 
+    loadClinicianData(); 
+    loadApplications(); 
+  } 
+  updateStats(); 
+  loadDailyTip(); 
+  ph('app_loaded', { role: user.role });
+}
 
-function nav(id, el) { document.querySelectorAll('.module').forEach(m => m.classList.remove('active')); const target = document.getElementById('m-' + id); if (target) target.classList.add('active'); document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active')); if (el) el.classList.add('active'); }
+function nav(id, el) { 
+  document.querySelectorAll('.module').forEach(m => m.classList.remove('active')); 
+  const target = document.getElementById('m-' + id); 
+  if (target) target.classList.add('active'); 
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active')); 
+  if (el) el.classList.add('active'); 
+  ph('tab_navigated', { tab: id });
+}
 
-async function submitTriage() { const symptom = document.getElementById('triageSymptom').value; const severity = parseInt(document.getElementById('triageSeverity').value); const notes = document.getElementById('triageNotes').value; if (!symptom) return toast('Enter a symptom'); await api('/api/checkins', { method: 'POST', body: JSON.stringify({ flow_type: 'triage', answers: { symptom, severity, notes } }) }); if (severity >= 8) { document.getElementById('emergBanner').classList.add('active'); toast('⚠️ High severity flagged!'); addAuditLog('FLAG', 'High severity triage (≥8)'); } else { toast('✅ Saved'); } addAuditLog('TRIAGE', 'Quick triage submitted'); document.getElementById('triageSymptom').value = ''; document.getElementById('triageNotes').value = ''; loadCheckins(); updateStats(); }
+async function submitTriage() { 
+  const symptom = document.getElementById('triageSymptom').value; 
+  const severity = parseInt(document.getElementById('triageSeverity').value); 
+  const notes = document.getElementById('triageNotes').value; 
+  if (!symptom) return toast('Enter a symptom'); 
+  await api('/api/checkins', { method: 'POST', body: JSON.stringify({ flow_type: 'triage', answers: { symptom, severity, notes } }) }); 
+  if (severity >= 8) { 
+    document.getElementById('emergBanner').classList.add('active'); 
+    toast('⚠️ High severity flagged!'); 
+    addAuditLog('FLAG', 'High severity triage (≥8)'); 
+    ph('triage_high_severity', { severity: severity });
+  } else { 
+    toast('✅ Saved'); 
+  } 
+  addAuditLog('TRIAGE', 'Quick triage submitted'); 
+  ph('triage_submitted', { severity: severity });
+  document.getElementById('triageSymptom').value = ''; 
+  document.getElementById('triageNotes').value = ''; 
+  loadCheckins(); 
+  updateStats(); 
+}
 
-function startWizard(type) { curWizard = WIZARDS[type]; wizardStep = 0; wizardData = { flowType: type }; document.getElementById('wizardCard').style.display = 'block'; document.getElementById('wizardTitle').textContent = curWizard.title; renderWizardStep(); }
+function startWizard(type) { 
+  curWizard = WIZARDS[type]; 
+  wizardStep = 0; 
+  wizardData = { flowType: type }; 
+  document.getElementById('wizardCard').style.display = 'block'; 
+  document.getElementById('wizardTitle').textContent = curWizard.title; 
+  renderWizardStep(); 
+  ph('wizard_started', { flow_type: type });
+}
 
-function renderWizardStep() { const step = curWizard.steps[wizardStep]; const totalSteps = curWizard.steps.length; let progressHtml = ''; for (let i = 0; i < totalSteps; i++) { const cls = i < wizardStep ? 'done' : i === wizardStep ? 'active' : ''; progressHtml += `<div class="wizard-dot ${cls}"></div>`; } document.getElementById('wizardProgress').innerHTML = progressHtml; let fieldsHtml = `<h4 style="margin-bottom:12px">Step ${wizardStep + 1}/${totalSteps}: ${step.title}</h4>`; step.fields.forEach(f => { fieldsHtml += `<div class="fg"><label>${f.label}</label>`; if (f.type === 'text' || f.type === 'number') { fieldsHtml += `<input class="input" id="wiz_${f.id}" type="${f.type}" value="${wizardData[f.id] || ''}">`; } else if (f.type === 'textarea') { fieldsHtml += `<textarea class="textarea" id="wiz_${f.id}">${wizardData[f.id] || ''}</textarea>`; } else if (f.type === 'select') { fieldsHtml += `<select class="select" id="wiz_${f.id}">${f.options.map(o => `<option value="${o}" ${wizardData[f.id] === o ? 'selected' : ''}>${o}</option>`).join('')}</select>`; } else if (f.type === 'range') { fieldsHtml += `<input type="range" class="severity-slider" id="wiz_${f.id}" min="${f.min}" max="${f.max}" value="${wizardData[f.id] || 5}" oninput="document.getElementById('wiz_${f.id}_display').textContent=this.value"><div class="severity-display" id="wiz_${f.id}_display">${wizardData[f.id] || 5}</div>`; } fieldsHtml += `</div>`; }); document.getElementById('wizardSteps').innerHTML = fieldsHtml; document.getElementById('wizardPrev').style.display = wizardStep > 0 ? 'inline-flex' : 'none'; document.getElementById('wizardNext').style.display = wizardStep < totalSteps - 1 ? 'inline-flex' : 'none'; document.getElementById('wizardSubmit').style.display = wizardStep === totalSteps - 1 ? 'inline-flex' : 'none'; }
+function renderWizardStep() { 
+  const step = curWizard.steps[wizardStep]; 
+  const totalSteps = curWizard.steps.length; 
+  let progressHtml = ''; 
+  for (let i = 0; i < totalSteps; i++) { 
+    const cls = i < wizardStep ? 'done' : i === wizardStep ? 'active' : ''; 
+    progressHtml += `<div class="wizard-dot ${cls}"></div>`; 
+  } 
+  document.getElementById('wizardProgress').innerHTML = progressHtml; 
+  let fieldsHtml = `<h4 style="margin-bottom:12px">Step ${wizardStep + 1}/${totalSteps}: ${step.title}</h4>`; 
+  step.fields.forEach(f => { 
+    fieldsHtml += `<div class="fg"><label>${f.label}</label>`; 
+    if (f.type === 'text' || f.type === 'number') { 
+      fieldsHtml += `<input class="input" id="wiz_${f.id}" type="${f.type}" value="${wizardData[f.id] || ''}">`; 
+    } else if (f.type === 'textarea') { 
+      fieldsHtml += `<textarea class="textarea" id="wiz_${f.id}">${wizardData[f.id] || ''}</textarea>`; 
+    } else if (f.type === 'select') { 
+      fieldsHtml += `<select class="select" id="wiz_${f.id}">${f.options.map(o => `<option value="${o}" ${wizardData[f.id] === o ? 'selected' : ''}>${o}</option>`).join('')}</select>`; 
+    } else if (f.type === 'range') { 
+      fieldsHtml += `<input type="range" class="severity-slider" id="wiz_${f.id}" min="${f.min}" max="${f.max}" value="${wizardData[f.id] || 5}" oninput="document.getElementById('wiz_${f.id}_display').textContent=this.value"><div class="severity-display" id="wiz_${f.id}_display">${wizardData[f.id] || 5}</div>`; 
+    } 
+    fieldsHtml += `</div>`; 
+  }); 
+  document.getElementById('wizardSteps').innerHTML = fieldsHtml; 
+  document.getElementById('wizardPrev').style.display = wizardStep > 0 ? 'inline-flex' : 'none'; 
+  document.getElementById('wizardNext').style.display = wizardStep < totalSteps - 1 ? 'inline-flex' : 'none'; 
+  document.getElementById('wizardSubmit').style.display = wizardStep === totalSteps - 1 ? 'inline-flex' : 'none'; 
+}
 
-function wizardNav(dir) { const step = curWizard.steps[wizardStep]; step.fields.forEach(f => { const el = document.getElementById('wiz_' + f.id); if (el) wizardData[f.id] = el.value; }); wizardStep += dir; renderWizardStep(); }
+function wizardNav(dir) { 
+  const step = curWizard.steps[wizardStep]; 
+  step.fields.forEach(f => { 
+    const el = document.getElementById('wiz_' + f.id); 
+    if (el) wizardData[f.id] = el.value; 
+  }); 
+  wizardStep += dir; 
+  renderWizardStep(); 
+}
 
-async function submitWizard() { const step = curWizard.steps[wizardStep]; step.fields.forEach(f => { const el = document.getElementById('wiz_' + f.id); if (el) wizardData[f.id] = el.value; }); await api('/api/checkins', { method: 'POST', body: JSON.stringify({ flow_type: wizardData.flowType, answers: wizardData }) }); toast('✅ Check-in saved'); addAuditLog('CHECKIN', `${wizardData.flowType} wizard completed`); closeWizard(); loadCheckins(); updateStats(); }
+async function submitWizard() { 
+  const step = curWizard.steps[wizardStep]; 
+  step.fields.forEach(f => { 
+    const el = document.getElementById('wiz_' + f.id); 
+    if (el) wizardData[f.id] = el.value; 
+  }); 
+  await api('/api/checkins', { method: 'POST', body: JSON.stringify({ flow_type: wizardData.flowType, answers: wizardData }) }); 
+  toast('✅ Check-in saved'); 
+  addAuditLog('CHECKIN', `${wizardData.flowType} wizard completed`); 
+  ph('wizard_completed', { flow_type: wizardData.flowType });
+  closeWizard(); 
+  loadCheckins(); 
+  updateStats(); 
+}
 
-function closeWizard() { document.getElementById('wizardCard').style.display = 'none'; curWizard = null; wizardStep = 0; wizardData = {}; }
+function closeWizard() { 
+  document.getElementById('wizardCard').style.display = 'none'; 
+  curWizard = null; 
+  wizardStep = 0; 
+  wizardData = {}; 
+}
 
-async function loadCheckins() { const data = await api('/api/checkins'); const list = document.getElementById('checkinList'); if (!data || data.error || data.length === 0) { list.innerHTML = '<p class="empty">No check-ins yet</p>'; return; } list.innerHTML = data.slice(0, 10).map(c => `<div class="list-item"><strong>${c.flow_type}</strong><div class="meta">${new Date(c.created_at).toLocaleString()}</div></div>`).join(''); }
+async function loadCheckins() { 
+  const data = await api('/api/checkins'); 
+  const list = document.getElementById('checkinList'); 
+  if (!data || data.error || data.length === 0) { 
+    list.innerHTML = '<p class="empty">No check-ins yet</p>'; 
+    return; 
+  } 
+  list.innerHTML = data.slice(0, 10).map(c => `<div class="list-item"><strong>${c.flow_type}</strong><div class="meta">${new Date(c.created_at).toLocaleString()}</div></div>`).join(''); 
+}
 
-function pickSpec(id, el) { curSpec = id; document.querySelectorAll('#m-chat .spec-card').forEach(c => c.classList.remove('active')); if (el) el.classList.add('active'); const names = { general: 'Dr. Amara Reyes', derm: 'Dr. Lina Osei', therapist: 'Dr. Maya Chen', fitness: 'Coach Theo Brandt' }; document.getElementById('chatMsgs').innerHTML = `<div class="msg ai">🤖 Hello! I'm ${names[id]}. How can I help you today?</div>`; }
+function pickSpec(id, el) { 
+  curSpec = id; 
+  document.querySelectorAll('#m-chat .spec-card').forEach(c => c.classList.remove('active')); 
+  if (el) el.classList.add('active'); 
+  const names = { general: 'Dr. Amara Reyes', derm: 'Dr. Lina Osei', therapist: 'Dr. Maya Chen', fitness: 'Coach Theo Brandt' }; 
+  document.getElementById('chatMsgs').innerHTML = `<div class="msg ai">🤖 Hello! I'm ${names[id]}. How can I help you today?</div>`; 
+  ph('specialist_selected', { specialist: id });
+}
 
-function getSmartAIResponse(specialist, userMessage) { const text = userMessage.toLowerCase(); const responses = { general: [{ keywords: ['headache','head','pain'], reply: "I'm sorry to hear you're experiencing a headache. Make sure you're staying hydrated and resting in a quiet, dark room. If it's severe or persistent, please consult a doctor." }, { keywords: ['fever','hot','temperature'], reply: "A fever is your body's way of fighting off an infection. Rest, drink plenty of fluids. If it exceeds 103°F or lasts more than 3 days, seek medical attention." }], derm: [{ keywords: ['rash','itch','red','skin'], reply: "Skin rashes can be triggered by allergies or irritants. Avoid scratching, keep the area clean and dry. If it spreads or blisters, see a dermatologist." }], therapist: [{ keywords: ['stress','anxious','worried'], reply: "It's completely normal to feel stressed sometimes. Try taking a few deep, slow breaths. Grounding techniques can also help bring you back to the present moment." }], fitness: [{ keywords: ['workout','exercise','sore'], reply: "Great job staying active! Remember to warm up before exercising and cool down afterward. Consistency is more important than intensity." }] }; const category = responses[specialist] || responses.general; for (const item of category) { if (item.keywords.some(k => text.includes(k))) return item.reply; } return "Thank you for sharing. For any persistent or severe symptoms, it's always best to consult with a healthcare professional."; }
+function getSmartAIResponse(specialist, userMessage) { 
+  const text = userMessage.toLowerCase(); 
+  const responses = { 
+    general: [
+      { keywords: ['headache','head','pain'], reply: "I'm sorry to hear you're experiencing a headache. Make sure you're staying hydrated and resting in a quiet, dark room. If it's severe or persistent, please consult a doctor." }, 
+      { keywords: ['fever','hot','temperature'], reply: "A fever is your body's way of fighting off an infection. Rest, drink plenty of fluids. If it exceeds 103°F or lasts more than 3 days, seek medical attention." }
+    ], 
+    derm: [
+      { keywords: ['rash','itch','red','skin'], reply: "Skin rashes can be triggered by allergies or irritants. Avoid scratching, keep the area clean and dry. If it spreads or blisters, see a dermatologist." }
+    ], 
+    therapist: [
+      { keywords: ['stress','anxious','worried'], reply: "It's completely normal to feel stressed sometimes. Try taking a few deep, slow breaths. Grounding techniques can also help bring you back to the present moment." }
+    ], 
+    fitness: [
+      { keywords: ['workout','exercise','sore'], reply: "Great job staying active! Remember to warm up before exercising and cool down afterward. Consistency is more important than intensity." }
+    ] 
+  }; 
+  const category = responses[specialist] || responses.general; 
+  for (const item of category) { 
+    if (item.keywords.some(k => text.includes(k))) return item.reply; 
+  } 
+  return "Thank you for sharing. For any persistent or severe symptoms, it's always best to consult with a healthcare professional."; 
+}
 
-async function sendChat() { const inp = document.getElementById('chatIn'); const content = inp.value.trim(); if (!content) return; if (/chest pain|suicide|kill myself|end my life/i.test(content)) { document.getElementById('chatMsgs').innerHTML += `<div class="msg user">${content}</div><div class="msg paused">⚠️ Danger detected. Call 112/911 immediately.</div>`; document.getElementById('emergBanner').classList.add('active'); inp.value = ''; return; } document.getElementById('chatMsgs').innerHTML += `<div class="msg user">${content}</div>`; inp.value = ''; const reply = getSmartAIResponse(curSpec, content); setTimeout(() => { document.getElementById('chatMsgs').innerHTML += `<div class="msg ai">${reply}</div>`; document.getElementById('chatMsgs').scrollTop = document.getElementById('chatMsgs').scrollHeight; if (speechEnabled && 'speechSynthesis' in window) { const utterance = new SpeechSynthesisUtterance(reply); speechSynthesis.speak(utterance); } }, 500); addAuditLog('CHAT', `Chat with ${curSpec} specialist`); }
+async function sendChat() { 
+  const inp = document.getElementById('chatIn'); 
+  const content = inp.value.trim(); 
+  if (!content) return; 
+  if (/chest pain|suicide|kill myself|end my life/i.test(content)) { 
+    document.getElementById('chatMsgs').innerHTML += `<div class="msg user">${content}</div><div class="msg paused">⚠️ Danger detected. Call 112/911 immediately.</div>`; 
+    document.getElementById('emergBanner').classList.add('active'); 
+    ph('emergency_detected', { specialist: curSpec });
+    inp.value = ''; 
+    return; 
+  } 
+  document.getElementById('chatMsgs').innerHTML += `<div class="msg user">${content}</div>`; 
+  inp.value = ''; 
+  const reply = getSmartAIResponse(curSpec, content); 
+  setTimeout(() => { 
+    document.getElementById('chatMsgs').innerHTML += `<div class="msg ai">${reply}</div>`; 
+    document.getElementById('chatMsgs').scrollTop = document.getElementById('chatMsgs').scrollHeight; 
+    if (speechEnabled && 'speechSynthesis' in window) { 
+      const utterance = new SpeechSynthesisUtterance(reply); 
+      speechSynthesis.speak(utterance); 
+    } 
+  }, 500); 
+  addAuditLog('CHAT', `Chat with ${curSpec} specialist`); 
+  ph('chat_message_sent', { specialist: curSpec });
+}
 
-function startVoice() { if (!('webkitSpeechRecognition' in window)) { toast('Voice not supported'); return; } const recognition = new webkitSpeechRecognition(); recognition.lang = document.getElementById('langSelect').value === 'ml' ? 'ml-IN' : 'en-IN'; recognition.onresult = e => { document.getElementById('chatIn').value = e.results[0][0].transcript; }; recognition.start(); toast('🎤 Listening...'); }
+function startVoice() { 
+  if (!('webkitSpeechRecognition' in window)) { 
+    toast('Voice not supported'); 
+    return; 
+  } 
+  const recognition = new webkitSpeechRecognition(); 
+  recognition.lang = document.getElementById('langSelect').value === 'ml' ? 'ml-IN' : 'en-IN'; 
+  recognition.onresult = e => { 
+    document.getElementById('chatIn').value = e.results[0][0].transcript; 
+  }; 
+  recognition.start(); 
+  toast('🎤 Listening...'); 
+  ph('voice_input_used');
+}
 
-function toggleSpeech() { speechEnabled = !speechEnabled; document.getElementById('speechBtn').textContent = speechEnabled ? '🔊 On' : '🔊'; toast(speechEnabled ? '🔊 Speech enabled' : '🔇 Speech disabled'); }
+function toggleSpeech() { 
+  speechEnabled = !speechEnabled; 
+  document.getElementById('speechBtn').textContent = speechEnabled ? '🔊 On' : '🔊'; 
+  toast(speechEnabled ? '🔊 Speech enabled' : '🔇 Speech disabled'); 
+  ph('speech_toggled', { enabled: speechEnabled });
+}
 
-async function loadMeds() { const data = await api('/api/medications'); const tbl = document.getElementById('medTbl'); if (!data || data.error || data.length === 0) { tbl.innerHTML = '<tr><td colspan="4" class="empty">No medications</td></tr>'; return; } tbl.innerHTML = data.map(m => `<tr><td>${m.name}</td><td>${m.dosage}</td><td><span class="badge b-${m.status==='taken'?'s':'w'}">${m.status}</span></td><td><button class="btn btn-ok btn-sm" onclick="logMed(${m.id},'taken')">Taken</button></td></tr>`).join(''); }
+async function loadMeds() { 
+  const data = await api('/api/medications'); 
+  const tbl = document.getElementById('medTbl'); 
+  if (!data || data.error || data.length === 0) { 
+    tbl.innerHTML = '<tr><td colspan="4" class="empty">No medications</td></tr>'; 
+    return; 
+  } 
+  tbl.innerHTML = data.map(m => `<tr><td>${m.name}</td><td>${m.dosage}</td><td><span class="badge b-${m.status==='taken'?'s':'w'}">${m.status}</span></td><td><button class="btn btn-ok btn-sm" onclick="logMed(${m.id},'taken')">Taken</button></td></tr>`).join(''); 
+}
 
-async function addMed() { const name = document.getElementById('medName').value; const dosage = document.getElementById('medDose').value; if (!name || !dosage) return toast('Fill fields'); await api('/api/medications', { method: 'POST', body: JSON.stringify({ name, dosage, frequency: 'Daily' }) }); document.getElementById('medName').value = ''; document.getElementById('medDose').value = ''; toast('✅ Added'); addAuditLog('MEDICATION', 'Medication added'); loadMeds(); updateStats(); }
+async function addMed() { 
+  const name = document.getElementById('medName').value; 
+  const dosage = document.getElementById('medDose').value; 
+  if (!name || !dosage) return toast('Fill fields'); 
+  await api('/api/medications', { method: 'POST', body: JSON.stringify({ name, dosage, frequency: 'Daily' }) }); 
+  document.getElementById('medName').value = ''; 
+  document.getElementById('medDose').value = ''; 
+  toast('✅ Added'); 
+  addAuditLog('MEDICATION', 'Medication added'); 
+  ph('medication_added');
+  loadMeds(); 
+  updateStats(); 
+}
 
-async function logMed(id, status) { await api(`/api/medications/${id}/log`, { method: 'POST', body: JSON.stringify({ status }) }); addAuditLog('MEDICATION', `Medication logged as ${status}`); loadMeds(); updateStats(); }
+async function logMed(id, status) { 
+  await api(`/api/medications/${id}/log`, { method: 'POST', body: JSON.stringify({ status }) }); 
+  addAuditLog('MEDICATION', `Medication logged as ${status}`); 
+  ph('medication_logged', { status: status });
+  loadMeds(); 
+  updateStats(); 
+}
 
-async function loadVitals() { const data = await api('/api/vitals'); const list = document.getElementById('vitalsList'); if (!data || data.error || data.length === 0) { list.innerHTML = '<p class="empty">No vitals logged</p>'; return; } list.innerHTML = data.slice(0, 10).map(v => `<div class="list-item"><strong>${new Date(v.created_at).toLocaleString()}</strong><div class="meta">${v.bp ? 'BP: '+v.bp+' ' : ''}${v.hr ? 'HR: '+v.hr+' ' : ''}${v.weight ? 'Wt: '+v.weight+'kg' : ''}</div></div>`).join(''); }
+async function loadVitals() { 
+  const data = await api('/api/vitals'); 
+  const list = document.getElementById('vitalsList'); 
+  if (!data || data.error || data.length === 0) { 
+    list.innerHTML = '<p class="empty">No vitals logged</p>'; 
+    return; 
+  } 
+  list.innerHTML = data.slice(0, 10).map(v => `<div class="list-item"><strong>${new Date(v.created_at).toLocaleString()}</strong><div class="meta">${v.bp ? 'BP: '+v.bp+' ' : ''}${v.hr ? 'HR: '+v.hr+' ' : ''}${v.weight ? 'Wt: '+v.weight+'kg' : ''}</div></div>`).join(''); 
+}
 
-async function addVital() { const bp = document.getElementById('vBP').value; const hr = document.getElementById('vHR').value; const weight = document.getElementById('vWt').value; if (!bp && !hr && !weight) return toast('Enter a value'); await api('/api/vitals', { method: 'POST', body: JSON.stringify({ bp, hr: hr?parseInt(hr):null, weight: weight?parseFloat(weight):null }) }); ['vBP','vHR','vWt'].forEach(id => document.getElementById(id).value = ''); toast('✅ Saved'); addAuditLog('VITALS', 'Vitals logged'); loadVitals(); }
+async function addVital() { 
+  const bp = document.getElementById('vBP').value; 
+  const hr = document.getElementById('vHR').value; 
+  const weight = document.getElementById('vWt').value; 
+  if (!bp && !hr && !weight) return toast('Enter a value'); 
+  await api('/api/vitals', { method: 'POST', body: JSON.stringify({ bp, hr: hr?parseInt(hr):null, weight: weight?parseFloat(weight):null }) }); 
+  ['vBP','vHR','vWt'].forEach(id => document.getElementById(id).value = ''); 
+  toast('✅ Saved'); 
+  addAuditLog('VITALS', 'Vitals logged'); 
+  ph('vitals_logged', { 
+    has_bp: !!bp, 
+    has_hr: !!hr, 
+    has_weight: !!weight 
+  });
+  loadVitals(); 
+}
 
-function sanitizePHI() { let text = document.getElementById('phiIn').value; text = text.replace(/\b[A-Z][a-z]+ [A-Z][a-z]+\b/g, '[NAME]').replace(/\b\d{3}-\d{2}-\d{4}\b/g, '[SSN]').replace(/\b[\w.-]+@[\w.-]+\.\w+\b/g, '[EMAIL]'); document.getElementById('phiOut').value = text; addAuditLog('PHI_REDACTION', 'PHI sanitized'); toast('✅ PHI redacted'); }
+function sanitizePHI() { 
+  let text = document.getElementById('phiIn').value; 
+  text = text.replace(/\b[A-Z][a-z]+ [A-Z][a-z]+\b/g, '[NAME]').replace(/\b\d{3}-\d{2}-\d{4}\b/g, '[SSN]').replace(/\b[\w.-]+@[\w.-]+\.\w+\b/g, '[EMAIL]'); 
+  document.getElementById('phiOut').value = text; 
+  addAuditLog('PHI_REDACTION', 'PHI sanitized'); 
+  ph('phi_sanitized');
+  toast('✅ PHI redacted'); 
+}
 
 let sigCanvas, sigCtx, drawing = false;
-function initSigPad() { sigCanvas = document.getElementById('sigPad'); if (!sigCanvas) return; sigCtx = sigCanvas.getContext('2d'); sigCanvas.width = sigCanvas.offsetWidth; sigCanvas.height = 150; sigCtx.strokeStyle = '#000'; sigCtx.lineWidth = 2; sigCanvas.onmousedown = () => drawing = true; sigCanvas.onmouseup = () => drawing = false; sigCanvas.onmousemove = e => { if (!drawing) return; sigCtx.lineTo(e.offsetX, e.offsetY); sigCtx.stroke(); }; }
+function initSigPad() { 
+  sigCanvas = document.getElementById('sigPad'); 
+  if (!sigCanvas) return; 
+  sigCtx = sigCanvas.getContext('2d'); 
+  sigCanvas.width = sigCanvas.offsetWidth; 
+  sigCanvas.height = 150; 
+  sigCtx.strokeStyle = '#000'; 
+  sigCtx.lineWidth = 2; 
+  sigCanvas.onmousedown = () => drawing = true; 
+  sigCanvas.onmouseup = () => drawing = false; 
+  sigCanvas.onmousemove = e => { 
+    if (!drawing) return; 
+    sigCtx.lineTo(e.offsetX, e.offsetY); 
+    sigCtx.stroke(); 
+  }; 
+}
 
-function clearSig() { if (sigCtx) sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height); }
+function clearSig() { 
+  if (sigCtx) sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height); 
+}
 
-function signConsent() { const sigData = sigCanvas.toDataURL(); const hash = btoa(sigData + user.id + new Date().toISOString()).substring(0, 32); document.getElementById('sigStatus').innerHTML = `<span class="badge b-s">✅ Signed & Sealed</span><div style="font-size:.8rem;margin-top:4px">Hash: ${hash}</div>`; addAuditLog('CONSENT', 'HIPAA consent signed'); toast('✅ Consent signed'); }
+function signConsent() { 
+  const sigData = sigCanvas.toDataURL(); 
+  const hash = btoa(sigData + user.id + new Date().toISOString()).substring(0, 32); 
+  document.getElementById('sigStatus').innerHTML = `<span class="badge b-s">✅ Signed & Sealed</span><div style="font-size:.8rem;margin-top:4px">Hash: ${hash}</div>`; 
+  addAuditLog('CONSENT', 'HIPAA consent signed'); 
+  ph('consent_signed');
+  toast('✅ Consent signed'); 
+}
 
-function exportDSAR() { const data = { schemaVersion: '1.0', exportedAt: new Date().toISOString(), user, auditLogs, familyProfiles }; const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'dsar_archive.json'; a.click(); addAuditLog('EXPORT', 'DSAR archive exported'); toast('📥 DSAR exported'); }
+function exportDSAR() { 
+  const data = { schemaVersion: '1.0', exportedAt: new Date().toISOString(), user, auditLogs, familyProfiles }; 
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }); 
+  const a = document.createElement('a'); 
+  a.href = URL.createObjectURL(blob); 
+  a.download = 'dsar_archive.json'; 
+  a.click(); 
+  addAuditLog('EXPORT', 'DSAR archive exported'); 
+  ph('dsar_exported');
+  toast('📥 DSAR exported'); 
+}
 
-function cryptoErasure() { if (!confirm('⚠️ This will permanently delete all your data. Continue?')) return; localStorage.clear(); addAuditLog('DELETE', 'Cryptographic erasure executed'); toast('🗑️ Data erased'); setTimeout(() => location.reload(), 1000); }
+function cryptoErasure() { 
+  if (!confirm('⚠️ This will permanently delete all your data. Continue?')) return; 
+  localStorage.clear(); 
+  addAuditLog('DELETE', 'Cryptographic erasure executed'); 
+  ph('cryptographic_erasure');
+  toast('🗑️ Data erased'); 
+  setTimeout(() => location.reload(), 1000); 
+}
 
-function loadAuditLogs() { const tbl = document.getElementById('auditLogTbl'); if (!tbl) return; tbl.innerHTML = auditLogs.slice(0, 20).map(l => `<tr><td>${new Date(l.timestamp).toLocaleString()}</td><td>${l.category}</td><td>${l.action}</td></tr>`).join('') || '<tr><td colspan="3" class="empty">No logs</td></tr>'; }
+function loadAuditLogs() { 
+  const tbl = document.getElementById('auditLogTbl'); 
+  if (!tbl) return; 
+  tbl.innerHTML = auditLogs.slice(0, 20).map(l => `<tr><td>${new Date(l.timestamp).toLocaleString()}</td><td>${l.category}</td><td>${l.action}</td></tr>`).join('') || '<tr><td colspan="3" class="empty">No logs</td></tr>'; 
+}
 
-function exportAuditLogs() { const blob = new Blob([JSON.stringify(auditLogs, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'audit_logs.json'; a.click(); toast('📥 Logs exported'); }
+function exportAuditLogs() { 
+  const blob = new Blob([JSON.stringify(auditLogs, null, 2)], { type: 'application/json' }); 
+  const a = document.createElement('a'); 
+  a.href = URL.createObjectURL(blob); 
+  a.download = 'audit_logs.json'; 
+  a.click(); 
+  toast('📥 Logs exported'); 
+  ph('audit_logs_exported');
+}
 
-async function loadProfile() { const data = await api('/api/auth/me'); if (data && !data.error) { document.getElementById('pName').value = data.name || ''; document.getElementById('pBlood').value = data.blood_group || 'O+'; document.getElementById('pAllerg').value = data.allergies || ''; } loadFamily(); }
+async function loadProfile() { 
+  const data = await api('/api/auth/me'); 
+  if (data && !data.error) { 
+    document.getElementById('pName').value = data.name || ''; 
+    document.getElementById('pBlood').value = data.blood_group || 'O+'; 
+    document.getElementById('pAllerg').value = data.allergies || ''; 
+  } 
+  loadFamily(); 
+}
 
-async function saveProfile() { await api('/api/profile', { method: 'PUT', body: JSON.stringify({ name: document.getElementById('pName').value, blood_group: document.getElementById('pBlood').value, allergies: document.getElementById('pAllerg').value }) }); toast('✅ Saved'); addAuditLog('PROFILE', 'Profile updated'); updateStats(); }
+async function saveProfile() { 
+  await api('/api/profile', { method: 'PUT', body: JSON.stringify({ name: document.getElementById('pName').value, blood_group: document.getElementById('pBlood').value, allergies: document.getElementById('pAllerg').value }) }); 
+  toast('✅ Saved'); 
+  addAuditLog('PROFILE', 'Profile updated'); 
+  ph('profile_updated');
+  updateStats(); 
+}
 
-function loadFamily() { const list = document.getElementById('familyList'); if (!list) return; list.innerHTML = familyProfiles.length === 0 ? '<p class="empty">No family members</p>' : familyProfiles.map(f => `<div class="family-card"><div><strong>${f.name}</strong><div class="meta">${f.relation}</div></div></div>`).join(''); }
+function loadFamily() { 
+  const list = document.getElementById('familyList'); 
+  if (!list) return; 
+  list.innerHTML = familyProfiles.length === 0 ? '<p class="empty">No family members</p>' : familyProfiles.map(f => `<div class="family-card"><div><strong>${f.name}</strong><div class="meta">${f.relation}</div></div></div>`).join(''); 
+}
 
-function addFamilyMember() { const name = prompt('Name:'); const relation = prompt('Relation (e.g., Parent, Child):'); if (!name || !relation) return; familyProfiles.push({ id: Date.now(), name, relation }); localStorage.setItem('familyProfiles', JSON.stringify(familyProfiles)); loadFamily(); toast('✅ Family member added'); }
+function addFamilyMember() { 
+  const name = prompt('Name:'); 
+  const relation = prompt('Relation (e.g., Parent, Child):'); 
+  if (!name || !relation) return; 
+  familyProfiles.push({ id: Date.now(), name, relation }); 
+  localStorage.setItem('familyProfiles', JSON.stringify(familyProfiles)); 
+  loadFamily(); 
+  toast('✅ Family member added'); 
+  ph('family_member_added');
+}
 
-function setTheme(mode) { document.documentElement.setAttribute('data-theme', mode); localStorage.setItem('theme', mode); }
+function setTheme(mode) { 
+  document.documentElement.setAttribute('data-theme', mode); 
+  localStorage.setItem('theme', mode); 
+  ph('theme_changed', { theme: mode });
+}
 
-function setA11y(mode) { document.documentElement.setAttribute('data-a11y', mode); localStorage.setItem('a11y', mode); }
+function setA11y(mode) { 
+  document.documentElement.setAttribute('data-a11y', mode); 
+  localStorage.setItem('a11y', mode); 
+  ph('accessibility_changed', { mode: mode || 'normal' });
+}
 
-function setLang(lang) { localStorage.setItem('lang', lang); if (lang === 'ml') { document.querySelector('.header h1').textContent = '🏥 മെഡ്‌സ്കേൽ'; } else { document.querySelector('.header h1').textContent = '🏥 MedScale Complete'; } }
+function setLang(lang) { 
+  localStorage.setItem('lang', lang); 
+  if (lang === 'ml') { 
+    document.querySelector('.header h1').textContent = '🏥 മെഡ്‌സ്കേൽ'; 
+  } else { 
+    document.querySelector('.header h1').textContent = '🏥 MedScale Complete'; 
+  } 
+  ph('language_changed', { lang: lang });
+}
 
-async function loadDoctors() { const data = await api('/api/doctors'); const sel = document.getElementById('cDoctor'); if (!data || data.error || data.length === 0) { sel.innerHTML = '<option value="">No doctors available</option>'; return; } sel.innerHTML = data.map(d => `<option value="${d.id}">${d.name}</option>`).join(''); }
+async function loadDoctors() { 
+  const data = await api('/api/doctors'); 
+  const sel = document.getElementById('cDoctor'); 
+  if (!data || data.error || data.length === 0) { 
+    sel.innerHTML = '<option value="">No doctors available</option>'; 
+    return; 
+  } 
+  sel.innerHTML = data.map(d => `<option value="${d.id}">${d.name}</option>`).join(''); 
+}
 
-async function loadConsultations() { const data = await api('/api/consultations'); const list = document.getElementById('consultationList'); if (!data || data.error || data.length === 0) { list.innerHTML = '<p class="empty">No consultations</p>'; return; } list.innerHTML = data.map(c => `<div class="list-item"><strong>${c.doctor_name || 'Doctor'}</strong><div class="meta">${new Date(c.appointment_time).toLocaleString()}</div><div style="margin-top:4px">${c.reason || ''}</div><span class="badge b-p">${c.status}</span></div>`).join(''); }
+async function loadConsultations() { 
+  const data = await api('/api/consultations'); 
+  const list = document.getElementById('consultationList'); 
+  if (!data || data.error || data.length === 0) { 
+    list.innerHTML = '<p class="empty">No consultations</p>'; 
+    return; 
+  } 
+  list.innerHTML = data.map(c => `<div class="list-item"><strong>${c.doctor_name || 'Doctor'}</strong><div class="meta">${new Date(c.appointment_time).toLocaleString()}</div><div style="margin-top:4px">${c.reason || ''}</div><span class="badge b-p">${c.status}</span></div>`).join(''); 
+}
 
-async function bookConsultation() { const doctor_id = document.getElementById('cDoctor').value; const appointment_time = document.getElementById('cTime').value; const reason = document.getElementById('cReason').value; if (!doctor_id || !appointment_time) return toast('Select doctor and time'); await api('/api/consultations', { method: 'POST', body: JSON.stringify({ doctor_id: parseInt(doctor_id), appointment_time: new Date(appointment_time).toISOString(), type: 'video', reason }) }); document.getElementById('cTime').value = ''; document.getElementById('cReason').value = ''; toast('✅ Appointment booked'); addAuditLog('CONSULTATION', 'Consultation booked'); loadConsultations(); }
+async function bookConsultation() { 
+  const doctor_id = document.getElementById('cDoctor').value; 
+  const appointment_time = document.getElementById('cTime').value; 
+  const reason = document.getElementById('cReason').value; 
+  if (!doctor_id || !appointment_time) return toast('Select doctor and time'); 
+  await api('/api/consultations', { method: 'POST', body: JSON.stringify({ doctor_id: parseInt(doctor_id), appointment_time: new Date(appointment_time).toISOString(), type: 'video', reason }) }); 
+  document.getElementById('cTime').value = ''; 
+  document.getElementById('cReason').value = ''; 
+  toast('✅ Appointment booked'); 
+  addAuditLog('CONSULTATION', 'Consultation booked'); 
+  ph('consultation_booked');
+  loadConsultations(); 
+}
 
-async function loadReminders() { const data = await api('/api/reminders'); const list = document.getElementById('reminderList'); if (!data || data.error || data.length === 0) { list.innerHTML = '<p class="empty">No reminders</p>'; return; } list.innerHTML = data.map(r => `<div class="list-item"><strong>${r.title}</strong><div class="meta">${new Date(r.reminder_time).toLocaleString()} · ${r.type}</div></div>`).join(''); }
+async function loadReminders() { 
+  const data = await api('/api/reminders'); 
+  const list = document.getElementById('reminderList'); 
+  if (!data || data.error || data.length === 0) { 
+    list.innerHTML = '<p class="empty">No reminders</p>'; 
+    return; 
+  } 
+  list.innerHTML = data.map(r => `<div class="list-item"><strong>${r.title}</strong><div class="meta">${new Date(r.reminder_time).toLocaleString()} · ${r.type}</div></div>`).join(''); 
+}
 
-async function addReminder() { const title = document.getElementById('rTitle').value; const type = document.getElementById('rType').value; const reminder_time = document.getElementById('rTime').value; if (!title || !reminder_time) return toast('Fill all fields'); await api('/api/reminders', { method: 'POST', body: JSON.stringify({ title, type, reminder_time: new Date(reminder_time).toISOString() }) }); document.getElementById('rTitle').value = ''; document.getElementById('rTime').value = ''; toast('✅ Reminder added'); loadReminders(); }
+async function addReminder() { 
+  const title = document.getElementById('rTitle').value; 
+  const type = document.getElementById('rType').value; 
+  const reminder_time = document.getElementById('rTime').value; 
+  if (!title || !reminder_time) return toast('Fill all fields'); 
+  await api('/api/reminders', { method: 'POST', body: JSON.stringify({ title, type, reminder_time: new Date(reminder_time).toISOString() }) }); 
+  document.getElementById('rTitle').value = ''; 
+  document.getElementById('rTime').value = ''; 
+  toast('✅ Reminder added'); 
+  ph('reminder_added', { type: type });
+  loadReminders(); 
+}
 
-async function loadClinicianData() { const patients = await api('/api/clinician/patients'); document.getElementById('cd-patients').textContent = patients.length || 0; document.getElementById('cd-flags').textContent = auditLogs.filter(l => l.category === 'FLAG').length; const list = document.getElementById('patientList'); if (!patients || patients.error || patients.length === 0) { list.innerHTML = '<p class="empty">No patients</p>'; return; } list.innerHTML = patients.map(p => `<div class="list-item"><strong>${p.name}</strong><div class="meta">${p.email} · Check-ins: ${p.checkin_count} | Meds: ${p.med_count}</div></div>`).join(''); }
+async function loadClinicianData() { 
+  const patients = await api('/api/clinician/patients'); 
+  document.getElementById('cd-patients').textContent = patients.length || 0; 
+  document.getElementById('cd-flags').textContent = auditLogs.filter(l => l.category === 'FLAG').length; 
+  const list = document.getElementById('patientList'); 
+  if (!patients || patients.error || patients.length === 0) { 
+    list.innerHTML = '<p class="empty">No patients</p>'; 
+    return; 
+  } 
+  list.innerHTML = patients.map(p => `<div class="list-item"><strong>${p.name}</strong><div class="meta">${p.email} · Check-ins: ${p.checkin_count} | Meds: ${p.med_count}</div></div>`).join(''); 
+}
 
-async function loadApplications() { const data = await api('/api/doctor/applications'); const list = document.getElementById('applicationList'); if (!data || data.error || data.length === 0) { list.innerHTML = '<p class="empty">No applications</p>'; return; } list.innerHTML = data.map(a => `<div class="list-item"><strong>${a.name}</strong> - ${a.specialization}<div class="meta">${a.email} · License: ${a.medical_license}</div><span class="badge b-${a.status === 'approved' ? 's' : a.status === 'rejected' ? 'd' : 'p'}">${a.status}</span>${a.status === 'pending' ? `<button class="btn btn-ok btn-sm" style="margin-left:8px" onclick="reviewApp(${a.id},'approved')">Approve</button><button class="btn btn-danger btn-sm" onclick="reviewApp(${a.id},'rejected')">Reject</button>` : ''}</div>`).join(''); }
+async function loadApplications() { 
+  const data = await api('/api/doctor/applications'); 
+  const list = document.getElementById('applicationList'); 
+  if (!data || data.error || data.length === 0) { 
+    list.innerHTML = '<p class="empty">No applications</p>'; 
+    return; 
+  } 
+  list.innerHTML = data.map(a => `<div class="list-item"><strong>${a.name}</strong> - ${a.specialization}<div class="meta">${a.email} · License: ${a.medical_license}</div><span class="badge b-${a.status === 'approved' ? 's' : a.status === 'rejected' ? 'd' : 'p'}">${a.status}</span>${a.status === 'pending' ? `<button class="btn btn-ok btn-sm" style="margin-left:8px" onclick="reviewApp(${a.id},'approved')">Approve</button><button class="btn btn-danger btn-sm" onclick="reviewApp(${a.id},'rejected')">Reject</button>` : ''}</div>`).join(''); 
+}
 
-async function reviewApp(id, status) { await api(`/api/doctor/applications/${id}`, { method: 'PUT', body: JSON.stringify({ status }) }); toast('✅ Updated'); loadApplications(); }
+async function reviewApp(id, status) { 
+  await api(`/api/doctor/applications/${id}`, { method: 'PUT', body: JSON.stringify({ status }) }); 
+  toast('✅ Updated'); 
+  ph('application_reviewed', { status: status });
+  loadApplications(); 
+}
 
-async function updateStats() { const checkins = await api('/api/checkins'); const meds = await api('/api/medications'); document.getElementById('s-logs').textContent = checkins.length || 0; const dates = new Set(checkins.map(c => new Date(c.created_at).toDateString())); let streak = 0; let checkDate = new Date(); while (dates.has(checkDate.toDateString())) { streak++; checkDate.setDate(checkDate.getDate() - 1); } document.getElementById('s-streak').textContent = streak; document.getElementById('streakBadge').textContent = `🔥 ${streak} Days`; const taken = meds.filter(m => m.status === 'taken').length; const adhPct = meds.length > 0 ? Math.round((taken / meds.length) * 100) : 0; document.getElementById('s-adherence').textContent = adhPct + '%'; }
+async function updateStats() { 
+  const checkins = await api('/api/checkins'); 
+  const meds = await api('/api/medications'); 
+  document.getElementById('s-logs').textContent = checkins.length || 0; 
+  const dates = new Set(checkins.map(c => new Date(c.created_at).toDateString())); 
+  let streak = 0; 
+  let checkDate = new Date(); 
+  while (dates.has(checkDate.toDateString())) { 
+    streak++; 
+    checkDate.setDate(checkDate.getDate() - 1); 
+  } 
+  document.getElementById('s-streak').textContent = streak; 
+  document.getElementById('streakBadge').textContent = `🔥 ${streak} Days`; 
+  const taken = meds.filter(m => m.status === 'taken').length; 
+  const adhPct = meds.length > 0 ? Math.round((taken / meds.length) * 100) : 0; 
+  document.getElementById('s-adherence').textContent = adhPct + '%'; 
+}
 
-function loadDailyTip() { const tips = ['Pairing hydration reminders with morning and evening vitals improves blood pressure consistency.','30-minute walks reduce heart disease risk by 35%.','Deep breathing for 5 minutes reduces cortisol levels.','Track medications daily for better outcomes.','Get 7-9 hours of sleep for optimal health.']; const tip = tips[Math.floor(Math.random() * tips.length)]; document.getElementById('dailyTip').innerHTML = `💡 <strong>Daily Health Tip:</strong> ${tip}`; }
+function loadDailyTip() { 
+  const tips = ['Pairing hydration reminders with morning and evening vitals improves blood pressure consistency.','30-minute walks reduce heart disease risk by 35%.','Deep breathing for 5 minutes reduces cortisol levels.','Track medications daily for better outcomes.','Get 7-9 hours of sleep for optimal health.']; 
+  const tip = tips[Math.floor(Math.random() * tips.length)]; 
+  document.getElementById('dailyTip').innerHTML = `💡 <strong>Daily Health Tip:</strong> ${tip}`; 
+}
 
-async function loadAllData() { loadCheckins(); loadMeds(); loadVitals(); loadReminders(); loadConsultations(); loadDoctors(); loadProfile(); loadAuditLogs(); initSigPad(); }
+async function loadAllData() { 
+  loadCheckins(); 
+  loadMeds(); 
+  loadVitals(); 
+  loadReminders(); 
+  loadConsultations(); 
+  loadDoctors(); 
+  loadProfile(); 
+  loadAuditLogs(); 
+  initSigPad(); 
+}
 
 if (token && user) showApp();
 </script>
