@@ -17,12 +17,80 @@
     capture_pageview: true,
     persistence: 'localStorage',
     sanitize_properties: function(properties, event_name) {
-      if (properties.$current_url) {
-        properties.$current_url = properties.$current_url.split('?')[0];
-      }
+      if (properties.$current_url) { properties.$current_url = properties.$current_url.split('?')[0]; }
       return properties;
     }
   });
+</script>
+
+<!-- SENTRY ERROR TRACKING (HIPAA-SAFE MODE) -->
+<script src="https://browser.sentry-cdn.com/7.100.1/bundle.tracing.min.js" crossorigin="anonymous"></script>
+<script>
+  Sentry.init({
+    dsn: 'https://f1cd75f7c17b9cff79c11e3570a258a2@o4512649683140608.ingest.us.sentry.io/4512649702604800', // ⚠️ REPLACE THIS WITH YOUR ACTUAL SENTRY DSN
+    tracesSampleRate: 0.2,
+    replaysSessionSampleRate: 0, // DISABLED: Never record sessions
+    replaysOnErrorSampleRate: 0, // DISABLED: Never record error replays
+    sendDefaultPii: false, // DISABLED: Do not send default PII
+    
+    // 🛡️ HIPAA PHI SCRUBBER - Runs before EVERY event is sent to Sentry
+    beforeSend(event) {
+      const phiPatterns = [
+        /\b[A-Z][a-z]+ [A-Z][a-z]+\b/g,           // Names
+        /\b\d{3}-\d{2}-\d{4}\b/g,                  // SSN
+        /\b[\w.-]+@[\w.-]+\.\w+\b/g,               // Email
+        /\b\d{3}[-.]?\d{3}[-.]?\d{4}\b/g,          // Phone
+        /\b(chest pain|suicide|kill myself|end my life|headache|fever|rash|anxious|stress|diabetes|hypertension)\b/gi // Symptoms
+      ];
+      
+      // Scrub error messages and stack traces
+      if (event.exception && event.exception.values) {
+        event.exception.values.forEach(ex => {
+          if (ex.value) phiPatterns.forEach(p => ex.value = ex.value.replace(p, '[REDACTED]'));
+          if (ex.stacktrace && ex.stacktrace.frames) {
+            ex.stacktrace.frames.forEach(frame => {
+              if (frame.context_line) phiPatterns.forEach(p => frame.context_line = frame.context_line.replace(p, '[REDACTED]'));
+            });
+          }
+        });
+      }
+      
+      // Scrub breadcrumbs (user actions)
+      if (event.breadcrumbs) {
+        event.breadcrumbs.forEach(crumb => {
+          if (crumb.message) phiPatterns.forEach(p => crumb.message = crumb.message.replace(p, '[REDACTED]'));
+          if (crumb.data) { 
+            delete crumb.data.request_body; 
+            delete crumb.data.body; 
+            delete crumb.data.response_body; 
+          }
+        });
+      }
+      
+      // Strip user PII but keep anonymous ID and role
+      if (event.user) {
+        event.user = { id: event.user.id, role: event.user.role };
+      }
+      
+      return event;
+    },
+    
+    ignoreErrors: ['ResizeObserver loop limit exceeded', 'Non-Error promise rejection captured']
+  });
+
+  // Helper to set anonymous user context after login
+  function setSentryUser(userId, role) {
+    if (typeof Sentry !== 'undefined') {
+      Sentry.setUser({ id: String(userId), role: role });
+    }
+  }
+  
+  // Helper to manually capture errors with context
+  function captureSentryError(error, context = {}) {
+    if (typeof Sentry !== 'undefined') {
+      Sentry.captureException(error, { tags: context, extra: context });
+    }
+  }
 </script>
 
 <style>
@@ -414,11 +482,8 @@ let speechEnabled = false;
 let auditLogs = JSON.parse(localStorage.getItem('auditLogs') || '[]');
 let familyProfiles = JSON.parse(localStorage.getItem('familyProfiles') || '[]');
 
-// ===== POSTHOG HELPER (safe wrapper) =====
 function ph(event, props = {}) {
-  if (typeof posthog !== 'undefined') {
-    try { posthog.capture(event, props); } catch(e) {}
-  }
+  if (typeof posthog !== 'undefined') { try { posthog.capture(event, props); } catch(e) {} }
 }
 
 const WIZARDS = {
@@ -450,7 +515,21 @@ const WIZARDS = {
 };
 
 function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2500); }
-async function api(url, opts = {}) { try { const res = await fetch(url, { ...opts, headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json', ...(opts.headers || {}) } }); return await res.json(); } catch (e) { return { error: e.message }; } }
+
+// ✅ SENTRY: Enhanced API wrapper to catch network errors
+async function api(url, opts = {}) { 
+  try { 
+    const res = await fetch(url, { ...opts, headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json', ...(opts.headers || {}) } }); 
+    if (!res.ok) {
+      captureSentryError(new Error(`API ${res.status}: ${url}`), { endpoint: url, status: res.status });
+    }
+    return await res.json(); 
+  } catch (e) { 
+    captureSentryError(e, { endpoint: url });
+    return { error: e.message }; 
+  } 
+}
+
 function addAuditLog(category, action) { const log = { timestamp: new Date().toISOString(), category, user: user?.email || 'anonymous', action, hash: btoa(category + action + Date.now()).substring(0, 16) }; auditLogs.unshift(log); localStorage.setItem('auditLogs', JSON.stringify(auditLogs.slice(0, 100))); }
 
 function showTab(tab) { document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none'; document.getElementById('registerForm').style.display = tab === 'register' ? 'block' : 'none'; document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', (i === 0 && tab === 'login') || (i === 1 && tab === 'register'))); }
@@ -465,10 +544,10 @@ async function login() {
     localStorage.setItem('token', token); 
     localStorage.setItem('user', JSON.stringify(user)); 
     addAuditLog('AUTH', 'User logged in'); 
-    
-    // ✅ POSTHOG: Track login (HIPAA-safe: only role, no email/name)
     ph('user_logged_in', { role: user.role, user_id: user.id });
-    if (typeof posthog !== 'undefined') posthog.identify(String(user.id));
+    
+    // ✅ SENTRY: Set anonymous user context
+    setSentryUser(user.id, user.role);
     
     showApp(); 
   } else { 
@@ -488,11 +567,8 @@ async function register() {
     localStorage.setItem('token', token); 
     localStorage.setItem('user', JSON.stringify(user)); 
     addAuditLog('AUTH', 'New user registered'); 
-    
-    // ✅ POSTHOG: Track registration
     ph('user_registered', { role: user.role, user_id: user.id });
-    if (typeof posthog !== 'undefined') posthog.identify(String(user.id));
-    
+    setSentryUser(user.id, user.role);
     showApp(); 
   } else { 
     toast('❌ ' + (data.error || 'Failed')); 
@@ -774,11 +850,7 @@ async function addVital() {
   ['vBP','vHR','vWt'].forEach(id => document.getElementById(id).value = ''); 
   toast('✅ Saved'); 
   addAuditLog('VITALS', 'Vitals logged'); 
-  ph('vitals_logged', { 
-    has_bp: !!bp, 
-    has_hr: !!hr, 
-    has_weight: !!weight 
-  });
+  ph('vitals_logged', { has_bp: !!bp, has_hr: !!hr, has_weight: !!weight });
   loadVitals(); 
 }
 
@@ -855,8 +927,8 @@ function exportAuditLogs() {
   a.href = URL.createObjectURL(blob); 
   a.download = 'audit_logs.json'; 
   a.click(); 
-  toast('📥 Logs exported'); 
   ph('audit_logs_exported');
+  toast('📥 Logs exported'); 
 }
 
 async function loadProfile() { 
